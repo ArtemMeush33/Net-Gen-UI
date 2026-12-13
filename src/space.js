@@ -27,15 +27,15 @@ export function buildSpace({ center, radius, minY, maxY, rings }) {
   // hexagonal prism: top ring + vertical edges (the floor ring is the first layer's ring)
   const bottom = hexagon(center.x, center.z, radius, minY);
   const top = hexagon(center.x, center.z, radius, maxY);
-  group.add(new THREE.Line(loop(top), grey(0.8)));
+  group.add(new THREE.Line(loop(top), grey(S.boundsOpacity)));
   const vert = [];
   bottom.forEach((p, i) => vert.push(p, top[i]));
-  group.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(vert), grey(0.8)));
+  group.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(vert), grey(S.boundsOpacity)));
 
   // interactive layer rings
   const ringObjs = rings.map(r => {
     const pts = hexagon(center.x, center.z, radius, r.y);
-    const line = new THREE.Line(loop(pts), new THREE.LineBasicMaterial({ color: S.planeColor, transparent: true, opacity: 0.95 }));
+    const line = new THREE.Line(loop(pts), new THREE.LineBasicMaterial({ color: S.planeColor, transparent: true, opacity: S.ringOpacity }));
     const curve = new THREE.CatmullRomCurve3([...pts], true, 'catmullrom', 0); // tension 0 = straight sides
     const glow = new THREE.Mesh(new THREE.TubeGeometry(curve, 240, S.ringGlow, 6, true),
       new THREE.MeshBasicMaterial({ color: r.color, transparent: true, opacity: 0.95 }));
@@ -70,7 +70,7 @@ export function buildSpace({ center, radius, minY, maxY, rings }) {
       const t = ring.t;
       glow.visible = t > 0;
       glow.material.opacity = t * (ring.active ? 1 : 0.85);
-      line.material.opacity = 0.95 * (1 - t);
+      line.material.opacity = S.ringOpacity * (1 - t);
       line.visible = t < 1;
       surface.visible = ring.f > 0;
       surface.material.opacity = ring.f * S.surfaceOpacity;
@@ -103,7 +103,7 @@ export function layerMarks({ freeSlots, occupied, drops, minY }) {
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(seg, 3));
-  group.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: S.projection, transparent: true, opacity: 0.55 })));
+  group.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: S.projection, transparent: true, opacity: S.projectionOpacity })));
 
   return group;
 }

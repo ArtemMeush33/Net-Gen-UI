@@ -3,102 +3,193 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>New Gen UI view spec</title>
+<title>New Gen UI view settings</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  :root { color-scheme: light; --bg: #f4f3f0; --ink: #111; --muted: #6b6860; --edge: rgba(17,17,17,.18); --panel: rgba(255,255,255,.45); --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+  /* VOICE work: an instrument settings sheet for the 3D view
+     IDEA a CAD "display properties" dialog: grouped rows, swatch + slider per element
+     PICTURE each row's live swatch shows the colour at its opacity over the scene background
+     COLOUR ground #f4f3f0, ink #111, rules at low alpha, layer colours only inside swatches
+     TYPE JetBrains Mono throughout
+     LAYOUT top bar (back, changes count, reset); groups as two columns on wide screens, one on phones */
+  :root { color-scheme: light; --bg: #f4f3f0; --ink: #111; --muted: #6b6860; --edge: rgba(17,17,17,.18); --panel: rgba(255,255,255,.5); --accent: #ff6a00; --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
   * { box-sizing: border-box; min-width: 0; }
-  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 12px/1.5 var(--mono); font-variant-ligatures: none; }
-  .wrap { max-width: 1240px; margin: 0 auto; padding: 24px max(5vw, 16px, env(safe-area-inset-left,0px)) 48px; padding-right: max(5vw, 16px, env(safe-area-inset-right,0px)); }
-  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
-  h1 { font-size: 22px; font-weight: 700; margin: 0; letter-spacing: -.01em; }
-  header p { margin: 2px 0 0; color: var(--muted); }
-  a.back { color: var(--ink); text-decoration: none; border: 1px solid var(--edge); padding: 8px 12px; border-radius: 2px; background: var(--panel); }
-  a.back:hover { border-color: var(--ink); }
-  h2 { font-size: 11px; font-weight: 500; color: var(--muted); margin: 28px 0 8px; }
-  h2::before { content: "// "; }
-  .scroll { overflow-x: auto; border: 1px solid var(--edge); background: var(--panel); border-radius: 2px; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px dashed var(--edge); }
-  th { font-weight: 500; color: var(--muted); white-space: nowrap; border-bottom: 1px solid var(--edge); }
-  tr:last-child td { border-bottom: 0; }
-  td.el { font-weight: 700; white-space: nowrap; }
-  td.el small { display: block; font-weight: 400; color: var(--muted); }
-  .sw { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-  .sw i { width: 12px; height: 12px; border: 1px solid var(--edge); display: inline-block; flex: none; }
-  .num { white-space: nowrap; }
-  .no { color: var(--muted); }
-  td ul { margin: 0; padding-left: 14px; }
-  @media (max-width: 600px) { th, td { padding: 6px; } }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 13px/1.5 var(--mono); font-variant-ligatures: none; }
+  button, input { font: inherit; color: inherit; }
+  .bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: calc(12px + env(safe-area-inset-top,0px)) max(5vw, 16px, env(safe-area-inset-right,0px)) 12px max(5vw, 16px, env(safe-area-inset-left,0px)); background: rgba(244,243,240,.8); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid var(--edge); }
+  .bar h1 { font-size: 18px; margin: 0; font-weight: 700; }
+  .bar .state { color: var(--muted); font-size: 12px; }
+  .bar .state b { color: var(--accent); font-weight: 500; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid var(--edge); border-radius: 2px; background: var(--panel); text-decoration: none; cursor: pointer; font-size: 12px; }
+  .btn:hover { border-color: var(--ink); }
+  .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .btn:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  main { max-width: 1240px; margin: 0 auto; padding: 20px max(5vw, 16px, env(safe-area-inset-left,0px)) 48px; padding-right: max(5vw, 16px, env(safe-area-inset-right,0px)); }
+  .intro { color: var(--muted); margin: 0 0 18px; max-width: 70ch; }
+  .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: 16px; align-items: start; }
+  section { border: 1px solid var(--edge); border-radius: 2px; background: var(--panel); }
+  section h2 { margin: 0; padding: 10px 14px; font-size: 12px; font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--edge); }
+  section h2::before { content: "// "; }
+  .row { display: grid; grid-template-columns: 34px minmax(0,1fr) auto; gap: 12px; align-items: center; padding: 10px 14px; border-bottom: 1px dashed var(--edge); }
+  .row:last-child { border-bottom: 0; }
+  .row.two .ctrl { grid-column: 2 / -1; justify-content: flex-start; }
+  .chip { width: 34px; height: 34px; border: 1px solid var(--edge); border-radius: 2px; background-color: var(--bg); background-image: linear-gradient(45deg, rgba(0,0,0,.06) 25%, transparent 25%, transparent 75%, rgba(0,0,0,.06) 75%), linear-gradient(45deg, rgba(0,0,0,.06) 25%, transparent 25%, transparent 75%, rgba(0,0,0,.06) 75%); background-size: 10px 10px; background-position: 0 0, 5px 5px; position: relative; overflow: hidden; }
+  .chip i { position: absolute; inset: 0; }
+  .name { font-weight: 500; }
+  .name.changed::after { content: " ●"; color: var(--accent); font-size: 10px; vertical-align: middle; }
+  .hint { color: var(--muted); font-size: 11.5px; }
+  .ctrl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  input[type=color] { width: 38px; height: 30px; padding: 0; border: 1px solid var(--edge); border-radius: 2px; background: none; cursor: pointer; }
+  input[type=color]::-webkit-color-swatch-wrapper { padding: 2px; }
+  input[type=color]::-webkit-color-swatch { border: 0; border-radius: 1px; }
+  input.hex { width: 84px; height: 30px; padding: 0 6px; border: 1px solid var(--edge); border-radius: 2px; background: transparent; font-size: 12px; }
+  input[type=range] { width: 140px; accent-color: var(--ink); cursor: pointer; }
+  .pct { width: 42px; text-align: right; font-variant-numeric: tabular-nums; font-size: 12px; }
+  .reset { width: 30px; height: 30px; border: 1px solid transparent; background: none; border-radius: 2px; cursor: pointer; color: var(--muted); visibility: hidden; }
+  .reset:hover { border-color: var(--edge); color: var(--ink); }
+  .row.is-changed .reset { visibility: visible; }
+  .toast { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom,0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 2px; font-size: 12px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.on { opacity: 1; }
+  @media (max-width: 600px) {
+    .row { grid-template-columns: 34px minmax(0,1fr); }
+    .ctrl { grid-column: 1 / -1; justify-content: flex-start; }
+    input[type=range] { flex: 1; width: auto; min-width: 120px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div>
-      <h1>View spec</h1>
-      <p>Every element of the 3D view and its visual parameters. Values are read live from src/style.js.</p>
-    </div>
-    <a class="back" href="./">← back to 3D</a>
-  </header>
-  <div id="out"></div>
+<div class="bar">
+  <div>
+    <h1>View settings</h1>
+    <div class="state" id="state">all defaults</div>
+  </div>
+  <div class="actions">
+    <button class="btn" id="copy" type="button">copy settings</button>
+    <button class="btn" id="reset-all" type="button">reset all</button>
+    <a class="btn primary" href="./">← back to 3D</a>
+  </div>
 </div>
+<main>
+  <p class="intro">Change colours and transparency of every element. Changes save instantly in this browser and apply when you go back to the 3D view. The swatch on the left shows each colour at its transparency.</p>
+  <div class="groups" id="groups"></div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
 <script type="module">
-  import { STYLE as S } from './src/style.js';
-  const hex = n => '#' + n.toString(16).padStart(6, '0');
-  const sw = n => `<span class="sw"><i style="background:${hex(n)}"></i>${hex(n)}</span>`;
-  const pct = x => `${Math.round(x * 100)}%`;
-  const L = S.layerColors;
-  const no = '<span class="no">no</span>';
-  const tube = r => r ? `tube ${r}` : '1 px hairline';
-  const fill = `white ${pct(S.faceFill.opacity)}`;
+  import { STYLE_DEFAULTS as D, STYLE_KEY, getPath, loadOverrides } from './src/style.js';
 
-  const figureHover = c => `line → ${sw(c)}, surface → white ${pct(S.faceFill.active)}, grows 4%, info tag`;
-  const figureClick = c => `selects: keeps ${sw(c)}, surface white ${pct(S.faceFill.active)}; its group spreads ×${S.spreadFactor}; unrelated elements dim to ${pct(S.dimOpacity)}; details panel opens`;
-
-  const sections = [
-    ['3D figures', ['Element', 'Shape', 'Colour', 'Transparency', 'Line weight', 'Hover', 'Click'], [
-      ['Person', 'octahedron', sw(S.line), `lines 100%, surface ${fill}`, tube(S.weight.order1), figureHover(L.people), figureClick(L.people) + '; lifts their task cards'],
-      ['AI agent', 'tetrahedron', sw(S.line), `lines 100%, surface ${fill}`, tube(S.weight.order2), figureHover(L.people), figureClick(L.people)],
-      ['AI skill', 'half-size tetrahedron', sw(S.line), `lines 100%, surface ${fill}`, tube(S.weight.order3), figureHover(L.people), figureClick(L.people)],
-      ['Service / data / infrastructure', 'truncated octahedron', sw(S.line), `lines 100%, surface ${fill}`, tube(S.weight.order1), figureHover(L.tech), figureClick(L.tech)],
-      ['Frontend', 'cube', sw(S.line), `lines 100%, surface ${fill}`, tube(S.weight.order1), figureHover(L.tech), figureClick(L.tech)],
-      ['Third-party service', 'cuboctahedron', sw(S.line), `lines 100%, surface ${fill}`, tube(S.weight.order1), figureHover(L.tech), figureClick(L.tech)],
-      ['Endpoint', 'tetrahedron', sw(S.line), `lines 100%, surface ${fill}`, tube(S.weight.order2), figureHover(L.tech), figureClick(L.tech)],
-      ['Task card', 'thin box in a stack', `edges ${sw(S.line)}, blocked ${sw(S.link.blocked)}, progress ${sw(S.task.progress)}, review mark ${sw(S.task.review)}`, `fill white 95% (backlog 70%), backlog edges ${pct(S.task.backlogOpacity)}`, '1 px edges', `edges → ${sw(L.tasks)}, info tag`, `selects, slides out of the stack, details panel opens`],
+  // [path, label, hint, kind] — kind: 'color' or 'opacity'. Pairs share one row when they belong together.
+  const GROUPS = [
+    ['Layer colours', [
+      { label: 'People, agents, skills', hint: 'hover, selection, ring, side panel', color: 'layerColors.people' },
+      { label: 'Tasks', hint: 'hover, selection, ring, side panel', color: 'layerColors.tasks' },
+      { label: 'Service body + third-party', hint: 'hover, selection, ring, side panel', color: 'layerColors.tech' },
     ]],
-    ['Layers and space', ['Element', 'Shape', 'Colour', 'Transparency', 'Line weight', 'Hover', 'Click'], [
-      ['Layer ring', 'hexagon at the floor of each layer', `${sw(S.space.planeColor)}; active: people ${sw(L.people)}, tasks ${sw(L.tasks)}, service body ${sw(L.tech)}`, '95%; coloured ring 85% (100% when filtering)', `1 px; coloured: tube ${S.space.ringGlow}`, `<ul><li>at once: white surface ${pct(S.space.surfaceOpacity)}, fade ${S.space.ringFade}s</li><li>after ${S.space.ringHoverDelay / 1000}s: coloured ring + black tag, title in layer colour</li></ul>`, 'shows only this layer; click again to show all'],
-      ['Hexagonal volume', 'top hexagon + 6 vertical edges', sw(S.space.boundsColor), '80%', '1 px', no, no],
-      ['Free lattice dots', 'points', sw(S.space.freeDot), '100%', `${S.space.dotSize} px`, no, no],
-      ['Occupied vertex dots', 'points', sw(S.space.occupiedDot), '100%', `${S.space.dotSize * 0.9} px`, no, no],
-      ['Projection lines', 'line to floor + square mark', sw(S.space.projection), '55%', `1 px, mark ${S.space.markSize}`, no, no],
-      ['Task stack outline', 'box around each stack', sw(S.space.boundsColor), '100%', '1 px', no, no],
+    ['3D figures', [
+      { label: 'Figure lines', hint: 'edges of every 3D shape', color: 'line' },
+      { label: 'Figure surface', hint: 'faces of every 3D shape', color: 'faceFill.color', opacity: 'faceFill.opacity' },
+      { label: 'Surface when hovered / selected', hint: 'same colour, stronger', color: 'faceFill.color', opacity: 'faceFill.active' },
+      { label: 'Dimmed elements', hint: 'everything outside a selection', opacity: 'dimOpacity' },
     ]],
-    ['Connections', ['Element', 'Shape', 'Colour', 'Transparency', 'Line weight', 'Hover', 'Click'], [
-      ['Link (solid)', 'arc', sw(S.link.color), `${pct(S.link.opacity)}; ${pct(S.link.highlightOpacity)} highlighted; ${pct(S.link.opacity * 0.35)} when not part of a selection`, '1 px', 'brightens when either end is hovered', 'brightens when it touches the selected element'],
-      ['Link (dashed)', `arc, dash ${S.link.dash} / gap ${S.link.gap}`, `${sw(S.link.color)}; blocked-by ${sw(S.link.blocked)}`, 'same as solid', '1 px', 'same as solid', 'same as solid'],
-      ['Arrow', `cone ${S.link.arrowSize}`, 'same as its link', 'same as its link', '—', '—', '—'],
-      ['Two-way link', `double arc, offset ${S.link.doubleOffset}`, 'same as its link', 'same as its link', '1 px', 'same as solid', 'same as solid'],
-      ['Contact thread', 'hairline between shared corners', sw(S.thread.color), pct(S.thread.opacity), '1 px', no, 'stretches when the group spreads'],
-      ['Activity pulse', 'sphere 0.07', sw(0xff6a00), '100%', '—', no, no],
+    ['Layers and space', [
+      { label: 'Background', hint: 'scene and panels', color: 'background' },
+      { label: 'Glass panels', hint: 'side panel, details, zoom, tooltips', color: 'background', opacity: 'panel.opacity' },
+      { label: 'Layer ring at rest', hint: 'hexagon line of each layer', color: 'space.planeColor', opacity: 'space.ringOpacity' },
+      { label: 'Layer surface on hover', hint: 'white fill of a hovered hexagon', opacity: 'space.surfaceOpacity', fixed: 0xffffff },
+      { label: 'Hexagonal volume', hint: 'outer frame', color: 'space.boundsColor', opacity: 'space.boundsOpacity' },
+      { label: 'Free lattice dots', hint: 'where the structure can grow', color: 'space.freeDot' },
+      { label: 'Occupied corner dots', hint: 'corners of placed figures', color: 'space.occupiedDot' },
+      { label: 'Projection lines', hint: 'drops to the floor', color: 'space.projection', opacity: 'space.projectionOpacity' },
     ]],
-    ['Interface panels', ['Element', 'Place', 'Colour', 'Transparency', 'Line weight', 'Hover', 'Click'], [
-      ['Panels (layers, details, log, view)', 'left, right, bottom', 'glass on #f4f3f0, text #111', 'background 28%, blur 14px', 'outline rgba(17,17,17,.18)', 'layer row: lights its layer and elements in the layer colour', 'checkbox hides / shows; rest of row shows only that layer'],
-      ['Figure tooltip', 'next to the cursor', 'glass, title in layer colour', '28% + blur', 'outline', '—', '—'],
-      ['Layer hint', 'next to the cursor', 'black, text #d9d6cf, title in layer colour', '100%', '—', '—', '—'],
-      ['Zoom panel', 'bottom right', 'glass', '28% + blur', 'outline', 'button outline darkens', `+ / − change zoom by 33 points; ↻ resets to 100%`],
+    ['Connections', [
+      { label: 'Links', hint: 'arcs between groups, at rest', color: 'link.color', opacity: 'link.opacity' },
+      { label: 'Links highlighted', hint: 'on hover or selection', color: 'link.color', opacity: 'link.highlightOpacity' },
+      { label: 'Blocked', hint: 'blocked tasks and blocked-by arcs', color: 'link.blocked' },
+      { label: 'Contact threads', hint: 'hairlines between touching corners', color: 'thread.color', opacity: 'thread.opacity' },
+    ]],
+    ['Task cards', [
+      { label: 'Card surface', hint: 'fill of each card', color: 'task.fill', opacity: 'task.fillOpacity' },
+      { label: 'Backlog card edges', hint: 'lighter than active cards', color: 'line', opacity: 'task.backlogOpacity' },
+      { label: 'Progress bar', hint: 'along the top edge', color: 'task.progress' },
+      { label: 'Review mark', hint: 'corner mark', color: 'task.review' },
     ]],
   ];
 
-  document.getElementById('out').innerHTML = sections.map(([title, head, rows]) => `
-    <h2>${title}</h2>
-    <div class="scroll"><table>
-      <thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead>
-      <tbody>${rows.map(([el, ...cells]) => `<tr><td class="el">${el}</td>${cells.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
-    </table></div>`).join('');
+  let over = loadOverrides();
+  const save = () => { try { localStorage.setItem(STYLE_KEY, JSON.stringify(over)); } catch {} updateState(); };
+  const val = p => (p in over ? over[p] : getPath(D, p));
+  const toHex = n => '#' + Number(n).toString(16).padStart(6, '0');
+  const toNum = h => parseInt(h.slice(1), 16);
+  const set = (p, v) => { if (v === getPath(D, p)) delete over[p]; else over[p] = v; save(); renderAll(); };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const rows = [];
+  document.getElementById('groups').innerHTML = GROUPS.map(([title, items], gi) => `
+    <section><h2>${esc(title)}</h2>${items.map((it, ii) => {
+      const id = `r${gi}-${ii}`; rows.push({ id, it });
+      return `<div class="row${it.color && it.opacity ? ' two' : ''}" id="${id}">
+        <div class="chip"><i></i></div>
+        <div><div class="name">${esc(it.label)}</div><div class="hint">${esc(it.hint)}</div></div>
+        <div class="ctrl">
+          ${it.color ? `<input type="color" aria-label="${esc(it.label)} colour"><input class="hex" aria-label="${esc(it.label)} hex" maxlength="7" spellcheck="false">` : ''}
+          ${it.opacity ? `<input type="range" min="0" max="100" step="1" aria-label="${esc(it.label)} transparency"><span class="pct"></span>` : ''}
+          <button class="reset" type="button" title="Reset this row" aria-label="Reset ${esc(it.label)}">↺</button>
+        </div>
+      </div>`;
+    }).join('')}</section>`).join('');
+
+  function renderRow({ id, it }) {
+    const row = document.getElementById(id);
+    const color = it.color ? val(it.color) : (it.fixed ?? 0x111111);
+    const op = it.opacity ? val(it.opacity) : 1;
+    row.querySelector('.chip i').style.background = `${toHex(color)}${Math.round(op * 255).toString(16).padStart(2, '0')}`;
+    if (it.color) {
+      row.querySelector('input[type=color]').value = toHex(color);
+      const hex = row.querySelector('.hex'); if (document.activeElement !== hex) hex.value = toHex(color);
+    }
+    if (it.opacity) {
+      row.querySelector('input[type=range]').value = Math.round(op * 100);
+      row.querySelector('.pct').textContent = `${Math.round(op * 100)}%`;
+    }
+    const changed = [it.color, it.opacity].some(p => p && p in over);
+    row.classList.toggle('is-changed', changed);
+    row.querySelector('.name').classList.toggle('changed', changed);
+  }
+  function renderAll() { rows.forEach(renderRow); }
+
+  for (const r of rows) {
+    const row = document.getElementById(r.id), it = r.it;
+    if (it.color) {
+      row.querySelector('input[type=color]').addEventListener('input', e => set(it.color, toNum(e.target.value)));
+      row.querySelector('.hex').addEventListener('change', e => {
+        const v = e.target.value.trim().replace(/^#?/, '#');
+        if (/^#[0-9a-f]{6}$/i.test(v)) set(it.color, toNum(v)); else renderRow(r);
+      });
+    }
+    if (it.opacity) row.querySelector('input[type=range]').addEventListener('input', e => set(it.opacity, Number(e.target.value) / 100));
+    row.querySelector('.reset').addEventListener('click', () => { [it.color, it.opacity].forEach(p => p && delete over[p]); save(); renderAll(); });
+  }
+
+  function updateState() {
+    const n = Object.keys(over).length;
+    document.getElementById('state').innerHTML = n ? `<b>${n} changed</b> · saved in this browser` : 'all defaults';
+  }
+  document.getElementById('reset-all').addEventListener('click', () => {
+    if (!Object.keys(over).length) return toast('already at defaults');
+    over = {}; save(); renderAll(); toast('all settings reset');
+  });
+  document.getElementById('copy').addEventListener('click', async () => {
+    const text = JSON.stringify(Object.fromEntries(Object.entries(over).map(([k, v]) => [k, typeof v === 'number' && v > 1 ? toHex(v) : v])), null, 2);
+    try { await navigator.clipboard.writeText(text); toast('copied: paste into the chat to make them permanent'); }
+    catch { toast('could not copy here'); }
+  });
+  let tt; function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2200); }
+
+  renderAll(); updateState();
 </script>
 </body>
 </html>

@@ -59,6 +59,9 @@ export const STYLE = {
     ringHoverDelay: 1500, // ms before a hovered ring turns into its bold coloured version + title
     ringFade: 0.3,        // seconds for the colour to fade in / out
     surfaceOpacity: 0.5, // white fill of a hovered layer surface
+    boundsOpacity: 0.8,      // hexagonal volume lines
+    ringOpacity: 0.95,       // layer ring line at rest
+    projectionOpacity: 0.55, // projection lines to the floor
   },
 
   // One colour per interface layer: shown on a layer ring when hovered or filtered.
@@ -73,10 +76,27 @@ export const STYLE = {
   task: {
     cardW: 1.7, cardD: 1.05, cardH: 0.035, gap: 0.05,
     fill: 0xffffff,
+    fillOpacity: 0.95,
     backlogOpacity: 0.55,
     progress: 0x111111,
     review: 0xc28a00,
   },
 
   layerGap: 4.2,  // vertical distance between interface layers
+
+  panel: { opacity: 0.28 }, // frosted glass panels: background opacity
 };
+
+// ---- user overrides from the Settings page (view.html), saved in this browser ----
+export const STYLE_DEFAULTS = JSON.parse(JSON.stringify(STYLE));
+export const STYLE_KEY = 'ngui-style-overrides';
+export function getPath(obj, path) { return path.split('.').reduce((o, k) => o?.[k], obj); }
+export function setPath(obj, path, val) {
+  const keys = path.split('.'), last = keys.pop();
+  const o = keys.reduce((x, k) => x[k], obj);
+  if (o && last in o) o[last] = val;
+}
+export function loadOverrides() {
+  try { return JSON.parse(localStorage.getItem(STYLE_KEY) || '{}') || {}; } catch { return {}; }
+}
+for (const [path, val] of Object.entries(loadOverrides())) setPath(STYLE, path, val);

@@ -28,6 +28,12 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 document.getElementById('stage').appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(STYLE.background);
+{ // page + glass panels follow the (possibly user-edited) background colour and panel opacity
+  const c = new THREE.Color(STYLE.background);
+  const rgb = [c.r, c.g, c.b].map(x => Math.round(x * 255)).join(',');
+  document.documentElement.style.setProperty('--bg', `rgb(${rgb})`);
+  document.documentElement.style.setProperty('--panel', `rgba(${rgb},${STYLE.panel.opacity})`);
+}
 const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 500);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;

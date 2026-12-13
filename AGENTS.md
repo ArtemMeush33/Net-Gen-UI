@@ -104,7 +104,7 @@ The source of truth was Notion (New Gen UI > Test case: Dishly food delivery). T
 - Task cards stand on edge in a ring (donut) at half the hexagon radius, right edge to the centre, grouped by status.
 - View panel bottom right: zoom %, +/- (33 points per click), reset. Default view = 100%.
 - "Lattice dots" can be toggled off.
-- `view.html` (icon top right) lists every element's visual parameters.
+- `view.html` (icon top right): settings page to edit colours and transparency; overrides are saved in the browser (localStorage) and applied by `src/style.js` on load. "copy settings" gives JSON to make them permanent in `style.js`.
 
 ## Open issues and next steps
 
