@@ -14,49 +14,58 @@
      COLOUR ground #f4f3f0, ink #111, rules at low alpha, layer colours only inside swatches
      TYPE JetBrains Mono throughout
      LAYOUT top bar (back, changes count, reset); groups as two columns on wide screens, one on phones */
-  :root { color-scheme: light; --bg: #f4f3f0; --ink: #111; --muted: #6b6860; --edge: rgba(17,17,17,.18); --panel: rgba(255,255,255,.5); --accent: #ff6a00; --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+  :root {
+    /* Type scale (decided 2026-12-13): base P1 = 16px, ratio 1.2, sizes rounded up */
+    --h1: 48px; --h2: 40px; --h3: 34px; --h4: 28px; --h5: 24px; --h6: 20px;
+    --p1: 16px; --p2: 14px; --p3: 12px; --p4: 10px;
+    color-scheme: light; --bg: #f4f3f0; --ink: #111; --muted: #6b6860; --edge: rgba(17,17,17,.18); --panel: rgba(255,255,255,.5); --accent: #ff6a00; --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
   * { box-sizing: border-box; min-width: 0; }
-  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 13px/1.5 var(--mono); font-variant-ligatures: none; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: var(--p2)/1.5 var(--mono); font-variant-ligatures: none; }
   button, input { font: inherit; color: inherit; }
   .bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: calc(12px + env(safe-area-inset-top,0px)) max(5vw, 16px, env(safe-area-inset-right,0px)) 12px max(5vw, 16px, env(safe-area-inset-left,0px)); background: rgba(244,243,240,.8); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid var(--edge); }
-  .bar h1 { font-size: 18px; margin: 0; font-weight: 700; }
-  .bar .state { color: var(--muted); font-size: 12px; }
+  .bar h1 { font-size: var(--h4); margin: 0; font-weight: 700; }
+  .bar .state { color: var(--muted); font-size: var(--p3); }
   .bar .state b { color: var(--accent); font-weight: 500; }
   .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-  .btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid var(--edge); border-radius: 2px; background: var(--panel); text-decoration: none; cursor: pointer; font-size: 12px; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid var(--edge); border-radius: 2px; background: var(--panel); text-decoration: none; cursor: pointer; font-size: var(--p3); }
   .btn:hover { border-color: var(--ink); }
   .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
   .btn:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   main { max-width: 1240px; margin: 0 auto; padding: 20px max(5vw, 16px, env(safe-area-inset-left,0px)) 48px; padding-right: max(5vw, 16px, env(safe-area-inset-right,0px)); }
-  .intro { color: var(--muted); margin: 0 0 18px; max-width: 70ch; }
+  .intro { color: var(--muted); margin: 0 0 18px; max-width: 70ch; font-size: var(--p1); }
   .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: 16px; align-items: start; }
   section { border: 1px solid var(--edge); border-radius: 2px; background: var(--panel); }
-  section h2 { margin: 0; padding: 10px 14px; font-size: 12px; font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--edge); }
+  section h2 { margin: 0; padding: 10px 14px; font-size: var(--p3); font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--edge); }
   section h2::before { content: "// "; }
   .row { display: grid; grid-template-columns: 34px minmax(0,1fr) auto; gap: 12px; align-items: center; padding: 10px 14px; border-bottom: 1px dashed var(--edge); }
   .row:last-child { border-bottom: 0; }
   .row.two .ctrl { grid-column: 2 / -1; justify-content: flex-start; }
   .chip { width: 34px; height: 34px; border: 1px solid var(--edge); border-radius: 2px; background-color: var(--bg); background-image: linear-gradient(45deg, rgba(0,0,0,.06) 25%, transparent 25%, transparent 75%, rgba(0,0,0,.06) 75%), linear-gradient(45deg, rgba(0,0,0,.06) 25%, transparent 25%, transparent 75%, rgba(0,0,0,.06) 75%); background-size: 10px 10px; background-position: 0 0, 5px 5px; position: relative; overflow: hidden; }
   .chip i { position: absolute; inset: 0; }
-  .name { font-weight: 500; }
-  .name.changed::after { content: " ●"; color: var(--accent); font-size: 10px; vertical-align: middle; }
-  .hint { color: var(--muted); font-size: 11.5px; }
+  .name { font-weight: 500; font-size: var(--p1); }
+  .name.changed::after { content: " ●"; color: var(--accent); font-size: var(--p4); vertical-align: middle; }
+  .hint { color: var(--muted); font-size: var(--p3); }
   .ctrl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
   input[type=color] { width: 38px; height: 30px; padding: 0; border: 1px solid var(--edge); border-radius: 2px; background: none; cursor: pointer; }
   input[type=color]::-webkit-color-swatch-wrapper { padding: 2px; }
   input[type=color]::-webkit-color-swatch { border: 0; border-radius: 1px; }
-  input.hex { width: 84px; height: 30px; padding: 0 6px; border: 1px solid var(--edge); border-radius: 2px; background: transparent; font-size: 12px; }
+  input.hex { width: 84px; height: 30px; padding: 0 6px; border: 1px solid var(--edge); border-radius: 2px; background: transparent; font-size: var(--p3); }
   .steps { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--edge); border-radius: 2px; overflow: hidden; }
-  .steps button { min-width: 34px; height: 30px; padding: 0 4px; border: 0; border-right: 1px solid var(--edge); background: transparent; font-size: 11px; cursor: pointer; font-variant-numeric: tabular-nums; }
+  .steps button { min-width: 34px; height: 30px; padding: 0 4px; border: 0; border-right: 1px solid var(--edge); background: transparent; font-size: var(--p3); cursor: pointer; font-variant-numeric: tabular-nums; }
   .steps button:last-child { border-right: 0; }
   .steps button:hover { background: rgba(17,17,17,.06); }
   .steps button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
   .steps button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-  .pct { width: 38px; text-align: right; font-variant-numeric: tabular-nums; font-size: 12px; }
+  .pct { width: 38px; text-align: right; font-variant-numeric: tabular-nums; font-size: var(--p3); }
   .reset { width: 30px; height: 30px; border: 1px solid transparent; background: none; border-radius: 2px; cursor: pointer; color: var(--muted); visibility: hidden; }
   .reset:hover { border-color: var(--edge); color: var(--ink); }
   .row.is-changed .reset { visibility: visible; }
-  .toast { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom,0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 2px; font-size: 12px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .type { margin-top: 16px; }
+  .type-rows > div { display: grid; grid-template-columns: 64px minmax(0,1fr); gap: 12px; align-items: baseline; padding: 6px 14px; border-bottom: 1px dashed var(--edge); }
+  .type-rows > div:last-child { border-bottom: 0; }
+  .type-rows span:last-child { line-height: 1.15; overflow-wrap: anywhere; }
+  .tk { color: var(--muted); font-size: var(--p3); }
+  .toast { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom,0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 2px; font-size: var(--p3); opacity: 0; transition: opacity .2s; pointer-events: none; }
   .toast.on { opacity: 1; }
   @media (max-width: 600px) {
     .row { grid-template-columns: 34px minmax(0,1fr); }
@@ -82,6 +91,21 @@
 <main>
   <p class="intro">Change colours and transparency of every element. Each choice is saved straight away and replaces the default, so the 3D view opens with it for everyone. The swatch on the left shows each colour at its transparency.</p>
   <div class="groups" id="groups"></div>
+  <section class="type">
+    <h2>Typography · base 16px, ratio 1.2, rounded up</h2>
+    <div class="type-rows">
+      <div><span class="tk">H1 48</span><span style="font-size:var(--h1)">Structure</span></div>
+      <div><span class="tk">H2 40</span><span style="font-size:var(--h2)">Structure</span></div>
+      <div><span class="tk">H3 34</span><span style="font-size:var(--h3)">Structure</span></div>
+      <div><span class="tk">H4 28</span><span style="font-size:var(--h4)">View settings</span></div>
+      <div><span class="tk">H5 24</span><span style="font-size:var(--h5)">View settings</span></div>
+      <div><span class="tk">H6 20</span><span style="font-size:var(--h6)">Details panel title</span></div>
+      <div><span class="tk">P1 16</span><span style="font-size:var(--p1)">Setting names and intro text</span></div>
+      <div><span class="tk">P2 14</span><span style="font-size:var(--p2)">Panel rows, tooltip titles, body text</span></div>
+      <div><span class="tk">P3 12</span><span style="font-size:var(--p3)">Hints, labels, log line, zoom value</span></div>
+      <div><span class="tk">P4 10</span><span style="font-size:var(--p4)">Small marks</span></div>
+    </div>
+  </section>
 </main>
 <div class="toast" id="toast" role="status"></div>
 

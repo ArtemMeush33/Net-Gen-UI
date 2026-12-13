@@ -106,6 +106,8 @@ The source of truth was Notion (New Gen UI > Test case: Dishly food delivery). T
 - "Lattice dots" can be toggled off.
 - `view.html` (icon top right): settings page to edit colours and transparency; each choice overwrites the stored defaults: on claude.ai in the artifact database (doc `settings/view`, shared by everyone), elsewhere in the browser (localStorage); see `src/settings-store.js`. Opacity uses one-click 0-100% steps. "copy settings" gives JSON to make them permanent in `style.js`.
 
+- Typography (2026-12-13): base P1 = 16px, ratio 1.2, rounded up. H1 48, H2 40, H3 34, H4 28, H5 24, H6 20; P1 16, P2 14, P3 12, P4 10. CSS tokens `--h1`…`--h6`, `--p1`…`--p4` in `index.html` and `view.html`; use only these for interface text (not the 3D labels).
+
 ## Open issues and next steps
 
 - **Parked, low priority:** in the people organism, threads between agents and people look uneven (some bundles, some single lines), so a shared face does not read as one plane. Artem has an idea for a fix; ask him.
