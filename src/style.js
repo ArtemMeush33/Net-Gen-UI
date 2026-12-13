@@ -87,16 +87,14 @@ export const STYLE = {
   panel: { opacity: 0.28 }, // frosted glass panels: background opacity
 };
 
-// ---- user overrides from the Settings page (view.html), saved in this browser ----
+// ---- overrides from the View settings page (view.html), stored by src/settings-store.js ----
 export const STYLE_DEFAULTS = JSON.parse(JSON.stringify(STYLE));
-export const STYLE_KEY = 'ngui-style-overrides';
 export function getPath(obj, path) { return path.split('.').reduce((o, k) => o?.[k], obj); }
 export function setPath(obj, path, val) {
   const keys = path.split('.'), last = keys.pop();
-  const o = keys.reduce((x, k) => x[k], obj);
-  if (o && last in o) o[last] = val;
+  const o = keys.reduce((x, k) => x?.[k], obj);
+  if (o && last in o && typeof o[last] === typeof val) o[last] = val;
 }
-export function loadOverrides() {
-  try { return JSON.parse(localStorage.getItem(STYLE_KEY) || '{}') || {}; } catch { return {}; }
+export function applyOverrides(values) {
+  for (const [path, val] of Object.entries(values || {})) setPath(STYLE, path, val);
 }
-for (const [path, val] of Object.entries(loadOverrides())) setPath(STYLE, path, val);

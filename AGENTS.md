@@ -104,7 +104,7 @@ The source of truth was Notion (New Gen UI > Test case: Dishly food delivery). T
 - Task cards stand on edge in a ring (donut) at half the hexagon radius, right edge to the centre, grouped by status.
 - View panel bottom right: zoom %, +/- (33 points per click), reset. Default view = 100%.
 - "Lattice dots" can be toggled off.
-- `view.html` (icon top right): settings page to edit colours and transparency; overrides are saved in the browser (localStorage) and applied by `src/style.js` on load. "copy settings" gives JSON to make them permanent in `style.js`.
+- `view.html` (icon top right): settings page to edit colours and transparency; each choice overwrites the stored defaults: on claude.ai in the artifact database (doc `settings/view`, shared by everyone), elsewhere in the browser (localStorage); see `src/settings-store.js`. Opacity uses one-click 0-100% steps. "copy settings" gives JSON to make them permanent in `style.js`.
 
 ## Open issues and next steps
 

@@ -13,6 +13,11 @@ import { buildTaskLayer, makeLabel } from './tasks.js';
 import { buildSpace, layerMarks } from './space.js';
 import { setupInteraction } from './interaction.js';
 import { ICONS } from './icons.js';
+import { applyOverrides } from './style.js';
+import { loadSettings } from './settings-store.js';
+
+// View settings (edited on view.html) replace the defaults before anything is built
+applyOverrides((await loadSettings()).values);
 
 const TECH_SCALE = 0.55;   // truncated octahedra are larger than octahedra; scale them to sit well beside people
 const LAYER_MARGIN = 1.7;  // empty space between layers
