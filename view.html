@@ -8,89 +8,115 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  /* VOICE work: an instrument settings sheet for the 3D view
-     IDEA a CAD "display properties" dialog: grouped rows, swatch + slider per element
-     PICTURE each row's live swatch shows the colour at its opacity over the scene background
-     COLOUR ground #f4f3f0, ink #111, rules at low alpha, layer colours only inside swatches
-     TYPE JetBrains Mono throughout
-     LAYOUT top bar (back, changes count, reset); groups as two columns on wide screens, one on phones */
+  /* VOICE work: an element inspector for the 3D view
+     IDEA a CAD "display properties" sheet: every element shown live, its paint settings beside it
+     PICTURE each card's left half is a live, slowly turning render of that element on the scene background
+     COLOUR ground = the scene background (live), ink #111, layer colours only where the element uses them
+     TYPE JetBrains Mono, 1.2 scale from 16px
+     LAYOUT sticky bar with state toggle; cards two per row on wide screens (preview | settings), stacked on phones */
   :root {
-    /* Type scale (decided 2026-12-13): base P1 = 16px, ratio 1.2, sizes rounded up */
     --h1: 48px; --h2: 40px; --h3: 34px; --h4: 28px; --h5: 24px; --h6: 20px;
     --p1: 16px; --p2: 14px; --p3: 12px; --p4: 10px;
     color-scheme: light; --bg: #f4f3f0; --ink: #111; --muted: #6b6860; --edge: rgba(17,17,17,.18); --panel: rgba(255,255,255,.5); --accent: #ff6a00; --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
   * { box-sizing: border-box; min-width: 0; }
   html, body { margin: 0; background: var(--bg); color: var(--ink); font: var(--p2)/1.5 var(--mono); font-variant-ligatures: none; }
   button, input { font: inherit; color: inherit; }
-  .bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: calc(12px + env(safe-area-inset-top,0px)) max(5vw, 16px, env(safe-area-inset-right,0px)) 12px max(5vw, 16px, env(safe-area-inset-left,0px)); background: rgba(244,243,240,.8); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid var(--edge); }
-  .bar h1 { font-size: var(--h4); margin: 0; font-weight: 700; }
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+  .bar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: calc(12px + env(safe-area-inset-top,0px)) max(5vw, 16px, env(safe-area-inset-right,0px)) 12px max(5vw, 16px, env(safe-area-inset-left,0px)); background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid var(--edge); }
+  .bar h1 { font-size: var(--h4); margin: 0; font-weight: 700; line-height: 1.1; }
   .bar .state { color: var(--muted); font-size: var(--p3); }
   .bar .state b { color: var(--accent); font-weight: 500; }
-  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid var(--edge); border-radius: 2px; background: var(--panel); text-decoration: none; cursor: pointer; font-size: var(--p3); }
   .btn:hover { border-color: var(--ink); }
   .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-  .btn:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  main { max-width: 1240px; margin: 0 auto; padding: 20px max(5vw, 16px, env(safe-area-inset-left,0px)) 48px; padding-right: max(5vw, 16px, env(safe-area-inset-right,0px)); }
-  .intro { color: var(--muted); margin: 0 0 18px; max-width: 70ch; font-size: var(--p1); }
-  .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: 16px; align-items: start; }
-  section { border: 1px solid var(--edge); border-radius: 2px; background: var(--panel); }
-  section h2 { margin: 0; padding: 10px 14px; font-size: var(--p3); font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--edge); }
-  section h2::before { content: "// "; }
-  .row { display: grid; grid-template-columns: 34px minmax(0,1fr) auto; gap: 12px; align-items: center; padding: 10px 14px; border-bottom: 1px dashed var(--edge); }
+  .seg { display: inline-flex; border: 1px solid var(--edge); border-radius: 2px; overflow: hidden; }
+  .seg button { height: 34px; padding: 0 12px; border: 0; background: transparent; cursor: pointer; font-size: var(--p3); }
+  .seg button + button { border-left: 1px solid var(--edge); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  .btn:focus-visible, input:focus-visible, .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  main { max-width: 1320px; margin: 0 auto; padding: 20px max(4vw, 16px, env(safe-area-inset-left,0px)) 48px; padding-right: max(4vw, 16px, env(safe-area-inset-right,0px)); }
+  .intro { color: var(--muted); margin: 0 0 18px; max-width: 72ch; font-size: var(--p1); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 600px), 1fr)); gap: 16px; align-items: start; }
+  .card { display: grid; grid-template-columns: 240px minmax(0,1fr); border: 1px solid var(--edge); border-radius: 2px; background: var(--panel); overflow: hidden; }
+  .preview { position: relative; min-height: 260px; border-right: 1px solid var(--edge); background: var(--bg); }
+  .preview .cap { position: absolute; left: 10px; bottom: 8px; font-size: var(--p4); color: var(--muted); z-index: 2; pointer-events: none; }
+  .glass-demo { position: absolute; inset: 22px; display: grid; place-items: center; }
+  .glass-demo .pane { position: relative; width: 150px; padding: 12px; border: 1px solid var(--edge); border-radius: 2px; -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); font-size: var(--p3); }
+  .glass-demo .blob { position: absolute; width: 90px; height: 90px; border-radius: 50%; }
+  .side h2 { margin: 0; padding: 12px 14px 2px; font-size: var(--h6); font-weight: 700; line-height: 1.2; }
+  .side .what { padding: 0 14px 10px; color: var(--muted); font-size: var(--p3); border-bottom: 1px solid var(--edge); }
+  .row { display: grid; grid-template-columns: 26px minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 9px 14px; border-bottom: 1px dashed var(--edge); }
   .row:last-child { border-bottom: 0; }
   .row.two .ctrl { grid-column: 2 / -1; justify-content: flex-start; }
-  .chip { width: 34px; height: 34px; border: 1px solid var(--edge); border-radius: 2px; background-color: var(--bg); background-image: linear-gradient(45deg, rgba(0,0,0,.06) 25%, transparent 25%, transparent 75%, rgba(0,0,0,.06) 75%), linear-gradient(45deg, rgba(0,0,0,.06) 25%, transparent 25%, transparent 75%, rgba(0,0,0,.06) 75%); background-size: 10px 10px; background-position: 0 0, 5px 5px; position: relative; overflow: hidden; }
+  .chip { width: 26px; height: 26px; border: 1px solid var(--edge); border-radius: 2px; background-color: var(--bg); background-image: linear-gradient(45deg, rgba(0,0,0,.06) 25%, transparent 25%, transparent 75%, rgba(0,0,0,.06) 75%), linear-gradient(45deg, rgba(0,0,0,.06) 25%, transparent 25%, transparent 75%, rgba(0,0,0,.06) 75%); background-size: 8px 8px; background-position: 0 0, 4px 4px; position: relative; overflow: hidden; }
   .chip i { position: absolute; inset: 0; }
-  .name { font-weight: 500; font-size: var(--p1); }
+  .name { font-weight: 500; }
   .name.changed::after { content: " ●"; color: var(--accent); font-size: var(--p4); vertical-align: middle; }
   .hint { color: var(--muted); font-size: var(--p3); }
+  .shared { color: var(--muted); font-size: var(--p4); }
   .ctrl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-  input[type=color] { width: 38px; height: 30px; padding: 0; border: 1px solid var(--edge); border-radius: 2px; background: none; cursor: pointer; }
+  input[type=color] { width: 34px; height: 28px; padding: 0; border: 1px solid var(--edge); border-radius: 2px; background: none; cursor: pointer; }
   input[type=color]::-webkit-color-swatch-wrapper { padding: 2px; }
   input[type=color]::-webkit-color-swatch { border: 0; border-radius: 1px; }
-  input.hex { width: 84px; height: 30px; padding: 0 6px; border: 1px solid var(--edge); border-radius: 2px; background: transparent; font-size: var(--p3); }
+  input.hex { width: 80px; height: 28px; padding: 0 6px; border: 1px solid var(--edge); border-radius: 2px; background: transparent; font-size: var(--p3); }
   .steps { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--edge); border-radius: 2px; overflow: hidden; }
-  .steps button { min-width: 34px; height: 30px; padding: 0 4px; border: 0; border-right: 1px solid var(--edge); background: transparent; font-size: var(--p3); cursor: pointer; font-variant-numeric: tabular-nums; }
+  .steps button { min-width: 30px; height: 28px; padding: 0 3px; border: 0; border-right: 1px solid var(--edge); background: transparent; font-size: var(--p4); cursor: pointer; font-variant-numeric: tabular-nums; }
   .steps button:last-child { border-right: 0; }
   .steps button:hover { background: rgba(17,17,17,.06); }
   .steps button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
   .steps button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-  .pct { width: 38px; text-align: right; font-variant-numeric: tabular-nums; font-size: var(--p3); }
-  .reset { width: 30px; height: 30px; border: 1px solid transparent; background: none; border-radius: 2px; cursor: pointer; color: var(--muted); visibility: hidden; }
+  .pct { width: 36px; text-align: right; font-variant-numeric: tabular-nums; font-size: var(--p3); }
+  .reset { width: 28px; height: 28px; border: 1px solid transparent; background: none; border-radius: 2px; cursor: pointer; color: var(--muted); visibility: hidden; }
   .reset:hover { border-color: var(--edge); color: var(--ink); }
   .row.is-changed .reset { visibility: visible; }
-  .type { margin-top: 16px; }
+  .type { margin-top: 16px; border: 1px solid var(--edge); border-radius: 2px; background: var(--panel); }
+  .type h2 { margin: 0; padding: 10px 14px; font-size: var(--p3); font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--edge); }
+  .type h2::before { content: "// "; }
   .type-rows > div { display: grid; grid-template-columns: 64px minmax(0,1fr); gap: 12px; align-items: baseline; padding: 6px 14px; border-bottom: 1px dashed var(--edge); }
   .type-rows > div:last-child { border-bottom: 0; }
   .type-rows span:last-child { line-height: 1.15; overflow-wrap: anywhere; }
   .tk { color: var(--muted); font-size: var(--p3); }
-  .toast { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom,0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 2px; font-size: var(--p3); opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast { position: fixed; z-index: 4; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom,0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 2px; font-size: var(--p3); opacity: 0; transition: opacity .2s; pointer-events: none; }
   .toast.on { opacity: 1; }
-  @media (max-width: 600px) {
-    .row { grid-template-columns: 34px minmax(0,1fr); }
+  @media (max-width: 640px) {
+    .bar { position: static; }
+    .card { grid-template-columns: 1fr; }
+    .preview { min-height: 220px; border-right: 0; border-bottom: 1px solid var(--edge); }
+    .row { grid-template-columns: 26px minmax(0,1fr); }
     .ctrl { grid-column: 1 / -1; justify-content: flex-start; }
-    .steps button { min-width: 0; flex: 1; padding: 0 2px; }
     .steps { display: flex; width: 100%; flex-wrap: nowrap; }
+    .steps button { min-width: 0; flex: 1; padding: 0 1px; }
   }
   @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
 </style>
+<script type="importmap">
+  { "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  } }
+</script>
 </head>
 <body>
+<canvas id="gl" aria-hidden="true"></canvas>
 <div class="bar">
   <div>
     <h1>View settings</h1>
-    <div class="state" id="state">all defaults</div>
+    <div class="state" id="state">loading…</div>
   </div>
   <div class="actions">
+    <div class="seg" role="group" aria-label="Preview state">
+      <button type="button" id="mode-rest" aria-pressed="true">at rest</button>
+      <button type="button" id="mode-active" aria-pressed="false">hovered / selected</button>
+    </div>
     <button class="btn" id="copy" type="button">copy settings</button>
     <button class="btn" id="reset-all" type="button">reset all</button>
     <a class="btn primary" href="./">← back to 3D</a>
   </div>
 </div>
 <main>
-  <p class="intro">Change colours and transparency of every element. Each choice is saved straight away and replaces the default, so the 3D view opens with it for everyone. The swatch on the left shows each colour at its transparency.</p>
-  <div class="groups" id="groups"></div>
+  <p class="intro">Every element of the 3D view, rendered live on the scene background with its colour and transparency settings beside it. Each choice is saved straight away and replaces the default for everyone. Switch the preview between "at rest" and "hovered / selected" to see both states.</p>
+  <div class="cards" id="cards"></div>
   <section class="type">
     <h2>Typography · base 16px, ratio 1.2, rounded up</h2>
     <div class="type-rows">
@@ -99,9 +125,9 @@
       <div><span class="tk">H3 34</span><span style="font-size:var(--h3)">Structure</span></div>
       <div><span class="tk">H4 28</span><span style="font-size:var(--h4)">View settings</span></div>
       <div><span class="tk">H5 24</span><span style="font-size:var(--h5)">View settings</span></div>
-      <div><span class="tk">H6 20</span><span style="font-size:var(--h6)">Details panel title</span></div>
-      <div><span class="tk">P1 16</span><span style="font-size:var(--p1)">Setting names and intro text</span></div>
-      <div><span class="tk">P2 14</span><span style="font-size:var(--p2)">Panel rows, tooltip titles, body text</span></div>
+      <div><span class="tk">H6 20</span><span style="font-size:var(--h6)">Card and panel titles</span></div>
+      <div><span class="tk">P1 16</span><span style="font-size:var(--p1)">Intro text</span></div>
+      <div><span class="tk">P2 14</span><span style="font-size:var(--p2)">Panel rows, setting names, body text</span></div>
       <div><span class="tk">P3 12</span><span style="font-size:var(--p3)">Hints, labels, log line, zoom value</span></div>
       <div><span class="tk">P4 10</span><span style="font-size:var(--p4)">Small marks</span></div>
     </div>
@@ -110,129 +136,323 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script type="module">
-  import { STYLE_DEFAULTS as D, getPath } from './src/style.js';
-  import { loadSettings, saveSettings } from './src/settings-store.js';
+import * as THREE from 'three';
+import { STYLE, STYLE_DEFAULTS as D, getPath, applyOverrides } from './src/style.js';
+import { loadSettings, saveSettings } from './src/settings-store.js';
+import { v, octahedron, tetrahedron, truncatedOctahedron, cuboctahedron, cubeOnVertex, tetraOnTriangle, subdivideTriangle, sharedVerts, OCTA_EDGE_NEIGHBOURS } from './src/lattice.js';
+import { buildFigure } from './src/figures.js';
+import { Link, Threads } from './src/links.js';
+import { buildSpace, layerMarks } from './src/space.js';
+import { buildTaskLayer } from './src/tasks.js';
 
-  // [path, label, hint, kind] — kind: 'color' or 'opacity'. Pairs share one row when they belong together.
-  const GROUPS = [
-    ['Layer colours', [
-      { label: 'People, agents, skills', hint: 'hover, selection, ring, side panel', color: 'layerColors.people' },
-      { label: 'Tasks', hint: 'hover, selection, ring, side panel', color: 'layerColors.tasks' },
-      { label: 'Service body + third-party', hint: 'hover, selection, ring, side panel', color: 'layerColors.tech' },
-    ]],
-    ['3D figures', [
-      { label: 'Figure lines', hint: 'edges of every 3D shape', color: 'line' },
-      { label: 'Figure surface', hint: 'faces of every 3D shape', color: 'faceFill.color', opacity: 'faceFill.opacity' },
-      { label: 'Surface when hovered / selected', hint: 'same colour, stronger', color: 'faceFill.color', opacity: 'faceFill.active' },
-      { label: 'Dimmed elements', hint: 'everything outside a selection', opacity: 'dimOpacity' },
-    ]],
-    ['Layers and space', [
-      { label: 'Background', hint: 'scene and panels', color: 'background' },
-      { label: 'Glass panels', hint: 'side panel, details, zoom, tooltips', color: 'background', opacity: 'panel.opacity' },
-      { label: 'Layer ring at rest', hint: 'hexagon line of each layer', color: 'space.planeColor', opacity: 'space.ringOpacity' },
-      { label: 'Layer surface on hover', hint: 'white fill of a hovered hexagon', opacity: 'space.surfaceOpacity', fixed: 0xffffff },
-      { label: 'Hexagonal volume', hint: 'outer frame', color: 'space.boundsColor', opacity: 'space.boundsOpacity' },
-      { label: 'Free lattice dots', hint: 'where the structure can grow', color: 'space.freeDot' },
-      { label: 'Occupied corner dots', hint: 'corners of placed figures', color: 'space.occupiedDot' },
-      { label: 'Projection lines', hint: 'drops to the floor', color: 'space.projection', opacity: 'space.projectionOpacity' },
-    ]],
-    ['Connections', [
-      { label: 'Links', hint: 'arcs between groups, at rest', color: 'link.color', opacity: 'link.opacity' },
-      { label: 'Links highlighted', hint: 'on hover or selection', color: 'link.color', opacity: 'link.highlightOpacity' },
-      { label: 'Blocked', hint: 'blocked tasks and blocked-by arcs', color: 'link.blocked' },
-      { label: 'Contact threads', hint: 'hairlines between touching corners', color: 'thread.color', opacity: 'thread.opacity' },
-    ]],
-    ['Task cards', [
-      { label: 'Card surface', hint: 'fill of each card', color: 'task.fill', opacity: 'task.fillOpacity' },
-      { label: 'Backlog card edges', hint: 'lighter than active cards', color: 'line', opacity: 'task.backlogOpacity' },
-      { label: 'Progress bar', hint: 'along the top edge', color: 'task.progress' },
-      { label: 'Review mark', hint: 'corner mark', color: 'task.review' },
-    ]],
-  ];
+// ---------------------------------------------------------------- what each card shows and edits
+const figureRows = layer => [
+  { label: 'Lines', hint: 'edges', color: 'line', shared: 'all figures' },
+  { label: 'Surface', hint: 'faces at rest', color: 'faceFill.color', opacity: 'faceFill.opacity', shared: 'all figures' },
+  { label: 'Surface hovered / selected', hint: 'faces when active', color: 'faceFill.color', opacity: 'faceFill.active', shared: 'all figures' },
+  { label: 'Hover / selected colour', hint: 'lines when active', color: `layerColors.${layer}`, shared: 'this layer' },
+];
+const SAMPLE_TASKS = ['In Progress:0.6', 'Blocked:0.1', 'Review:0.9', 'Backlog:0', 'Done:1'].map((s, i) => {
+  const [status, p] = s.split(':');
+  return { id: `s${i}`, name: status, status, progress: Number(p), priority: 'High', assignees: [], blockedBy: [], components: [] };
+});
+const REG = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]];
 
-  let over = {}, where = 'browser', saving = Promise.resolve(), saveTimer = null;
-  // each change overwrites the stored settings (shared database on claude.ai, this browser elsewhere)
-  const save = () => {
-    updateState('saving…');
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-      const snapshot = { ...over };
-      saving = saving.then(() => saveSettings(snapshot)).then(w => { where = w; updateState(); });
-    }, 250);
-  };
-  const val = p => (p in over ? over[p] : getPath(D, p));
-  const toHex = n => '#' + Number(n).toString(16).padStart(6, '0');
-  const toNum = h => parseInt(h.slice(1), 16);
-  const set = (p, v) => { if (v === getPath(D, p)) delete over[p]; else over[p] = v; save(); renderAll(); };
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-  const STEPS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]; // one-click opacity choices, in %
-  const rows = [];
-  document.getElementById('groups').innerHTML = GROUPS.map(([title, items], gi) => `
-    <section><h2>${esc(title)}</h2>${items.map((it, ii) => {
-      const id = `r${gi}-${ii}`; rows.push({ id, it });
-      return `<div class="row${it.opacity ? ' two' : ''}" id="${id}">
-        <div class="chip"><i></i></div>
-        <div><div class="name">${esc(it.label)}</div><div class="hint">${esc(it.hint)}</div></div>
-        <div class="ctrl">
-          ${it.color ? `<input type="color" aria-label="${esc(it.label)} colour"><input class="hex" aria-label="${esc(it.label)} hex" maxlength="7" spellcheck="false">` : ''}
-          ${it.opacity ? `<div class="steps" role="group" aria-label="${esc(it.label)} opacity">${STEPS.map(s => `<button type="button" data-v="${s}" aria-pressed="false">${s}</button>`).join('')}</div><span class="pct"></span>` : ''}
-          <button class="reset" type="button" title="Reset this row" aria-label="Reset ${esc(it.label)}">↺</button>
-        </div>
-      </div>`;
-    }).join('')}</section>`).join('');
-
-  function renderRow({ id, it }) {
-    const row = document.getElementById(id);
-    const color = it.color ? val(it.color) : (it.fixed ?? 0x111111);
-    const op = it.opacity ? val(it.opacity) : 1;
-    row.querySelector('.chip i').style.background = `${toHex(color)}${Math.round(op * 255).toString(16).padStart(2, '0')}`;
-    if (it.color) {
-      row.querySelector('input[type=color]').value = toHex(color);
-      const hex = row.querySelector('.hex'); if (document.activeElement !== hex) hex.value = toHex(color);
-    }
-    if (it.opacity) {
-      const pctNow = Math.round(op * 100);
-      row.querySelectorAll('.steps button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.v) === pctNow)));
-      row.querySelector('.pct').textContent = `${pctNow}%`;
-    }
-    const changed = [it.color, it.opacity].some(p => p && p in over);
-    row.classList.toggle('is-changed', changed);
-    row.querySelector('.name').classList.toggle('changed', changed);
-  }
-  function renderAll() { rows.forEach(renderRow); }
-
-  for (const r of rows) {
-    const row = document.getElementById(r.id), it = r.it;
-    if (it.color) {
-      row.querySelector('input[type=color]').addEventListener('input', e => set(it.color, toNum(e.target.value)));
-      row.querySelector('.hex').addEventListener('change', e => {
-        const v = e.target.value.trim().replace(/^#?/, '#');
-        if (/^#[0-9a-f]{6}$/i.test(v)) set(it.color, toNum(v)); else renderRow(r);
+const CARDS = [
+  { key: 'global', title: 'Global', what: 'Scene background, glass panels, dimming and the three layer colours', glass: true, rows: [
+    { label: 'Background', hint: 'scene and panels', color: 'background' },
+    { label: 'Glass panels', hint: 'side panel, details, zoom, tooltips', color: 'background', opacity: 'panel.opacity' },
+    { label: 'Dimmed elements', hint: 'outside a selection', opacity: 'dimOpacity' },
+    { label: 'People, agents, skills', hint: 'layer colour', color: 'layerColors.people' },
+    { label: 'Tasks', hint: 'layer colour', color: 'layerColors.tasks' },
+    { label: 'Service body + third-party', hint: 'layer colour', color: 'layerColors.tech' },
+  ] },
+  { key: 'person', title: 'Person', what: 'Octahedron · people layer', rows: figureRows('people'),
+    build: () => figure(octahedron([0, 0, 0]), 1, 'people') },
+  { key: 'agent', title: 'AI agent + skills', what: 'Tetrahedron with half-size skill tetrahedra · people layer', rows: figureRows('people'),
+    build: () => {
+      const tet = tetrahedron(REG.map(p => v.mul(p, 0.5)));
+      const g = figure(tet, 2, 'people');
+      tet.faces.slice(0, 2).forEach(f => {
+        const subs = subdivideTriangle(f.verts.map(i => tet.verts[i]));
+        [subs[0], subs[3]].forEach(s => g.add(figure(tetraOnTriangle(s, tet.center), 3, 'people')));
       });
+      return g;
+    } },
+  { key: 'service', title: 'Service', what: 'Truncated octahedron · service body', rows: figureRows('tech'),
+    build: () => figure(truncatedOctahedron([0, 0, 0], 0.55), 1, 'tech') },
+  { key: 'frontend', title: 'Frontend', what: 'Cube touching the gateway with one corner · service body', rows: figureRows('tech'),
+    build: () => figure(cubeOnVertex([0, -0.55, 0], [0.4, 1, 0.3], 0.9), 1, 'tech') },
+  { key: 'third', title: 'Third-party + endpoints', what: 'Cuboctahedron with tetrahedron endpoints · service body', rows: figureRows('tech'),
+    build: () => {
+      const body = cuboctahedron([0, 0, 0], 0.7);
+      const g = figure(body, 1, 'tech');
+      body.faces.filter(f => f.verts.length === 3).sort((a, b) => b.normal[1] - a.normal[1]).slice(0, 3)
+        .forEach(f => g.add(figure(tetraOnTriangle(f.verts.map(k => body.verts[k]), body.center), 2, 'tech')));
+      return g;
+    } },
+  { key: 'task', title: 'Task cards', what: 'In progress, blocked, review, backlog, done', rows: [
+    { label: 'Card surface', hint: 'fill', color: 'task.fill', opacity: 'task.fillOpacity' },
+    { label: 'Card edges', hint: 'outline', color: 'line', shared: 'all figures' },
+    { label: 'Backlog edges', hint: 'lighter', color: 'line', opacity: 'task.backlogOpacity', shared: 'all figures' },
+    { label: 'Progress bar', hint: 'top edge', color: 'task.progress' },
+    { label: 'Blocked', hint: 'edges + bar', color: 'link.blocked', shared: 'blocked links' },
+    { label: 'Review mark', hint: 'corner', color: 'task.review' },
+    { label: 'Hover / selected colour', hint: 'edges when active', color: 'layerColors.tasks', shared: 'this layer' },
+  ], build: buildTasks },
+  { key: 'ring', title: 'Layer ring + volume', what: 'Hexagon at a layer floor, inside the hexagonal volume', rows: [
+    { label: 'Ring at rest', hint: 'hexagon line', color: 'space.planeColor', opacity: 'space.ringOpacity' },
+    { label: 'Surface on hover', hint: 'white fill', opacity: 'space.surfaceOpacity', fixed: 0xffffff },
+    { label: 'Ring colour on hover', hint: 'example: people layer', color: 'layerColors.people', shared: 'this layer' },
+    { label: 'Hexagonal volume', hint: 'outer frame', color: 'space.boundsColor', opacity: 'space.boundsOpacity' },
+  ], build: buildRing },
+  { key: 'links', title: 'Links', what: 'Solid, dashed, two-way and blocked arcs between groups', rows: [
+    { label: 'Links at rest', hint: 'all arcs', color: 'link.color', opacity: 'link.opacity' },
+    { label: 'Links highlighted', hint: 'hover / selection', color: 'link.color', opacity: 'link.highlightOpacity' },
+    { label: 'Blocked', hint: 'blocked-by arcs', color: 'link.blocked', shared: 'blocked cards' },
+  ], build: buildLinks },
+  { key: 'threads', title: 'Contact threads', what: 'Hairlines between shared corners when a group spreads', rows: [
+    { label: 'Threads', hint: 'hairlines', color: 'thread.color', opacity: 'thread.opacity' },
+  ], build: buildThreads },
+  { key: 'dots', title: 'Lattice dots + projection', what: 'Free slots, occupied corners, drop line to the floor', rows: [
+    { label: 'Free lattice dots', hint: 'room to grow', color: 'space.freeDot' },
+    { label: 'Occupied corner dots', hint: 'placed corners', color: 'space.occupiedDot' },
+    { label: 'Projection lines', hint: 'drop + floor mark', color: 'space.projection', opacity: 'space.projectionOpacity' },
+  ], build: buildDots },
+];
+
+// ---------------------------------------------------------------- preview builders (same code as the 3D view)
+let active = false; // preview state: false = at rest, true = hovered / selected
+
+function figure(solid, order, layer) {
+  const f = { solid, order };
+  const g = buildFigure(f);
+  if (active) {
+    f.material.color.setHex(STYLE.layerColors[layer]);
+    f.fillMaterial.opacity = STYLE.faceFill.active;
+  }
+  return g;
+}
+function buildTasks() {
+  const t = buildTaskLayer(SAMPLE_TASKS);
+  t.layout(1.5);
+  if (active) t.cards[0].object.children[1].material.color.setHex(STYLE.layerColors.tasks);
+  return t.group;
+}
+function buildRing() {
+  const s = buildSpace({ center: new THREE.Vector3(), radius: 1.9, minY: -0.9, maxY: 0.9, rings: [{ key: 'people', label: '', layers: [], color: STYLE.layerColors.people, y: -0.2 }] });
+  const r = s.rings[0];
+  r.hovered = active; r.armed = active; r.refresh(); r.update(5);
+  return s.group;
+}
+function buildLinks() {
+  const g = new THREE.Group();
+  const kinds = [{}, { kind: 'dashed' }, { double: true, arrow: true }, { kind: 'dashed', arrow: true, color: STYLE.link.blocked }];
+  kinds.forEach((k, i) => {
+    const z = (i - 1.5) * 0.7;
+    const a = new THREE.Vector3(-1.6, -0.6, z), b = new THREE.Vector3(1.6, -0.6, z);
+    const l = new Link({ from: () => a, to: () => b, ...k });
+    l.setOpacity(active ? STYLE.link.highlightOpacity : STYLE.link.opacity);
+    g.add(l.group);
+    for (const p of [a, b]) {
+      const dot = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), new THREE.MeshBasicMaterial({ color: STYLE.line }));
+      dot.position.copy(p); g.add(dot);
     }
-    if (it.opacity) row.querySelectorAll('.steps button').forEach(b => b.addEventListener('click', () => set(it.opacity, Number(b.dataset.v) / 100)));
-    row.querySelector('.reset').addEventListener('click', () => { [it.color, it.opacity].forEach(p => p && delete over[p]); save(); renderAll(); });
-  }
-
-  function updateState(msg) {
-    const n = Object.keys(over).length;
-    const place = where === 'shared' ? 'saved as the default for everyone' : 'saved in this browser';
-    document.getElementById('state').innerHTML = msg ? msg : n ? `<b>${n} changed</b> · ${place}` : `code defaults · ${place.replace('saved', 'stored')}`;
-  }
-  document.getElementById('reset-all').addEventListener('click', () => {
-    if (!Object.keys(over).length) return toast('already at defaults');
-    over = {}; save(); renderAll(); toast('all settings reset');
   });
-  document.getElementById('copy').addEventListener('click', async () => {
-    const text = JSON.stringify(Object.fromEntries(Object.entries(over).map(([k, v]) => [k, typeof v === 'number' && v > 1 ? toHex(v) : v])), null, 2);
-    try { await navigator.clipboard.writeText(text); toast('copied: paste into the chat to make them permanent'); }
-    catch { toast('could not copy here'); }
-  });
-  let tt; function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2200); }
+  return g;
+}
+function buildThreads() {
+  const A = [1, 0, 0], B = [0, 1, 0];
+  const fa = { solid: octahedron(A), order: 1 }, fb = { solid: octahedron(B), order: 1 };
+  const g = new THREE.Group();
+  g.add(buildFigure(fa), buildFigure(fb));
+  const c = new THREE.Vector3(0.5, 0.5, 0);
+  for (const f of [fa, fb]) f.object.position.copy(c).add(f.object.position.clone().sub(c).multiplyScalar(1.9));
+  const pairs = sharedVerts(fa.solid.verts, fb.solid.verts).map(p => ({
+    a: fa, b: fb,
+    la: new THREE.Vector3(...v.mul(v.sub(p, A), STYLE.shrink)),
+    lb: new THREE.Vector3(...v.mul(v.sub(p, B), STYLE.shrink)),
+  }));
+  const t = new Threads(pairs); t.update(); g.add(t.object);
+  return g;
+}
+function buildDots() {
+  const o = octahedron([0, 0, 0]);
+  const g = new THREE.Group();
+  g.add(figure(o, 1, 'people'));
+  g.add(layerMarks({
+    freeSlots: OCTA_EDGE_NEIGHBOURS.map(p => new THREE.Vector3(...p)),
+    occupied: o.verts.map(p => new THREE.Vector3(...p)),
+    drops: [new THREE.Vector3(0, 0, 0)],
+    minY: -1.9,
+  }));
+  return g;
+}
 
-  renderAll(); updateState('loading…');
-  loadSettings().then(({ source, values }) => { over = values; where = source; renderAll(); updateState(); });
+// ---------------------------------------------------------------- one WebGL canvas, one viewport per card
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setClearColor(0x000000, 0);
+const views = [];
+
+function setupView(card, el) {
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+  const root = new THREE.Group(); scene.add(root);
+  views.push({ el, scene, camera, root, build: card.build });
+}
+function rebuildViews() {
+  for (const vw of views) {
+    vw.root.clear();
+    const obj = vw.build();
+    const box = new THREE.Box3().setFromObject(obj);
+    const c = box.getCenter(new THREE.Vector3()), r = box.getSize(new THREE.Vector3()).length() / 2 || 1;
+    obj.position.sub(c);
+    vw.root.add(obj);
+    const dist = r / Math.sin(THREE.MathUtils.degToRad(vw.camera.fov / 2)) * 0.95;
+    vw.camera.position.set(dist * 0.55, dist * 0.42, dist * 0.72);
+    vw.camera.lookAt(0, 0, 0);
+  }
+}
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const bar = document.querySelector('.bar');
+renderer.setAnimationLoop(t => {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  const pr = renderer.getPixelRatio();
+  if (canvas.width !== Math.floor(w * pr) || canvas.height !== Math.floor(h * pr)) renderer.setSize(w, h, false);
+  renderer.setScissorTest(false); renderer.clear();
+  renderer.setScissorTest(true);
+  const top = bar.getBoundingClientRect().bottom;
+  for (const vw of views) {
+    const r = vw.el.getBoundingClientRect();
+    if (r.bottom < top || r.top > h || r.right < 0 || r.left > w) continue;
+    const vy = h - r.bottom;
+    const clipTop = Math.max(r.top, top);
+    renderer.setViewport(r.left, vy, r.width, r.height);
+    renderer.setScissor(r.left, vy, r.width, r.bottom - clipTop);
+    vw.camera.aspect = r.width / r.height; vw.camera.updateProjectionMatrix();
+    if (!reduced) vw.root.rotation.y = t * 0.00025;
+    renderer.render(vw.scene, vw.camera);
+  }
+});
+
+// ---------------------------------------------------------------- cards + rows UI
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const STEPS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+const toHex = n => '#' + Number(n).toString(16).padStart(6, '0');
+const toNum = h => parseInt(h.slice(1), 16);
+const rows = [];
+document.getElementById('cards').innerHTML = CARDS.map((card, ci) => `
+  <article class="card" id="card-${card.key}">
+    <div class="preview" data-card="${ci}">
+      ${card.glass ? `<div class="glass-demo"><span class="blob" style="background:var(--c1);left:6%;top:8%"></span><span class="blob" style="background:var(--c2);right:4%;top:30%"></span><span class="blob" style="background:var(--c3);left:26%;bottom:2%"></span><div class="pane" id="pane"><b>Layers</b><br>People, agents<br>Tasks<br>Service body</div></div>` : ''}
+      <span class="cap">${card.glass ? 'glass panel over the scene' : 'live preview'}</span>
+    </div>
+    <div class="side">
+      <h2>${esc(card.title)}</h2>
+      <div class="what">${esc(card.what)}</div>
+      ${card.rows.map((it, ri) => {
+        const id = `r${ci}-${ri}`; rows.push({ id, it });
+        return `<div class="row${it.opacity ? ' two' : ''}" id="${id}">
+          <div class="chip"><i></i></div>
+          <div><div class="name">${esc(it.label)}</div><div class="hint">${esc(it.hint)}${it.shared ? ` <span class="shared">· shared with ${esc(it.shared)}</span>` : ''}</div></div>
+          <div class="ctrl">
+            ${it.color ? `<input type="color" aria-label="${esc(it.label)} colour"><input class="hex" aria-label="${esc(it.label)} hex" maxlength="7" spellcheck="false">` : ''}
+            ${it.opacity ? `<div class="steps" role="group" aria-label="${esc(it.label)} opacity">${STEPS.map(s => `<button type="button" data-v="${s}" aria-pressed="false">${s}</button>`).join('')}</div><span class="pct"></span>` : ''}
+            <button class="reset" type="button" title="Reset this row" aria-label="Reset ${esc(it.label)}">↺</button>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  </article>`).join('');
+CARDS.forEach((card, ci) => { if (card.build) setupView(card, document.querySelector(`.preview[data-card="${ci}"]`)); });
+
+let over = {}, where = 'browser', saving = Promise.resolve(), saveTimer = null, rebuildTimer = null;
+const val = p => (p in over ? over[p] : getPath(D, p));
+
+function applyStyle() {
+  // reset STYLE to the code defaults, then apply the current choices, then redraw the previews
+  const deep = (dst, src) => { for (const k of Object.keys(src)) { if (src[k] && typeof src[k] === 'object') deep(dst[k], src[k]); else dst[k] = src[k]; } };
+  deep(STYLE, D);
+  applyOverrides(over);
+  const bg = new THREE.Color(STYLE.background);
+  const rgb = [bg.r, bg.g, bg.b].map(x => Math.round(x * 255)).join(',');
+  const root = document.documentElement.style;
+  root.setProperty('--bg', toHex(STYLE.background));
+  root.setProperty('--c1', toHex(STYLE.layerColors.people)); root.setProperty('--c2', toHex(STYLE.layerColors.tasks)); root.setProperty('--c3', toHex(STYLE.layerColors.tech));
+  const pane = document.getElementById('pane');
+  if (pane) pane.style.background = `rgba(${rgb},${STYLE.panel.opacity})`;
+  clearTimeout(rebuildTimer);
+  rebuildTimer = setTimeout(rebuildViews, 40);
+}
+function save() {
+  updateState('saving…');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    const snapshot = { ...over };
+    saving = saving.then(() => saveSettings(snapshot)).then(w => { where = w; updateState(); });
+  }, 250);
+}
+function set(p, value) {
+  if (value === getPath(D, p)) delete over[p]; else over[p] = value;
+  save(); renderAll(); applyStyle();
+}
+function renderRow({ id, it }) {
+  const row = document.getElementById(id);
+  const color = it.color ? val(it.color) : (it.fixed ?? 0x111111);
+  const op = it.opacity ? val(it.opacity) : 1;
+  row.querySelector('.chip i').style.background = `${toHex(color)}${Math.round(op * 255).toString(16).padStart(2, '0')}`;
+  if (it.color) {
+    row.querySelector('input[type=color]').value = toHex(color);
+    const hex = row.querySelector('.hex'); if (document.activeElement !== hex) hex.value = toHex(color);
+  }
+  if (it.opacity) {
+    const pctNow = Math.round(op * 100);
+    row.querySelectorAll('.steps button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.v) === pctNow)));
+    row.querySelector('.pct').textContent = `${pctNow}%`;
+  }
+  const changed = [it.color, it.opacity].some(p => p && p in over);
+  row.classList.toggle('is-changed', changed);
+  row.querySelector('.name').classList.toggle('changed', changed);
+}
+function renderAll() { rows.forEach(renderRow); }
+for (const r of rows) {
+  const row = document.getElementById(r.id), it = r.it;
+  if (it.color) {
+    row.querySelector('input[type=color]').addEventListener('input', e => set(it.color, toNum(e.target.value)));
+    row.querySelector('.hex').addEventListener('change', e => {
+      const x = e.target.value.trim().replace(/^#?/, '#');
+      if (/^#[0-9a-f]{6}$/i.test(x)) set(it.color, toNum(x)); else renderRow(r);
+    });
+  }
+  if (it.opacity) row.querySelectorAll('.steps button').forEach(b => b.addEventListener('click', () => set(it.opacity, Number(b.dataset.v) / 100)));
+  row.querySelector('.reset').addEventListener('click', () => { [it.color, it.opacity].forEach(p => p && delete over[p]); save(); renderAll(); applyStyle(); });
+}
+function updateState(msg) {
+  const n = Object.keys(over).length;
+  const place = where === 'shared' ? 'saved as the default for everyone' : 'saved in this browser';
+  document.getElementById('state').innerHTML = msg ? msg : n ? `<b>${n} changed</b> · ${place}` : `code defaults · ${place.replace('saved', 'stored')}`;
+}
+const modeRest = document.getElementById('mode-rest'), modeActive = document.getElementById('mode-active');
+function setMode(a) { active = a; modeRest.setAttribute('aria-pressed', String(!a)); modeActive.setAttribute('aria-pressed', String(a)); rebuildViews(); }
+modeRest.addEventListener('click', () => setMode(false));
+modeActive.addEventListener('click', () => setMode(true));
+
+document.getElementById('reset-all').addEventListener('click', () => {
+  if (!Object.keys(over).length) return toast('already at defaults');
+  over = {}; save(); renderAll(); applyStyle(); toast('all settings reset');
+});
+document.getElementById('copy').addEventListener('click', async () => {
+  const text = JSON.stringify(Object.fromEntries(Object.entries(over).map(([k, x]) => [k, typeof x === 'number' && x > 1 ? toHex(x) : x])), null, 2);
+  try { await navigator.clipboard.writeText(text); toast('copied: paste into the chat to make them permanent in the code'); }
+  catch { toast('could not copy here'); }
+});
+let tt; function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2400); }
+
+renderAll(); applyStyle();
+loadSettings().then(({ source, values }) => { over = values; where = source; renderAll(); applyStyle(); updateState(); });
+window.__settingsReady = true;
 </script>
 </body>
 </html>
