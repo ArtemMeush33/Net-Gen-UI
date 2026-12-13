@@ -1,9 +1,25 @@
-# New Gen UI
+# New Gen UI: 3D structure experiment
 
-A daily working panel that shows a project as a 3D column of layers — Project, People, Agents, Services — with curved links between them.
+A 3D view of a project in which people, AI agents, tasks and services grow into one structure from the data. The geometry shows the relations.
 
-**Open it:** https://artemmeush33.github.io/Net-Gen-UI/
+**Live:** https://artemmeush33.github.io/Net-Gen-UI/ (GitHub Pages, from `main`)
 
-- Built with [Three.js](https://threejs.org), loaded from a CDN. No build step.
-- Everything lives in `index.html`. Tweakable values sit in the `CONFIG` object at the top; layers, items and links are in `LAYERS` and `LINKS` just below it.
-- The data is sample data for now. Never commit API keys or secrets: live Notion/Miro data will need a small backend.
+![preview](docs/preview.png)
+
+## What's inside
+
+- `index.html` + `src/`: the 3D scene (Three.js from a CDN, no build step)
+- `view.html`: the View spec, every element with its colour, transparency, hover and click behaviour (read live from `src/style.js`)
+- `src/style.js`: every visual setting in one place
+- `data/dishly.json`: the test project (people, agents, tasks, services)
+- `AGENTS.md`: all context and decisions, written for AI coding tools (Claude, Cursor)
+- `docs/geometric-grammar.md`: the full geometric rules
+- `docs/references/`: the reference images
+
+## Run locally
+
+ES modules don't load from `file://`, so serve the folder:
+
+```
+npx serve .
+```

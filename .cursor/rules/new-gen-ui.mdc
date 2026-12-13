@@ -1,0 +1,13 @@
+---
+description: New Gen UI project rules
+alwaysApply: true
+---
+
+- Read `AGENTS.md` and `docs/geometric-grammar.md` before any change.
+- The user (Artem) is an architect, not a coder: keep answers short, plain language, lead with the result, one question at a time.
+- Geometry is the language: relations are shown by contact (face, edge, point) and lines, never by hardcoded positions. Placement must come from growth rules in `src/growth.js`.
+- Values marked "decided" (style, line weights, figure library, interaction) must not change without asking Artem.
+- All visual parameters live in `src/style.js`; do not scatter magic numbers.
+- Keep it fast in the browser and on phones: lines and simple meshes only, no shadows or heavy materials.
+- No build step: plain ES modules, Three.js 0.160.0 from the CDN import map in `index.html`.
+- Code, comments and docs in English.

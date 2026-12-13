@@ -1,0 +1,82 @@
+// All visual parameters in one place. Change values here to restyle the whole scene.
+// Values marked "decided" were agreed with Artem; do not change them without asking.
+
+export const STYLE = {
+  background: 0xf4f3f0,          // decided: light background
+  line: 0x111111,                 // decided: black lines
+  hover: 0xff6a00,                // hover / highlight colour
+  dimOpacity: 0.12,               // opacity of everything outside the selected organism
+
+  // Line weight shows the order of a figure (decided).
+  // Order 1 = main figures (person octahedron, service), order 2 = agent, order 3 = skill.
+  weight: {
+    order1: 0.028,   // tube radius, world units (octahedron "size" = 1)
+    order2: 0.013,   // tube radius
+    order3: 0,       // 0 = 1px hairline (THREE.Line)
+  },
+
+  // Rounded face frames (decided): every face is its own closed frame with rounded corners,
+  // inset towards the face centre, so a double bar appears where two faces meet.
+  frame: {
+    insetOrder1: 0.045,  // how far each face frame is pulled in from its true edges
+    insetOrder2: 0.03,
+    insetOrder3: 0.012,
+    cornerRadius: 0.16,  // fraction of the shorter adjacent edge used for the corner curve
+    cornerSteps: 6,      // points per rounded corner (higher = smoother, heavier)
+    tubeRadial: 5,       // tube cross-section segments
+  },
+
+  faceFill: { color: 0xffffff, opacity: 0.6, active: 0.9 }, // white surface on every 3D object; 'active' = hovered or selected
+
+  shrink: 0.9,          // decided: every figure shrunk 10% around its centre (small gap between figures)
+  spreadFactor: 1.7,    // how far an organism spreads apart when selected
+
+  thread: { color: 0x111111, opacity: 0.55 },  // hairlines between shared contact vertices
+
+  // Links between different organisms (decided: smooth curved arcs)
+  link: {
+    color: 0x111111,
+    opacity: 0.22,
+    highlightOpacity: 0.9,
+    arcLift: 0.35,       // arc height as a fraction of its length
+    dash: 0.12, gap: 0.09,
+    arrowSize: 0.09,
+    doubleOffset: 0.06,  // decided: two-way relation = double line
+    blocked: 0xd22b2b,   // decided: blocked tasks / blocked-by arcs are red
+  },
+
+  // Space around the figures (decided)
+  space: {
+    boundsColor: 0xb9b6ae,
+    planeColor: 0xc9c6bf,
+    freeDot: 0xa8a59e,     // free lattice slots (where the structure can still grow)
+    occupiedDot: 0x111111, // occupied vertices
+    dotSize: 3,            // px
+    projection: 0xb9b6ae,  // projection lines to the floor + small square mark
+    markSize: 0.08,
+    ringGlow: 0.05,   // thickness of a layer ring when hovered / active
+    ringHit: 0.32,    // invisible hover zone around a layer ring
+    ringHoverDelay: 1500, // ms before a hovered ring turns into its bold coloured version + title
+    ringFade: 0.3,        // seconds for the colour to fade in / out
+    surfaceOpacity: 0.5, // white fill of a hovered layer surface
+  },
+
+  // One colour per interface layer: shown on a layer ring when hovered or filtered.
+  // Follows the project's diagram colours: green people, orange agents, blue services.
+  layerColors: {
+    tech: 0x2f6fde,    // service body + third-party services
+    tasks: 0x8a4fd8,   // task stacks
+    people: 0x1f9d5a,  // people, agents and skills
+  },
+
+  // Task cards (decided: stacks of thin cards, one stack per status)
+  task: {
+    cardW: 1.7, cardD: 1.05, cardH: 0.035, gap: 0.05,
+    fill: 0xffffff,
+    backlogOpacity: 0.55,
+    progress: 0x111111,
+    review: 0xc28a00,
+  },
+
+  layerGap: 4.2,  // vertical distance between interface layers
+};

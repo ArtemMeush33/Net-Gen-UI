@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>New Gen UI view spec</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: light; --bg: #f4f3f0; --ink: #111; --muted: #6b6860; --edge: rgba(17,17,17,.18); --panel: rgba(255,255,255,.45); --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+  * { box-sizing: border-box; min-width: 0; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 12px/1.5 var(--mono); font-variant-ligatures: none; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 24px max(5vw, 16px, env(safe-area-inset-left,0px)) 48px; padding-right: max(5vw, 16px, env(safe-area-inset-right,0px)); }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+  h1 { font-size: 22px; font-weight: 700; margin: 0; letter-spacing: -.01em; }
+  header p { margin: 2px 0 0; color: var(--muted); }
+  a.back { color: var(--ink); text-decoration: none; border: 1px solid var(--edge); padding: 8px 12px; border-radius: 2px; background: var(--panel); }
+  a.back:hover { border-color: var(--ink); }
+  h2 { font-size: 11px; font-weight: 500; color: var(--muted); margin: 28px 0 8px; }
+  h2::before { content: "// "; }
+  .scroll { overflow-x: auto; border: 1px solid var(--edge); background: var(--panel); border-radius: 2px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px dashed var(--edge); }
+  th { font-weight: 500; color: var(--muted); white-space: nowrap; border-bottom: 1px solid var(--edge); }
+  tr:last-child td { border-bottom: 0; }
+  td.el { font-weight: 700; white-space: nowrap; }
+  td.el small { display: block; font-weight: 400; color: var(--muted); }
+  .sw { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .sw i { width: 12px; height: 12px; border: 1px solid var(--edge); display: inline-block; flex: none; }
+  .num { white-space: nowrap; }
+  .no { color: var(--muted); }
+  td ul { margin: 0; padding-left: 14px; }
+  @media (max-width: 600px) { th, td { padding: 6px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>View spec</h1>
+      <p>Every element of the 3D view and its visual parameters. Values are read live from src/style.js.</p>
+    </div>
+    <a class="back" href="./">← back to 3D</a>
+  </header>
+  <div id="out"></div>
+</div>
+<script type="module">
+  import { STYLE as S } from './src/style.js';
+  const hex = n => '#' + n.toString(16).padStart(6, '0');
+  const sw = n => `<span class="sw"><i style="background:${hex(n)}"></i>${hex(n)}</span>`;
+  const pct = x => `${Math.round(x * 100)}%`;
+  const L = S.layerColors;
+  const no = '<span class="no">no</span>';
+  const tube = r => r ? `tube ${r}` : '1 px hairline';
+  const fill = `white ${pct(S.faceFill.opacity)}`;
+
+  const figureHover = c => `line → ${sw(c)}, surface → white ${pct(S.faceFill.active)}, grows 4%, info tag`;
+  const figureClick = c => `selects: keeps ${sw(c)}, surface white ${pct(S.faceFill.active)}; its group spreads ×${S.spreadFactor}; unrelated elements dim to ${pct(S.dimOpacity)}; details panel opens`;
+
+  const sections = [
+    ['3D figures', ['Element', 'Shape', 'Colour', 'Transparency', 'Line weight', 'Hover', 'Click'], [
+      ['Person', 'octahedron', sw(S.line), `lines 100%, surface ${fill}`, tube(S.weight.order1), figureHover(L.people), figureClick(L.people) + '; lifts their task cards'],
+      ['AI agent', 'tetrahedron', sw(S.line), `lines 100%, surface ${fill}`, tube(S.weight.order2), figureHover(L.people), figureClick(L.people)],
+      ['AI skill', 'half-size tetrahedron', sw(S.line), `lines 100%, surface ${fill}`, tube(S.weight.order3), figureHover(L.people), figureClick(L.people)],
+      ['Service / data / infrastructure', 'truncated octahedron', sw(S.line), `lines 100%, surface ${fill}`, tube(S.weight.order1), figureHover(L.tech), figureClick(L.tech)],
+      ['Frontend', 'cube', sw(S.line), `lines 100%, surface ${fill}`, tube(S.weight.order1), figureHover(L.tech), figureClick(L.tech)],
+      ['Third-party service', 'cuboctahedron', sw(S.line), `lines 100%, surface ${fill}`, tube(S.weight.order1), figureHover(L.tech), figureClick(L.tech)],
+      ['Endpoint', 'tetrahedron', sw(S.line), `lines 100%, surface ${fill}`, tube(S.weight.order2), figureHover(L.tech), figureClick(L.tech)],
+      ['Task card', 'thin box in a stack', `edges ${sw(S.line)}, blocked ${sw(S.link.blocked)}, progress ${sw(S.task.progress)}, review mark ${sw(S.task.review)}`, `fill white 95% (backlog 70%), backlog edges ${pct(S.task.backlogOpacity)}`, '1 px edges', `edges → ${sw(L.tasks)}, info tag`, `selects, slides out of the stack, details panel opens`],
+    ]],
+    ['Layers and space', ['Element', 'Shape', 'Colour', 'Transparency', 'Line weight', 'Hover', 'Click'], [
+      ['Layer ring', 'hexagon at the floor of each layer', `${sw(S.space.planeColor)}; active: people ${sw(L.people)}, tasks ${sw(L.tasks)}, service body ${sw(L.tech)}`, '95%; coloured ring 85% (100% when filtering)', `1 px; coloured: tube ${S.space.ringGlow}`, `<ul><li>at once: white surface ${pct(S.space.surfaceOpacity)}, fade ${S.space.ringFade}s</li><li>after ${S.space.ringHoverDelay / 1000}s: coloured ring + black tag, title in layer colour</li></ul>`, 'shows only this layer; click again to show all'],
+      ['Hexagonal volume', 'top hexagon + 6 vertical edges', sw(S.space.boundsColor), '80%', '1 px', no, no],
+      ['Free lattice dots', 'points', sw(S.space.freeDot), '100%', `${S.space.dotSize} px`, no, no],
+      ['Occupied vertex dots', 'points', sw(S.space.occupiedDot), '100%', `${S.space.dotSize * 0.9} px`, no, no],
+      ['Projection lines', 'line to floor + square mark', sw(S.space.projection), '55%', `1 px, mark ${S.space.markSize}`, no, no],
+      ['Task stack outline', 'box around each stack', sw(S.space.boundsColor), '100%', '1 px', no, no],
+    ]],
+    ['Connections', ['Element', 'Shape', 'Colour', 'Transparency', 'Line weight', 'Hover', 'Click'], [
+      ['Link (solid)', 'arc', sw(S.link.color), `${pct(S.link.opacity)}; ${pct(S.link.highlightOpacity)} highlighted; ${pct(S.link.opacity * 0.35)} when not part of a selection`, '1 px', 'brightens when either end is hovered', 'brightens when it touches the selected element'],
+      ['Link (dashed)', `arc, dash ${S.link.dash} / gap ${S.link.gap}`, `${sw(S.link.color)}; blocked-by ${sw(S.link.blocked)}`, 'same as solid', '1 px', 'same as solid', 'same as solid'],
+      ['Arrow', `cone ${S.link.arrowSize}`, 'same as its link', 'same as its link', '—', '—', '—'],
+      ['Two-way link', `double arc, offset ${S.link.doubleOffset}`, 'same as its link', 'same as its link', '1 px', 'same as solid', 'same as solid'],
+      ['Contact thread', 'hairline between shared corners', sw(S.thread.color), pct(S.thread.opacity), '1 px', no, 'stretches when the group spreads'],
+      ['Activity pulse', 'sphere 0.07', sw(0xff6a00), '100%', '—', no, no],
+    ]],
+    ['Interface panels', ['Element', 'Place', 'Colour', 'Transparency', 'Line weight', 'Hover', 'Click'], [
+      ['Panels (layers, details, log, view)', 'left, right, bottom', 'glass on #f4f3f0, text #111', 'background 28%, blur 14px', 'outline rgba(17,17,17,.18)', 'layer row: lights its layer and elements in the layer colour', 'checkbox hides / shows; rest of row shows only that layer'],
+      ['Figure tooltip', 'next to the cursor', 'glass, title in layer colour', '28% + blur', 'outline', '—', '—'],
+      ['Layer hint', 'next to the cursor', 'black, text #d9d6cf, title in layer colour', '100%', '—', '—', '—'],
+      ['Zoom panel', 'bottom right', 'glass', '28% + blur', 'outline', 'button outline darkens', `+ / − change zoom by 33 points; ↻ resets to 100%`],
+    ]],
+  ];
+
+  document.getElementById('out').innerHTML = sections.map(([title, head, rows]) => `
+    <h2>${title}</h2>
+    <div class="scroll"><table>
+      <thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(([el, ...cells]) => `<tr><td class="el">${el}</td>${cells.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>
+    </table></div>`).join('');
+</script>
+</body>
+</html>

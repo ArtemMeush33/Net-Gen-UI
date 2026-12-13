@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "name": "Dishly food delivery (test case)",
+    "description": "Fictional but realistic web service used to test the New Gen UI 3D model. Exported from Notion (New Gen UI > Test case: Dishly food delivery) on 2026-12-04. All relations point forward by id; the reverse side (e.g. 'called by') is derived in code.",
+    "agentSkillsNote": "Agent 'skills' are demo values added for the 3D skill tetrahedra; they are not in Notion."
+  },
+  "components": [
+    { "id": "web-app", "name": "Customer web app", "type": "Frontend", "tech": "React, Next.js", "health": "Healthy", "description": "Browse restaurants, order and track delivery in the browser.", "calls": ["gateway"] },
+    { "id": "mobile-app", "name": "Customer mobile app", "type": "Frontend", "tech": "React Native (iOS, Android)", "health": "Healthy", "description": "Same as web app, plus push notifications and live map.", "calls": ["gateway", "fcm"] },
+    { "id": "courier-app", "name": "Courier app", "type": "Frontend", "tech": "React Native", "health": "In development", "description": "Couriers accept jobs, navigate and confirm delivery.", "calls": ["gateway", "google-maps", "gmaps-routes"] },
+    { "id": "restaurant-dashboard", "name": "Restaurant dashboard", "type": "Frontend", "tech": "React", "health": "Healthy", "description": "Restaurants manage menus and incoming orders.", "calls": ["gateway"] },
+    { "id": "admin-panel", "name": "Admin panel", "type": "Frontend", "tech": "React", "health": "Healthy", "description": "Internal tool for support, refunds and reporting.", "calls": ["gateway"] },
+
+    { "id": "gateway", "name": "API gateway", "type": "Infrastructure", "tech": "Kong", "health": "Healthy", "description": "Single entry point for all apps; routes requests to services.", "calls": ["auth", "orders", "restaurants", "delivery", "payments"] },
+    { "id": "message-queue", "name": "Message queue", "type": "Infrastructure", "tech": "RabbitMQ", "health": "Degraded", "description": "Order and delivery events between services.", "calls": [] },
+
+    { "id": "auth", "name": "Auth service", "type": "Backend", "tech": "Node.js, JWT", "health": "Healthy", "description": "Sign-up, login and roles for customers, couriers, restaurants and admins.", "calls": ["main-db", "cache"] },
+    { "id": "orders", "name": "Orders service", "type": "Backend", "tech": "Node.js", "health": "Healthy", "description": "Basket, checkout and order lifecycle. Core of the system.", "calls": ["main-db", "message-queue", "payments", "restaurants"] },
+    { "id": "payments", "name": "Payments service", "type": "Backend", "tech": "Node.js", "health": "In development", "description": "Charges, refunds and payouts through Stripe.", "calls": ["stripe", "main-db", "message-queue", "stripe-payment-intents", "stripe-refunds", "stripe-payouts"] },
+    { "id": "delivery", "name": "Delivery and tracking service", "type": "Backend", "tech": "Go", "health": "Healthy", "description": "Courier matching, routes and live tracking.", "calls": ["google-maps", "main-db", "cache", "message-queue", "gmaps-geocoding", "gmaps-routes", "gmaps-distance"] },
+    { "id": "notifications", "name": "Notifications service", "type": "Backend", "tech": "Node.js", "health": "Degraded", "description": "Sends SMS, email and push messages from queue events.", "calls": ["twilio", "sendgrid", "fcm", "message-queue", "twilio-messages", "sendgrid-mail", "fcm-send"] },
+    { "id": "restaurants", "name": "Restaurants and menu service", "type": "Backend", "tech": "Python, FastAPI", "health": "Healthy", "description": "Restaurant profiles, menus, prices and opening hours.", "calls": ["main-db", "file-storage", "cache"] },
+
+    { "id": "main-db", "name": "Main database", "type": "Data", "tech": "PostgreSQL", "health": "Healthy", "description": "Users, restaurants, menus, orders, payments and deliveries.", "calls": [] },
+    { "id": "cache", "name": "Cache", "type": "Data", "tech": "Redis", "health": "Healthy", "description": "Sessions, menu cache and live courier positions.", "calls": [] },
+    { "id": "file-storage", "name": "File storage", "type": "Data", "tech": "AWS S3", "health": "Healthy", "description": "Menu photos, restaurant logos, receipts.", "calls": [] },
+
+    { "id": "stripe", "name": "Stripe", "type": "Third-party", "tech": "Stripe API", "health": "Healthy", "description": "Card payments, refunds and restaurant payouts.", "calls": [] },
+    { "id": "google-maps", "name": "Google Maps", "type": "Third-party", "tech": "Maps and Routes API", "health": "Healthy", "description": "Addresses, routes and delivery time estimates.", "calls": [] },
+    { "id": "twilio", "name": "Twilio", "type": "Third-party", "tech": "SMS API", "health": "Healthy", "description": "SMS to customers and couriers.", "calls": [] },
+    { "id": "sendgrid", "name": "SendGrid", "type": "Third-party", "tech": "Email API", "health": "Healthy", "description": "Order confirmations and receipts by email.", "calls": [] },
+    { "id": "fcm", "name": "Firebase Cloud Messaging", "type": "Third-party", "tech": "Push API", "health": "Healthy", "description": "Push notifications to mobile apps.", "calls": [] },
+
+    { "id": "stripe-payment-intents", "name": "Stripe: Payment Intents", "type": "Endpoint", "partOf": "stripe", "tech": "POST /v1/payment_intents", "health": "Healthy", "description": "Creates and confirms card and Apple Pay charges.", "calls": [] },
+    { "id": "stripe-refunds", "name": "Stripe: Refunds", "type": "Endpoint", "partOf": "stripe", "tech": "POST /v1/refunds", "health": "Healthy", "description": "Refunds orders, triggered by support.", "calls": [] },
+    { "id": "stripe-payouts", "name": "Stripe: Payouts (Connect)", "type": "Endpoint", "partOf": "stripe", "tech": "POST /v1/transfers", "health": "Healthy", "description": "Pays restaurants and couriers.", "calls": [] },
+    { "id": "stripe-webhooks", "name": "Stripe: Webhooks", "type": "Endpoint", "partOf": "stripe", "tech": "Events to /webhooks/stripe", "health": "Healthy", "description": "Sends payment results back to Dishly (two-way relation).", "calls": ["payments"] },
+    { "id": "gmaps-geocoding", "name": "Google Maps: Geocoding", "type": "Endpoint", "partOf": "google-maps", "tech": "GET /maps/api/geocode", "health": "Healthy", "description": "Turns customer addresses into coordinates.", "calls": [] },
+    { "id": "gmaps-routes", "name": "Google Maps: Routes", "type": "Endpoint", "partOf": "google-maps", "tech": "POST /directions/v2:computeRoutes", "health": "Healthy", "description": "Courier routes and navigation.", "calls": [] },
+    { "id": "gmaps-distance", "name": "Google Maps: Distance Matrix", "type": "Endpoint", "partOf": "google-maps", "tech": "GET /maps/api/distancematrix", "health": "Healthy", "description": "Delivery time estimates for customers.", "calls": [] },
+    { "id": "twilio-messages", "name": "Twilio: Messages", "type": "Endpoint", "partOf": "twilio", "tech": "POST /Messages", "health": "Healthy", "description": "Sends SMS to customers and couriers.", "calls": [] },
+    { "id": "sendgrid-mail", "name": "SendGrid: Mail Send", "type": "Endpoint", "partOf": "sendgrid", "tech": "POST /v3/mail/send", "health": "Healthy", "description": "Order confirmation and receipt emails.", "calls": [] },
+    { "id": "fcm-send", "name": "FCM: Send message", "type": "Endpoint", "partOf": "fcm", "tech": "POST /v1/projects/{id}/messages:send", "health": "Degraded", "description": "Push notifications; delayed because of the message queue issue.", "calls": [] }
+  ],
+
+  "people": [
+    { "id": "olivia", "name": "Olivia Grant", "group": "Stakeholders", "role": "Founder and CEO. Owns the business goals and launch date.", "reportsTo": null, "worksOn": [], "uses": [] },
+    { "id": "priya", "name": "Priya Nair", "group": "Stakeholders", "role": "Investor representative. Follows progress and budget.", "reportsTo": null, "worksOn": [], "uses": [] },
+    { "id": "marcus", "name": "Marcus Bell", "group": "Stakeholders", "role": "Head of Operations. Runs support, couriers and restaurant onboarding.", "reportsTo": "olivia", "worksOn": [], "uses": ["admin-panel"] },
+
+    { "id": "maya", "name": "Maya Chen", "group": "Development team", "role": "Product Manager. Owns the roadmap and priorities.", "reportsTo": "olivia", "worksOn": ["web-app", "mobile-app"], "uses": [] },
+    { "id": "daniel", "name": "Daniel Okafor", "group": "Development team", "role": "Tech Lead. Owns architecture and code quality.", "reportsTo": "olivia", "worksOn": ["gateway", "orders"], "uses": [] },
+    { "id": "lena", "name": "Lena Kovac", "group": "Development team", "role": "Frontend developer.", "reportsTo": "daniel", "worksOn": ["web-app", "restaurant-dashboard", "admin-panel"], "uses": [] },
+    { "id": "ravi", "name": "Ravi Patel", "group": "Development team", "role": "Mobile developer.", "reportsTo": "daniel", "worksOn": ["mobile-app", "courier-app"], "uses": [] },
+    { "id": "tom", "name": "Tom Hughes", "group": "Development team", "role": "Backend developer.", "reportsTo": "daniel", "worksOn": ["orders", "payments", "auth"], "uses": [] },
+    { "id": "sara", "name": "Sara Lindqvist", "group": "Development team", "role": "Backend developer.", "reportsTo": "daniel", "worksOn": ["delivery", "notifications", "restaurants"], "uses": [] },
+    { "id": "amir", "name": "Amir Haddad", "group": "Development team", "role": "DevOps engineer.", "reportsTo": "daniel", "worksOn": ["gateway", "message-queue", "main-db", "cache"], "uses": [] },
+    { "id": "jonas", "name": "Jonas Weber", "group": "Development team", "role": "QA engineer.", "reportsTo": "daniel", "worksOn": ["web-app", "mobile-app", "payments"], "uses": [] },
+    { "id": "ines", "name": "Ines Moreau", "group": "Development team", "role": "UX designer.", "reportsTo": "maya", "worksOn": ["web-app", "mobile-app", "courier-app"], "uses": [] },
+
+    { "id": "hannah", "name": "Hannah Price", "group": "Clients and users", "role": "Support agent (internal user). Handles complaints and refunds.", "reportsTo": "marcus", "worksOn": [], "uses": ["admin-panel"] },
+    { "id": "emma", "name": "Emma (customer persona)", "group": "Clients and users", "role": "Orders food 2-3 times a week, mostly on mobile.", "reportsTo": null, "worksOn": [], "uses": ["web-app", "mobile-app"] },
+    { "id": "bella", "name": "Bella Napoli (restaurant persona)", "group": "Clients and users", "role": "Partner pizzeria. Manages menu and accepts orders.", "reportsTo": null, "worksOn": [], "uses": ["restaurant-dashboard"] },
+    { "id": "kofi", "name": "Kofi (courier persona)", "group": "Clients and users", "role": "Bike courier. Accepts jobs and delivers orders.", "reportsTo": null, "worksOn": [], "uses": ["courier-app"] }
+  ],
+
+  "agents": [
+    { "id": "agent-backend", "name": "Backend coding agent", "kind": "Coding", "runsOn": "Claude Code", "state": "Active", "supervisedBy": "tom", "worksOn": ["orders", "payments"], "skills": ["Stripe API", "Node.js tests", "SQL migrations", "Code style"] },
+    { "id": "agent-frontend", "name": "Frontend coding agent", "kind": "Coding", "runsOn": "Claude Code", "state": "Active", "supervisedBy": "lena", "worksOn": ["web-app", "restaurant-dashboard"], "skills": ["React components", "Accessibility", "Design tokens"] },
+    { "id": "agent-test", "name": "Test agent", "kind": "Testing", "runsOn": "Claude Code in CI", "state": "Waiting for human", "supervisedBy": "jonas", "worksOn": ["payments", "web-app", "mobile-app"], "skills": ["E2E tests"] },
+    { "id": "agent-review", "name": "Code review agent", "kind": "Review", "runsOn": "Claude on GitHub pull requests", "state": "Active", "supervisedBy": "daniel", "worksOn": ["gateway", "orders"], "skills": ["Security review", "Architecture rules"] },
+    { "id": "agent-docs", "name": "Docs agent", "kind": "Documentation", "runsOn": "Claude with Notion", "state": "Idle", "supervisedBy": "maya", "worksOn": ["gateway"], "skills": ["new-gen-ui-documentation"] },
+    { "id": "agent-ops", "name": "Ops agent", "kind": "Operations", "runsOn": "Claude Cowork", "state": "Active", "supervisedBy": "amir", "worksOn": ["message-queue", "notifications"], "skills": ["Queue monitoring", "Incident runbook"] }
+  ],
+
+  "tasks": [
+    { "id": "t-design-checkout", "name": "Design checkout flow", "status": "Done", "progress": 1, "priority": "High", "due": "2026-11-20", "assignees": ["ines"], "agent": null, "components": ["web-app", "mobile-app"], "blockedBy": [] },
+    { "id": "t-apple-pay", "name": "Integrate Apple Pay via Stripe", "status": "In Progress", "progress": 0.6, "priority": "High", "due": "2026-12-04", "assignees": ["tom"], "agent": "agent-backend", "components": ["payments", "stripe"], "blockedBy": [] },
+    { "id": "t-fix-queue", "name": "Fix message queue delays", "status": "In Progress", "progress": 0.4, "priority": "High", "due": "2026-12-02", "assignees": ["amir"], "agent": "agent-ops", "components": ["message-queue"], "blockedBy": [] },
+    { "id": "t-design-courier", "name": "Design courier job screen", "status": "Review", "progress": 0.9, "priority": "Medium", "due": "2026-12-01", "assignees": ["ines"], "agent": null, "components": ["courier-app"], "blockedBy": [] },
+    { "id": "t-menu-photo", "name": "Add menu photo upload", "status": "Done", "progress": 1, "priority": "Low", "due": "2026-11-25", "assignees": ["sara"], "agent": null, "components": ["restaurants", "file-storage"], "blockedBy": [] },
+    { "id": "t-kpis", "name": "Define launch KPIs", "status": "To Do", "progress": 0, "priority": "Medium", "due": "2026-12-10", "assignees": ["maya"], "agent": null, "components": ["web-app"], "blockedBy": [] },
+    { "id": "t-monitoring", "name": "Set up error monitoring", "status": "Backlog", "progress": 0, "priority": "Low", "due": null, "assignees": ["amir"], "agent": null, "components": ["gateway"], "blockedBy": [] },
+    { "id": "t-courier-api", "name": "Build live courier location API", "status": "In Progress", "progress": 0.5, "priority": "High", "due": "2026-12-08", "assignees": ["sara"], "agent": "agent-backend", "components": ["delivery", "google-maps"], "blockedBy": [] },
+    { "id": "t-web-checkout", "name": "Build checkout screen on web", "status": "In Progress", "progress": 0.3, "priority": "High", "due": "2026-12-08", "assignees": ["lena"], "agent": "agent-frontend", "components": ["web-app"], "blockedBy": ["t-design-checkout", "t-apple-pay"] },
+    { "id": "t-mobile-checkout", "name": "Build checkout screen on mobile", "status": "To Do", "progress": 0, "priority": "High", "due": "2026-12-10", "assignees": ["ravi"], "agent": null, "components": ["mobile-app"], "blockedBy": ["t-design-checkout", "t-apple-pay"] },
+    { "id": "t-fix-notifications", "name": "Fix delayed order notifications", "status": "Blocked", "progress": 0.1, "priority": "High", "due": "2026-12-05", "assignees": ["sara"], "agent": "agent-ops", "components": ["notifications"], "blockedBy": ["t-fix-queue"] },
+    { "id": "t-courier-screen", "name": "Build courier job screen", "status": "To Do", "progress": 0, "priority": "Medium", "due": "2026-12-12", "assignees": ["ravi"], "agent": null, "components": ["courier-app"], "blockedBy": ["t-design-courier", "t-courier-api"] },
+    { "id": "t-tracking-map", "name": "Add live tracking map to customer app", "status": "Backlog", "progress": 0, "priority": "Medium", "due": null, "assignees": ["ravi"], "agent": "agent-frontend", "components": ["mobile-app"], "blockedBy": ["t-courier-api"] },
+    { "id": "t-payment-docs", "name": "Write payment API docs", "status": "Backlog", "progress": 0, "priority": "Low", "due": null, "assignees": ["maya"], "agent": "agent-docs", "components": ["gateway"], "blockedBy": ["t-apple-pay"] },
+    { "id": "t-review-payment", "name": "Review payment code", "status": "To Do", "progress": 0, "priority": "High", "due": "2026-12-06", "assignees": ["daniel"], "agent": "agent-review", "components": ["payments"], "blockedBy": ["t-apple-pay"] },
+    { "id": "t-e2e-checkout", "name": "Test checkout end to end", "status": "To Do", "progress": 0, "priority": "High", "due": "2026-12-14", "assignees": ["jonas"], "agent": "agent-test", "components": ["payments", "web-app", "mobile-app"], "blockedBy": ["t-web-checkout", "t-mobile-checkout", "t-review-payment"] },
+    { "id": "t-launch-approval", "name": "Approve launch readiness", "status": "Backlog", "progress": 0, "priority": "High", "due": "2026-12-18", "assignees": ["olivia"], "agent": null, "components": [], "blockedBy": ["t-e2e-checkout", "t-kpis"] },
+    { "id": "t-train-support", "name": "Train support team on refunds", "status": "Backlog", "progress": 0, "priority": "Medium", "due": "2026-12-16", "assignees": ["marcus", "hannah"], "agent": null, "components": ["admin-panel"], "blockedBy": ["t-e2e-checkout"] }
+  ],
+
+  "activity": [
+    { "time": "2026-11-29T07:12:00Z", "action": "Incident", "event": "Queue latency alert on RabbitMQ", "people": [], "agent": "agent-ops", "task": "t-fix-queue", "component": "message-queue" },
+    { "time": "2026-11-29T07:40:00Z", "action": "Status change", "event": "Notifications fix marked Blocked by queue issue", "people": ["sara"], "agent": null, "task": "t-fix-notifications", "component": "notifications" },
+    { "time": "2026-11-29T08:05:00Z", "action": "Commit", "event": "Pushed Apple Pay token handling", "people": ["tom"], "agent": "agent-backend", "task": "t-apple-pay", "component": "payments" },
+    { "time": "2026-11-29T08:20:00Z", "action": "Progress update", "event": "Apple Pay integration at 60%", "people": ["tom"], "agent": null, "task": "t-apple-pay", "component": null },
+    { "time": "2026-11-29T08:45:00Z", "action": "Review", "event": "Courier job screen design sent for review", "people": ["ines", "maya"], "agent": null, "task": "t-design-courier", "component": "courier-app" },
+    { "time": "2026-11-29T09:10:00Z", "action": "Handoff", "event": "Test agent needs payment test data from Jonas", "people": ["jonas"], "agent": "agent-test", "task": null, "component": "payments" },
+    { "time": "2026-11-29T09:25:00Z", "action": "Assignment", "event": "Web checkout assigned to frontend agent", "people": ["lena"], "agent": "agent-frontend", "task": "t-web-checkout", "component": null },
+    { "time": "2026-11-29T09:30:00Z", "action": "Comment", "event": "CEO asks for launch date update", "people": ["olivia", "maya"], "agent": null, "task": "t-launch-approval", "component": null }
+  ]
+}
