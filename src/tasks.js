@@ -72,12 +72,12 @@ export function buildTaskLayer(tasks) {
     const units = (n - used.length) + SEGMENT_GAP * used.length; // gaps around the inner circle, in card-gap units
     let gap = STYLE.task.ringGap;
     let inner = (n * D + units * gap) / (Math.PI * 2);       // inner-edge radius the cards need
-    inner = Math.max(inner, STYLE.task.ringMinInner);
+    inner = Math.max(inner, STYLE.task.ringMinRadius - W / 2); // default size
     if (inner + W / 2 > maxRadius) {                            // too many tasks: keep max size, tighten gaps
       inner = maxRadius - W / 2;
       gap = Math.max(0, (Math.PI * 2 * inner - n * D) / units);
     } else {
-      gap = (Math.PI * 2 * inner - n * D) / units;            // (only differs when the min radius kicks in)
+      gap = (Math.PI * 2 * inner - n * D) / units;            // (wider gaps when the default size kicks in)
     }
     const radius = inner + W / 2;
     const card = (D + gap) / inner;                             // angle from one card to the next

@@ -76,7 +76,7 @@ export const STYLE = {
   task: {
     cardW: 1.7, cardD: 1.05, cardH: 0.035, gap: 0.05,
     ringGap: 0.3,       // gap between neighbouring cards' inner edges; the ring grows with the task count
-    ringMinInner: 0.6,  // smallest inner radius of the ring (few tasks)
+    ringMinRadius: 2.4, // default ring radius (decided 2026-12-15): never smaller; grows with more tasks
     fill: 0xffffff,
     fillOpacity: 0.95,
     backlogOpacity: 0.55,
