@@ -26,8 +26,10 @@ export function buildTaskLayer(tasks) {
   const cards = [];
   const segments = [];
 
-  // card geometry: x = radial length (right edge +x points to centre), y = height, z = thickness
-  const W = T.cardW, H = T.cardD, D = T.cardH;
+  // card geometry: x = radial length (right edge +x points to centre), y = height.
+  // Cards are flat (2026-12-15): a plane with a 1px outline, no thickness.
+  const W = T.cardW, H = T.cardD, D = 0;
+  const flatMat = m => Object.assign(m, { side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
 
   for (const stack of STACKS) {
     const list = tasks.filter(t => stack.statuses.includes(t.status))
@@ -37,18 +39,18 @@ export function buildTaskLayer(tasks) {
       const card = new THREE.Group();
       const blocked = task.status === 'Blocked';
       const faded = task.status === 'Backlog';
-      const box = new THREE.BoxGeometry(W, H, D);
-      const fill = new THREE.Mesh(box, track(new THREE.MeshBasicMaterial({ transparent: true }), 'task.fill', () => (faded ? 0.75 : 1) * STYLE.task.fillOpacity));
+      const box = new THREE.PlaneGeometry(W, H);
+      const fill = new THREE.Mesh(box, track(new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide }), 'task.fill', () => (faded ? 0.75 : 1) * STYLE.task.fillOpacity));
       const edges = new THREE.LineSegments(new THREE.EdgesGeometry(box), track(new THREE.LineBasicMaterial({ transparent: true }), () => (blocked ? STYLE.link.blocked : STYLE.line), () => (faded ? STYLE.task.backlogOpacity : 1)));
       card.add(fill, edges);
       if (task.progress > 0) {
         const len = W * 0.86 * task.progress;
-        const bar = new THREE.Mesh(new THREE.BoxGeometry(len, 0.05, D * 1.4), track(new THREE.MeshBasicMaterial({ transparent: true, opacity: 1 }), () => (blocked ? STYLE.link.blocked : STYLE.task.progress)));
+        const bar = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.05), track(flatMat(new THREE.MeshBasicMaterial({ transparent: true, opacity: 1 })), () => (blocked ? STYLE.link.blocked : STYLE.task.progress)));
         bar.position.set(-W * 0.43 + len / 2, H / 2 - 0.12, 0); // starts at the outer (left) edge
         card.add(bar);
       }
       if (task.status === 'Review') {
-        const mark = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, D * 1.4), track(new THREE.MeshBasicMaterial({ transparent: true, opacity: 1 }), 'task.review'));
+        const mark = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.12), track(flatMat(new THREE.MeshBasicMaterial({ transparent: true, opacity: 1 })), 'task.review'));
         mark.position.set(W / 2 - 0.15, -H / 2 + 0.15, 0);
         card.add(mark);
       }
