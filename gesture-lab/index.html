@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gesture Control Lab</title>
+<style>
+  :root{--bg:#f4f3ef;--ink:#111;--muted:#6b6b6b;--accent:#ff6a00;--hover:#1f6feb;--panel:rgba(255,255,255,.9);--line:#dcdad4}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+  #scene{position:fixed;inset:0;display:block}
+  .panel{position:fixed;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;backdrop-filter:blur(6px)}
+  .panel h3{margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  #hud{top:16px;left:16px;width:280px}
+  #info{top:16px;right:16px;width:230px}
+  #cam{bottom:16px;right:16px;padding:6px}
+  #cam .wrap{position:relative;width:240px;height:180px}
+  #cam video,#cam canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:8px;transform:scaleX(-1)}
+  #cam video{object-fit:cover;background:#ddd}
+  .row{display:flex;justify-content:space-between;gap:8px;margin:2px 0}
+  .row span:first-child{color:var(--muted)}
+  .big{font-size:20px;font-weight:600}
+  .tip{color:var(--muted);font-size:12px;margin-top:8px}
+  ul.legend{list-style:none;margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--line)}
+  ul.legend li{display:flex;gap:10px;align-items:center;margin:3px 0;padding:3px 6px;border-radius:6px}
+  ul.legend li.on{background:#111;color:#fff}
+  ul.legend .e{width:30px;text-align:center;font-size:15px;white-space:nowrap}
+  #cursor{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:2px solid var(--hover);border-radius:50%;pointer-events:none;display:none;z-index:10;transition:opacity .2s}
+  #cursor::after{content:"";position:absolute;inset:0;margin:auto;width:6px;height:6px;border-radius:50%;background:var(--hover)}
+  #cursor.drag{border-color:var(--accent)}
+  #cursor.drag::after{background:var(--accent)}
+  #zoom{bottom:16px;right:272px;width:54px;padding:6px;display:flex;flex-direction:column;gap:6px}
+  #zoom button{margin:0;padding:0;height:38px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.5);color:var(--ink);font-size:18px;line-height:1}
+  #zoom button:hover{border-color:var(--ink);background:rgba(255,255,255,.9)}
+  #zoom button:active{background:var(--ink);color:#fff}
+  #zoomPct{text-align:center;font-size:12px;color:var(--muted);padding:2px 0}
+  .switch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;margin:0 0 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;user-select:none;background:rgba(255,255,255,.5)}
+  .switch:hover{border-color:var(--ink)}
+  .switch b{font-weight:600}
+  .switch .track{position:relative;width:40px;height:22px;border-radius:11px;background:#cfccc4;transition:background .2s;flex:none}
+  .switch .track::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .2s}
+  .switch[aria-checked="true"] .track{background:var(--hover)}
+  .switch[aria-checked="true"] .track::after{transform:translateX(18px)}
+  .switch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  #start{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(244,243,239,.94);z-index:20}
+  #start .card{max-width:440px;padding:28px;text-align:center}
+  #start h1{margin:0 0 6px;font-size:24px}
+  #start p{color:var(--muted);margin:0 0 18px}
+  button{font:inherit;padding:10px 18px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;margin:4px}
+  button.ghost{background:transparent;color:var(--ink)}
+  #err{color:#c62828;margin-top:12px;min-height:1em}
+  @media (max-width:700px){#zoom{right:16px !important}#info{top:auto;bottom:16px;left:16px;right:auto}#cam{display:none}#hud{width:calc(100% - 32px)}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="cursor"></div>
+
+<div id="hud" class="panel">
+  <h3>Gesture control v2</h3>
+  <div id="toggle" class="switch" role="switch" aria-checked="false" tabindex="0" title="Turn hand recognition on/off (key: G)">
+    <span><b>Recognition</b> <span id="recState" style="color:var(--muted)">off</span></span><span class="track"></span>
+  </div>
+  <div class="row"><span>Status</span><span id="status">idle</span></div>
+  <div class="row"><span>Gesture</span><span id="gesture">—</span></div>
+  <div class="row"><span>Layer</span><span id="layer" class="big">—</span></div>
+  <ul class="legend" id="legend">
+    <li data-m="point"><span class="e">✋</span>Move hand — cursor follows knuckles</li>
+    <li data-m="pinch"><span class="e">🤏</span>Quick pinch — select</li>
+    <li data-m="rotate"><span class="e">🤏↔</span>Pinch + drag sideways — rotate</li>
+    <li data-m="layers"><span class="e">🤏↕</span>Pinch + drag up/down — layers</li>
+    <li data-m="reset"><span class="e">👍</span>Hold thumb up — reset view</li>
+  </ul>
+  <div class="tip">Rest your elbow on the desk. Small hand moves are enough. The ring fills as your pinch closes.</div>
+</div>
+
+<div id="info" class="panel">
+  <h3>Selected</h3>
+  <div id="selName" class="big">Nothing</div>
+  <div class="row"><span>Type</span><span id="selType">—</span></div>
+  <div class="row"><span>Layer</span><span id="selLayer">—</span></div>
+</div>
+
+<div id="zoom" class="panel" role="group" aria-label="Zoom">
+  <div id="zoomPct">100%</div>
+  <button id="zin" type="button" aria-label="Zoom in">+</button>
+  <button id="zout" type="button" aria-label="Zoom out">&minus;</button>
+  <button id="zreset" type="button" aria-label="Reset view" title="Reset view">↺</button>
+</div>
+
+<div id="cam" class="panel"><div class="wrap"><video id="video" playsinline muted></video><canvas id="overlay"></canvas></div></div>
+
+<div id="start">
+  <div class="card">
+    <h1>Gesture Control Lab</h1>
+    <p>Control a layered 3D structure with one hand in front of the laptop camera. Video stays on your computer.</p>
+    <button id="go">Start camera</button>
+    <button id="mouse" class="ghost">Mouse only</button>
+    <div id="err"></div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GestureRecognizer, FilesetResolver, DrawingUtils } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
+
+/* ============ TUNABLES (change these to adjust feel) ============ */
+const T = {
+  // cursor smoothing: One Euro filter (lower minCutoff = steadier when still, higher beta = less lag when moving fast)
+  minCutoff: 1.0, beta: 0.007,
+  // reach: which part of the camera frame maps to the full screen (smaller span = less arm movement)
+  zoneX: [.22, .78], zoneY: [.25, .75],
+  // pinch: thumb–index distance relative to hand size; two thresholds avoid flicker
+  pinchOn: .28, pinchOff: .45,
+  rewindMs: 120,      // on pinch, cursor jumps back to where it was this long ago (cancels pinch wobble)
+  dragPx: 30,         // movement needed before a pinch counts as a drag instead of a click
+  clickMaxMs: 700,    // a pinch longer than this without dragging does nothing
+  magnetPx: 70,       // snap radius around figures
+  magnetPull: .35,    // how much the cursor visibly bends toward a snapped figure
+  rotateSpeed: .008, layerSpeed: .012,
+  resetHoldMs: 1000, lostGraceMs: 300,
+};
+const GAP = 1.8;
+const LAYERS = [
+  { name:'Project structure', color:0x2b7a78 },
+  { name:'People',            color:0x8e44ad },
+  { name:'Agents',            color:0xd35400 },
+  { name:'Services',          color:0x2c3e50 },
+];
+const FIGS = [
+  { type:'Octahedron',  geo:()=>new THREE.OctahedronGeometry(.45) },
+  { type:'Tetrahedron', geo:()=>new THREE.TetrahedronGeometry(.5) },
+  { type:'Icosahedron', geo:()=>new THREE.IcosahedronGeometry(.42) },
+  { type:'Cube',        geo:()=>new THREE.BoxGeometry(.6,.6,.6) },
+  { type:'Dodecahedron',geo:()=>new THREE.DodecahedronGeometry(.42) },
+];
+
+/* ============ One Euro filter (Casiez et al., 2012) ============ */
+class OneEuro {
+  constructor(minCutoff, beta, dCutoff = 1){ Object.assign(this, { minCutoff, beta, dCutoff }); this.reset(); }
+  reset(){ this.x = null; this.dx = 0; this.t = null; }
+  a(cut, dt){ const tau = 1 / (2 * Math.PI * cut); return 1 / (1 + tau / dt); }
+  filter(v, tMs){
+    if (this.x === null) { this.x = v; this.t = tMs; return v; }
+    const dt = Math.max((tMs - this.t) / 1000, 1e-3); this.t = tMs;
+    const d = (v - this.x) / dt;
+    this.dx += this.a(this.dCutoff, dt) * (d - this.dx);
+    const cut = this.minCutoff + this.beta * Math.abs(this.dx);
+    this.x += this.a(cut, dt) * (v - this.x);
+    return this.x;
+  }
+}
+
+/* ============ scene ============ */
+const canvas = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setClearColor(0xf4f3ef);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, 1, .1, 100);
+const world = new THREE.Group(); scene.add(world);
+const pickables = [], planes = [];
+
+LAYERS.forEach((L, i) => {
+  const y = i * GAP;
+  const pg = new THREE.PlaneGeometry(6, 6); pg.rotateX(-Math.PI/2);
+  const plane = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ color:L.color, transparent:true, opacity:.05, side:THREE.DoubleSide, depthWrite:false }));
+  plane.position.y = y;
+  plane.add(new THREE.LineSegments(new THREE.EdgesGeometry(pg), new THREE.LineBasicMaterial({ color:L.color, transparent:true, opacity:.5 })));
+  world.add(plane); planes.push(plane);
+  for (let k = 0; k < 3; k++) {
+    const f = FIGS[(i * 2 + k) % FIGS.length];
+    const geo = f.geo();
+    const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:.25, depthWrite:false }));
+    const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color:0x111111 }));
+    mesh.add(edges);
+    mesh.position.set((k - 1) * 1.9, y + .55, ((k + i) % 2 ? -.9 : .8));
+    mesh.userData = { name:`${f.type} ${i+1}.${k+1}`, type:f.type, layer:L.name, edges, spin:.2 + Math.random()*.3 };
+    world.add(mesh); pickables.push(mesh);
+  }
+});
+
+function resize(){ renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+/* ============ shared state ============ */
+const view = { rotY:.5, rotX:0, camY:0, zoom:100 };
+const ZOOM_STEP = 33, ZOOM_MIN = 33, ZOOM_MAX = 300;   // same 33-point steps as the main interface
+let camYCur = 0, zoomCur = 100;                         // smoothed values the camera glides to
+function zoomBy(sign){ view.zoom = clamp(Math.round(view.zoom) + sign * ZOOM_STEP, ZOOM_MIN, ZOOM_MAX); }
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const maxY = (LAYERS.length - 1) * GAP;
+let hovered = null, selected = null, mode = 'none', lastManual = 0;
+const ui = id => document.getElementById(id);
+const cursorEl = ui('cursor');
+const raycaster = new THREE.Raycaster(), ndc = new THREE.Vector2(), tmp = new THREE.Vector3();
+
+function setHover(obj){
+  if (hovered === obj) return;
+  if (hovered && hovered !== selected) hovered.userData.edges.material.color.set(0x111111);
+  hovered = obj;
+  if (hovered && hovered !== selected) hovered.userData.edges.material.color.set(0x1f6feb);
+}
+function select(obj){
+  if (selected) { selected.userData.edges.material.color.set(selected === hovered ? 0x1f6feb : 0x111111); selected.scale.setScalar(1); }
+  selected = obj;
+  if (selected) { selected.userData.edges.material.color.set(0xff6a00); selected.scale.setScalar(1.2); }
+  ui('selName').textContent = selected ? selected.userData.name : 'Nothing';
+  ui('selType').textContent = selected ? selected.userData.type : '—';
+  ui('selLayer').textContent = selected ? selected.userData.layer : '—';
+}
+function screenOf(obj){
+  obj.getWorldPosition(tmp).project(camera);
+  return { x:(tmp.x + 1) / 2 * innerWidth, y:(1 - tmp.y) / 2 * innerHeight, z:tmp.z };
+}
+// direct hit first, then nearest figure within the magnet radius
+function pickAt(x, y, magnet = 0){
+  ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1);
+  raycaster.setFromCamera(ndc, camera);
+  const hit = raycaster.intersectObjects(pickables, false)[0];
+  if (hit) return hit.object;
+  if (!magnet) return null;
+  let best = null, bestD = magnet;
+  for (const o of pickables) { const s = screenOf(o); if (s.z > 1) continue; const dd = Math.hypot(s.x - x, s.y - y); if (dd < bestD) { bestD = dd; best = o; } }
+  return best;
+}
+function resetView(){ view.rotY = .5; view.rotX = 0; view.camY = 0; view.zoom = 100; select(null); }
+ui('zin').onclick = () => zoomBy(1);
+ui('zout').onclick = () => zoomBy(-1);
+ui('zreset').onclick = resetView;
+function layoutZoom(){ ui('zoom').style.right = ui('cam').style.display === 'none' ? '16px' : '272px'; }
+function setMode(m){
+  if (m === mode) return; mode = m;
+  document.querySelectorAll('#legend li').forEach(li => li.classList.toggle('on', li.dataset.m === m));
+}
+let actx = null;
+function tick(freq = 880){
+  try { if (!actx) return; const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = freq;
+    g.gain.setValueAtTime(.06, actx.currentTime); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + .08);
+    o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + .09); } catch (e) {}
+}
+
+/* ============ mouse fallback ============ */
+// The mouse always works and always wins: any mouse activity pauses hand control for MOUSE_PRIORITY_MS.
+const MOUSE_PRIORITY_MS = 1500;
+let mouseUntil = 0;
+const mouseActive = () => { mouseUntil = performance.now() + MOUSE_PRIORITY_MS; };
+let drag = null;
+canvas.addEventListener('pointerdown', e => { mouseActive(); drag = { x:e.clientX, y:e.clientY, moved:false }; });
+addEventListener('pointerup', e => { mouseActive(); if (drag && !drag.moved) select(pickAt(e.clientX, e.clientY)); drag = null; });
+addEventListener('pointermove', e => {
+  mouseActive();
+  if (drag) {
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+    view.rotY += dx * .008; view.rotX = clamp(view.rotX + dy * .004, -.6, .6);
+    drag.x = e.clientX; drag.y = e.clientY;
+  } else setHover(pickAt(e.clientX, e.clientY));
+});
+// wheel = zoom (like the main interface); Shift + wheel = move between layers
+canvas.addEventListener('wheel', e => {
+  mouseActive();
+  const delta = e.deltaY || e.deltaX;
+  if (e.shiftKey) { view.camY = clamp(view.camY - delta * .004, 0, maxY); lastManual = performance.now(); }
+  else view.zoom = clamp(view.zoom * Math.exp(-delta * .0015), ZOOM_MIN, ZOOM_MAX);
+}, { passive:true });
+
+/* ============ hand tracking ============ */
+const video = ui('video'), overlay = ui('overlay'), octx = overlay.getContext('2d');
+let recognizer = null, drawer = null, lastVideoTime = -1, handActive = false, lostAt = 0;
+const fx = new OneEuro(T.minCutoff, T.beta), fy = new OneEuro(T.minCutoff, T.beta);
+const hist = [];          // recent filtered cursor positions, for rewind on pinch
+let pinch = null;         // active pinch: { t0, x0, y0, target, drag, lx, ly, ox, oy }
+let thumbSince = 0;
+const d2 = (a,b)=>Math.hypot(a.x-b.x, a.y-b.y);
+const map = (v, [a, b]) => clamp((v - a) / (b - a), 0, 1);
+
+let running = false, starting = false;
+const toggleBtn = ui('toggle');
+function setSwitch(on, label){
+  toggleBtn.setAttribute('aria-checked', on ? 'true' : 'false');
+  ui('recState').textContent = label || (on ? 'on' : 'off');
+}
+
+async function startCamera(){
+  if (starting || running) return; starting = true; setSwitch(true, 'starting…');
+  ui('err').textContent = ''; ui('status').textContent = recognizer ? 'starting camera…' : 'loading model…';
+  try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video:{ width:640, height:480 } });
+    video.srcObject = stream; await video.play();
+    if (!recognizer) {   // the model loads once; restarting only reopens the camera
+      const files = await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+      recognizer = await GestureRecognizer.createFromOptions(files, {
+        baseOptions:{ modelAssetPath:'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task', delegate:'GPU' },
+        runningMode:'VIDEO', numHands:1,
+      });
+      drawer = new DrawingUtils(octx);
+    }
+    overlay.width = video.videoWidth; overlay.height = video.videoHeight;
+    lastVideoTime = -1; running = true;
+    ui('start').style.display = 'none'; ui('cam').style.display = '';
+    ui('status').textContent = 'tracking'; layoutZoom();
+    setSwitch(true);
+  } catch (e) {
+    ui('err').textContent = 'Could not start: ' + (e.message || e) + '. Allow camera access, or use mouse only.';
+    ui('status').textContent = 'error'; setSwitch(false, 'error');
+  }
+  starting = false;
+}
+
+function stopCamera(){
+  running = false;
+  const s = video.srcObject; if (s) s.getTracks().forEach(t => t.stop());   // turns the camera light off
+  video.srcObject = null;
+  octx.clearRect(0, 0, overlay.width, overlay.height);
+  handActive = false; lostAt = 0; cursorEl.style.display = 'none';
+  fx.reset(); fy.reset(); hist.length = 0; pinch = null; thumbSince = 0;
+  setHover(null); setMode('none');
+  ui('cam').style.display = 'none'; layoutZoom();
+  ui('status').textContent = 'stopped (mouse works)'; ui('gesture').textContent = '—';
+  setSwitch(false);
+}
+
+const toggleRec = () => running ? stopCamera() : startCamera();
+toggleBtn.onclick = toggleRec;
+toggleBtn.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggleRec(); } };
+addEventListener('keydown', e => { if ((e.key === 'g' || e.key === 'G') && ui('start').style.display === 'none') toggleRec(); });
+ui('go').onclick = startCamera;
+ui('mouse').onclick = () => { ui('start').style.display = 'none'; ui('cam').style.display = 'none'; ui('status').textContent = 'mouse'; layoutZoom(); setSwitch(false); };
+
+function drawCursor(x, y, level, dragging){
+  cursorEl.style.display = 'block';
+  cursorEl.style.transform = `translate(${x}px,${y}px) scale(${1 - .35 * level})`;
+  cursorEl.style.background = `rgba(${dragging ? '255,106,0' : '31,111,235'},${.15 + .55 * level})`;
+  cursorEl.classList.toggle('drag', !!dragging);
+}
+
+function endPinch(allowClick, now){
+  if (pinch && allowClick && !pinch.drag && now - pinch.t0 < T.clickMaxMs) { select(pinch.target); tick(pinch.target ? 990 : 440); }
+  pinch = null;
+}
+
+function handleHand(res, now){
+  octx.clearRect(0, 0, overlay.width, overlay.height);
+  const lm = res.landmarks?.[0];
+  if (!lm) {
+    if (!lostAt) lostAt = now;
+    if (handActive && now - lostAt > T.lostGraceMs) {           // short grace period before giving up
+      handActive = false; cursorEl.style.display = 'none'; fx.reset(); fy.reset(); hist.length = 0;
+      endPinch(false, now); setHover(null); setMode('none'); ui('gesture').textContent = 'no hand';
+    }
+    return;
+  }
+  lostAt = 0; handActive = true;
+  drawer.drawConnectors(lm, GestureRecognizer.HAND_CONNECTIONS, { color:'#1f6feb', lineWidth:2 });
+  drawer.drawLandmarks(lm, { color:'#ff6a00', radius:2 });
+
+  const g = res.gestures?.[0]?.[0];
+  const gName = g && g.score > .55 ? g.categoryName : 'None';
+  ui('gesture').textContent = gName.replace('_', ' ');
+
+  // 1) cursor anchor = index + middle knuckles: they barely move when you pinch
+  const anchor = { x:(lm[5].x + lm[9].x) / 2, y:(lm[5].y + lm[9].y) / 2 };
+  const x = fx.filter(map(1 - anchor.x, T.zoneX) * innerWidth, now);
+  const y = fy.filter(map(anchor.y, T.zoneY) * innerHeight, now);
+  hist.push({ t:now, x, y }); while (hist.length && now - hist[0].t > 400) hist.shift();
+
+  // 2) pinch strength 0..1 (drives the ring fill)
+  const ratio = d2(lm[4], lm[8]) / d2(lm[0], lm[9]);
+  const level = clamp((T.pinchOff - ratio) / (T.pinchOff - T.pinchOn), 0, 1);
+
+  if (!pinch && ratio < T.pinchOn && gName !== 'Closed_Fist') {
+    // rewind: use where the cursor was just before the fingers started closing
+    const past = hist.find(h => now - h.t <= T.rewindMs) || { x, y };
+    pinch = { t0:now, x0:past.x, y0:past.y, target:hovered, drag:null, ox:x, oy:y, lx:x, ly:y };
+  } else if (pinch && ratio > T.pinchOff) {
+    endPinch(true, now);
+  }
+
+  if (pinch) {
+    if (!pinch.drag && Math.hypot(x - pinch.ox, y - pinch.oy) > T.dragPx) {
+      pinch.drag = Math.abs(x - pinch.ox) >= Math.abs(y - pinch.oy) ? 'rotate' : 'layers';   // axis lock
+      pinch.lx = x; pinch.ly = y; tick(660);
+    }
+    if (pinch.drag === 'rotate') view.rotY += (x - pinch.lx) * T.rotateSpeed;
+    if (pinch.drag === 'layers') { view.camY = clamp(view.camY - (y - pinch.ly) * T.layerSpeed, 0, maxY); lastManual = now; }
+    pinch.lx = x; pinch.ly = y;
+    setMode(pinch.drag || 'pinch');
+    if (pinch.drag) drawCursor(x, y, 1, true);
+    else drawCursor(pinch.x0, pinch.y0, level, false);          // frozen while deciding click vs drag
+  } else {
+    setMode(gName === 'Thumb_Up' ? 'reset' : 'point');
+    const target = pickAt(x, y, T.magnetPx);
+    setHover(target);
+    let cx = x, cy = y;
+    if (target) { const s = screenOf(target); cx += (s.x - x) * T.magnetPull; cy += (s.y - y) * T.magnetPull; }
+    drawCursor(cx, cy, level, false);
+  }
+
+  if (!pinch && gName === 'Thumb_Up') {
+    if (!thumbSince) thumbSince = now;
+    else if (now - thumbSince > T.resetHoldMs) { resetView(); tick(520); thumbSince = Infinity; }
+  } else thumbSince = 0;
+}
+
+/* ============ loop ============ */
+let last = performance.now();
+function loop(now){
+  const dt = Math.min((now - last) / 1000, .05); last = now;
+  if (running && now < mouseUntil) {
+    // mouse has priority: release any hand state so the hand can't fight the mouse
+    if (handActive || pinch) {
+      handActive = false; pinch = null; thumbSince = 0; lostAt = 0;
+      cursorEl.style.display = 'none'; fx.reset(); fy.reset(); hist.length = 0;
+      octx.clearRect(0, 0, overlay.width, overlay.height); setMode('none');
+    }
+    ui('status').textContent = 'mouse (gestures paused)';
+  } else if (running && recognizer && video.readyState >= 2 && video.currentTime !== lastVideoTime) {
+    lastVideoTime = video.currentTime;
+    if (ui('status').textContent !== 'tracking') ui('status').textContent = 'tracking';
+    handleHand(recognizer.recognizeForVideo(video, now), now);
+  }
+  // settle on the nearest layer when not actively moving between layers
+  if (mode !== 'layers' && now - lastManual > 400) view.camY += (Math.round(view.camY / GAP) * GAP - view.camY) * .08;
+
+  world.rotation.y += (view.rotY - world.rotation.y) * .15;
+  world.rotation.x += (view.rotX - world.rotation.x) * .15;
+  camYCur += (view.camY - camYCur) * .12;
+  zoomCur += (view.zoom - zoomCur) * .15;
+  const k = 100 / zoomCur, ty = camYCur + .6;          // zoom = camera distance scaled around the focus point
+  camera.position.set(0, ty + 2.4 * k, 9 * k);
+  camera.lookAt(0, ty, 0);
+  ui('zoomPct').textContent = Math.round(view.zoom) + '%';
+
+  const li = clamp(Math.round(view.camY / GAP), 0, LAYERS.length - 1);
+  ui('layer').textContent = `${li + 1} · ${LAYERS[li].name}`;
+  planes.forEach((p, i) => p.material.opacity = i === li ? .14 : .04);
+  pickables.forEach(o => o.rotation.y += dt * o.userData.spin * (o === selected ? 3 : 1));
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
