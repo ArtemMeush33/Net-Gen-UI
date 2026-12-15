@@ -1,12 +1,20 @@
 // Interaction (decided): every figure hoverable and clickable (mouse and touch).
 // Hover: orange + info tag + related links highlighted.
 // Select: the figure's organism spreads apart, hairline threads keep shared vertices linked,
-//         the rest of the scene dims. A selected person lifts their task cards out of the stacks.
+//         the rest of the scene dims. A selected person pulls their task cards out of the ring.
 // Tap the same figure or empty space to clear.
 
 import * as THREE from 'three';
 import { STYLE } from './style.js';
 
+
+// A lifted task card slides out of the ring, away from its centre (2026-12-15, was: up)
+const CARD_PULL = 0.6;
+function pullOut(card) {
+  const len = Math.hypot(card.base.x, card.base.z) || 1;
+  card.target.x += card.base.x / len * CARD_PULL;
+  card.target.z += card.base.z / len * CARD_PULL;
+}
 export function setupInteraction({ camera, renderer, figures, links, describe, onSelect, rings = [], onRingClick = () => {} }) {
   const ray = new THREE.Raycaster();
   const ptr = new THREE.Vector2();
@@ -119,9 +127,9 @@ export function setupInteraction({ camera, renderer, figures, links, describe, o
       org.figures.forEach(g => g.target.copy(c).add(g.base.clone().sub(c).multiplyScalar(STYLE.spreadFactor)));
     }
     if (f && f.type === 'person') {
-      figures.filter(g => g.isCard && g.data.assignees.includes(f.id)).forEach(g => { g.target.y += 0.6; });
+      figures.filter(g => g.isCard && g.data.assignees.includes(f.id)).forEach(pullOut);
     }
-    if (f && f.isCard) f.target.y += 0.6;
+    if (f && f.isCard) pullOut(f);
     refreshLinks();
     onSelect(f);
   }
