@@ -47,11 +47,49 @@ export function roundedFacePath(pts, inset) {
   return out;
 }
 
-function material(order) {
-  // one material per figure, so hover/dim can change it independently
-  return order === 3
-    ? new THREE.LineBasicMaterial({ color: STYLE.line, transparent: true, opacity: 1 })
-    : new THREE.MeshBasicMaterial({ color: STYLE.line, transparent: true, opacity: 1 });
+function material() {
+  // one material per figure, so hover/dim can change it independently.
+  // MeshBasicMaterial draws both tubes and 1px hairlines, so thickness can change live.
+  return new THREE.MeshBasicMaterial({ color: STYLE.line, transparent: true, opacity: 1 });
+}
+const lineRadius = order => STYLE.weight[`order${Math.min(order, 3)}`] ?? 0;
+
+// Edge object for a figure: rounded tubes, or 1px hairlines when the thickness is 0.
+function makeLines(fig, radius) {
+  const { solid, local, inset } = fig;
+  if (radius > 0) {
+    const geos = solid.faces.map(f => {
+      const path = roundedFacePath(f.verts.map(i => local[i]), inset);
+      return new THREE.TubeGeometry(new Polyline(path), path.length * 2, radius, STYLE.frame.tubeRadial, true);
+    });
+    return new THREE.Mesh(mergeGeometries(geos), fig.material);
+  }
+  const seg = [];
+  for (const f of solid.faces) {
+    const path = roundedFacePath(f.verts.map(i => local[i]), inset);
+    for (let i = 0; i < path.length; i++) {
+      const a = path[i], b = path[(i + 1) % path.length];
+      seg.push(a.x, a.y, a.z, b.x, b.y, b.z);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(seg, 3));
+  return new THREE.LineSegments(g, fig.material);
+}
+
+const FIGURES = [];
+// Edit mode: rebuild the edges of every figure whose order's thickness changed (STYLE.weight).
+export function rethickenFigures() {
+  for (const fig of FIGURES) {
+    const r = lineRadius(fig.order);
+    if (r === fig.lineRadius) continue;
+    const next = makeLines(fig, r);
+    fig.object.remove(fig.lines);
+    fig.lines.geometry.dispose();
+    fig.object.add(next);
+    fig.lines = next;
+    fig.lineRadius = r;
+  }
 }
 
 // fig: { id, type, order, solid, ... }  ->  adds fig.object (THREE.Group positioned at the solid centre)
@@ -60,32 +98,13 @@ export function buildFigure(fig) {
   const center = solid.center;
   const local = solid.verts.map(p => v.mul(v.sub(p, center), STYLE.shrink));
   const inset = order === 1 ? STYLE.frame.insetOrder1 : order === 2 ? STYLE.frame.insetOrder2 : STYLE.frame.insetOrder3;
-  const radius = order === 1 ? STYLE.weight.order1 : order === 2 ? STYLE.weight.order2 : STYLE.weight.order3;
+  const radius = lineRadius(order);
 
   const group = new THREE.Group();
   group.position.set(...center);
-  const mat = track(material(order), 'line');
-  let lines;
-
-  if (radius > 0) {
-    const geos = solid.faces.map(f => {
-      const path = roundedFacePath(f.verts.map(i => local[i]), inset);
-      return new THREE.TubeGeometry(new Polyline(path), path.length * 2, radius, STYLE.frame.tubeRadial, true);
-    });
-    lines = new THREE.Mesh(mergeGeometries(geos), mat);
-  } else {
-    const seg = [];
-    for (const f of solid.faces) {
-      const path = roundedFacePath(f.verts.map(i => local[i]), inset);
-      for (let i = 0; i < path.length; i++) {
-        const a = path[i], b = path[(i + 1) % path.length];
-        seg.push(a.x, a.y, a.z, b.x, b.y, b.z);
-      }
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(seg, 3));
-    lines = new THREE.LineSegments(g, mat);
-  }
+  const mat = track(material(), 'line');
+  fig.local = local; fig.inset = inset; fig.material = mat; fig.lineRadius = radius;
+  const lines = makeLines(fig, radius);
   // white face fill (2026-12-13: Artem asked for 40% white surfaces on every 3D object)
   const fillTri = [];
   for (const f of solid.faces) {
@@ -117,7 +136,7 @@ export function buildFigure(fig) {
 
   fig.object = group;
   fig.lines = lines;
-  fig.material = mat;
+  FIGURES.push(fig);
   fig.hit = hit;
   fig.base = new THREE.Vector3(...center);
   fig.target = fig.base.clone();

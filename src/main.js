@@ -7,7 +7,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { STYLE } from './style.js';
 import { v, contactType, sharedVerts, OCTA_EDGE_NEIGHBOURS, OCTA_POINT_NEIGHBOURS, TO_HEX_NEIGHBOURS, TO_SQUARE_NEIGHBOURS } from './lattice.js';
 import { growTeam, growAgents, growTech, growThirdParty } from './growth.js';
-import { buildFigure, transformSolid } from './figures.js';
+import { buildFigure, transformSolid, rethickenFigures } from './figures.js';
 import { Link, Threads, Pulse } from './links.js';
 import { buildTaskLayer, makeLabel } from './tasks.js';
 import { buildSpace, layerMarks } from './space.js';
@@ -510,7 +510,7 @@ renderer.setAnimationLoop(() => {
 // ---------------------------------------------------------------- edit mode (top right)
 editor = setupEditor({
   ui, describe, loaded: loadedSettings,
-  onApplied: () => { applySceneStyle(); links.forEach(l => l.setColor(null)); ui.refresh(); },
+  onApplied: () => { applySceneStyle(); rethickenFigures(); links.forEach(l => l.setColor(null)); ui.refresh(); },
   onToggle: on => { if (on) info.style.display = 'none'; else showInfo(ui.getSelected()); },
 });
 
