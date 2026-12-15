@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { v } from './lattice.js';
-import { STYLE } from './style.js';
+import { STYLE, track } from './style.js';
 
 // Straight-segment curve through points (exact, unlike Catmull-Rom).
 class Polyline extends THREE.Curve {
@@ -64,7 +64,7 @@ export function buildFigure(fig) {
 
   const group = new THREE.Group();
   group.position.set(...center);
-  const mat = material(order);
+  const mat = track(material(order), 'line');
   let lines;
 
   if (radius > 0) {
@@ -95,7 +95,7 @@ export function buildFigure(fig) {
   }
   const fg = new THREE.BufferGeometry();
   fg.setAttribute('position', new THREE.Float32BufferAttribute(fillTri, 3));
-  const fillMat = new THREE.MeshBasicMaterial({ color: STYLE.faceFill.color, transparent: true, opacity: STYLE.faceFill.opacity, depthWrite: false, side: THREE.DoubleSide });
+  const fillMat = track(new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide }), 'faceFill.color', 'faceFill.opacity');
   const fill = new THREE.Mesh(fg, fillMat);
   group.add(fill, lines);
   fig.fillMaterial = fillMat;

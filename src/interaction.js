@@ -92,13 +92,13 @@ export function setupInteraction({ camera, renderer, figures, links, describe, o
       f.material.color.setHex(on ? (f.layerColor ?? STYLE.hover) : f.material.userData.baseColor);
       if (f.fillMaterial) {
         const base = f.fillMaterial.userData.baseOpacity;
-        f.fillMaterial.opacity = on ? STYLE.faceFill.active : base * (f.dimmed ? STYLE.dimOpacity : 1);
+        f.fillMaterial.opacity = on ? (f === selected ? STYLE.faceFill.selected : STYLE.faceFill.active) : base * (f.dimmed ? STYLE.dimOpacity : 1);
       }
       f.object.scale.setScalar(on ? 1.04 : 1);
     }
   }
 
-  function select(f) {
+  function select(f, silent = false) {
     const prev = selected;
     selected = f;
     if (prev && prev !== f) paint(prev, prev === hovered);
@@ -123,7 +123,7 @@ export function setupInteraction({ camera, renderer, figures, links, describe, o
     }
     if (f && f.isCard) f.target.y += 0.6;
     refreshLinks();
-    onSelect(f);
+    if (!silent) onSelect(f);
   }
 
   function isLinked(f, g) {
@@ -136,7 +136,7 @@ export function setupInteraction({ camera, renderer, figures, links, describe, o
     for (const l of links) {
       const hot = (hovered && (l.meta.a === hovered.id || l.meta.b === hovered.id)) ||
         (selected && (focus.has(l.meta.a) || focus.has(l.meta.b)));
-      const o = hot ? STYLE.link.highlightOpacity : selected ? STYLE.link.opacity * 0.35 : STYLE.link.opacity;
+      const o = hot ? STYLE.link.highlightOpacity : selected ? STYLE.link.fadedOpacity : STYLE.link.opacity;
       l.setOpacity(o);
     }
   }
@@ -165,7 +165,8 @@ export function setupInteraction({ camera, renderer, figures, links, describe, o
     select(f && f !== selected ? f : null);
   });
 
-  return { select, clear: () => select(null), refreshLinks, linksOf };
+  // refresh(): re-apply the current hover / selection look after a style change (no camera or panel change)
+  return { select, clear: () => select(null), refreshLinks, linksOf, getSelected: () => selected, refresh: () => select(selected, true) };
 }
 
 function isVisible(o) {

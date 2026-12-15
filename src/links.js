@@ -3,15 +3,17 @@
 //   solid = relation, dashed = weaker / indirect, arrow = direction, double = two-way.
 
 import * as THREE from 'three';
-import { STYLE } from './style.js';
+import { STYLE, track, getPath } from './style.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
 const SEG = 40;
 
 export class Link {
   // from / to: functions returning a THREE.Vector3 world position
-  constructor({ from, to, kind = 'solid', arrow = false, double = false, color = STYLE.link.color, meta = {} }) {
-    Object.assign(this, { from, to, kind, arrow, double, color, meta });
+  // colorKey: STYLE path of the link's colour (kept live); color: a fixed colour instead
+  constructor({ from, to, kind = 'solid', arrow = false, double = false, color = null, colorKey = 'link.color', meta = {}, tracked = true }) {
+    Object.assign(this, { from, to, kind, arrow, double, fixedColor: color, colorKey, meta });
+    const live = m => (tracked ? track(m, () => this.currentColor ?? this.color) : m); // short-lived links (pulses) stay out of the registry
     this.group = new THREE.Group();
     this.curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3());
     this.lines = [];
@@ -20,8 +22,9 @@ export class Link {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((SEG + 1) * 3), 3));
       const mat = kind === 'dashed'
-        ? new THREE.LineDashedMaterial({ color, transparent: true, opacity: STYLE.link.opacity, dashSize: STYLE.link.dash, gapSize: STYLE.link.gap })
-        : new THREE.LineBasicMaterial({ color, transparent: true, opacity: STYLE.link.opacity });
+        ? new THREE.LineDashedMaterial({ color: this.color, transparent: true, opacity: STYLE.link.opacity, dashSize: STYLE.link.dash, gapSize: STYLE.link.gap })
+        : new THREE.LineBasicMaterial({ color: this.color, transparent: true, opacity: STYLE.link.opacity });
+      live(mat);
       const line = new THREE.Line(g, mat);
       line.frustumCulled = false;
       this.lines.push(line);
@@ -29,7 +32,7 @@ export class Link {
     }
     if (arrow) {
       const s = STYLE.link.arrowSize;
-      this.arrowMesh = new THREE.Mesh(new THREE.ConeGeometry(s * 0.45, s, 10), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: STYLE.link.opacity }));
+      this.arrowMesh = new THREE.Mesh(new THREE.ConeGeometry(s * 0.45, s, 10), live(new THREE.MeshBasicMaterial({ color: this.color, transparent: true, opacity: STYLE.link.opacity })));
       this.group.add(this.arrowMesh);
     }
     this.update();
@@ -70,8 +73,11 @@ export class Link {
     }
   }
 
+  get color() { return this.fixedColor ?? getPath(STYLE, this.colorKey); }
+
   // null = back to the link's own colour
   setColor(hex) {
+    this.currentColor = hex;
     const c = hex ?? this.color;
     this.lines.forEach(l => l.material.color.setHex(c));
     if (this.arrowMesh) this.arrowMesh.material.color.setHex(c);
@@ -91,7 +97,7 @@ export class Threads {
     this.pairs = pairs;
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(Math.max(1, pairs.length) * 6), 3));
-    this.object = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: STYLE.thread.color, transparent: true, opacity: STYLE.thread.opacity }));
+    this.object = new THREE.LineSegments(g, track(new THREE.LineBasicMaterial({ transparent: true }), 'thread.color', 'thread.opacity'));
     this.object.frustumCulled = false;
     this.update();
   }

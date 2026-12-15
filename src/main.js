@@ -15,9 +15,11 @@ import { setupInteraction } from './interaction.js';
 import { ICONS } from './icons.js';
 import { applyOverrides } from './style.js';
 import { loadSettings } from './settings-store.js';
+import { setupEditor } from './editor.js';
 
-// View settings (edited on view.html) replace the defaults before anything is built
-applyOverrides((await loadSettings()).values);
+// saved settings (edit mode / view.html) replace the factory defaults before anything is built
+const loadedSettings = await loadSettings();
+applyOverrides(loadedSettings.values);
 
 const TECH_SCALE = 0.55;   // truncated octahedra are larger than octahedra; scale them to sit well beside people
 const LAYER_MARGIN = 1.7;  // empty space between layers
@@ -32,13 +34,16 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 document.getElementById('stage').appendChild(renderer.domElement);
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(STYLE.background);
-{ // page + glass panels follow the (possibly user-edited) background colour and panel opacity
+// page + glass panels follow the (possibly user-edited) background colour and panel opacity
+function applySceneStyle() {
   const c = new THREE.Color(STYLE.background);
+  scene.background = c;
   const rgb = [c.r, c.g, c.b].map(x => Math.round(x * 255)).join(',');
   document.documentElement.style.setProperty('--bg', `rgb(${rgb})`);
   document.documentElement.style.setProperty('--panel', `rgba(${rgb},${STYLE.panel.opacity})`);
+  document.querySelectorAll('#layers label[data-layer]').forEach(l => l.style.setProperty('--c', '#' + STYLE.layerColors[l.dataset.layer].toString(16).padStart(6, '0')));
 }
+applySceneStyle();
 const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 500);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
@@ -199,7 +204,7 @@ for (const a of data.agents) a.worksOn.forEach(c => link(a.id, c, { kind: 'dashe
 for (const t of data.tasks) {
   t.assignees.forEach(p => link(t.id, p, { meta: { rel: 'assigned to' } }));
   if (t.agent) link(t.id, t.agent, { kind: 'dashed', meta: { rel: 'agent on task' } });
-  t.blockedBy.forEach(b => link(b, t.id, { kind: 'dashed', arrow: true, color: t.status === 'Blocked' ? STYLE.link.blocked : STYLE.link.color, meta: { rel: 'blocks' } }));
+  t.blockedBy.forEach(b => link(b, t.id, { kind: 'dashed', arrow: true, colorKey: t.status === 'Blocked' ? 'link.blocked' : 'link.color', meta: { rel: 'blocks' } }));
 }
 // calls from the service body to third-party organisms; two-way = double line (decided)
 for (const c of comps.filter(c => !['Third-party', 'Endpoint'].includes(c.type))) {
@@ -308,9 +313,14 @@ function showInfo(f) {
 const allFigures = [...organisms.flatMap(o => o.figures), ...taskLayer.cards];
 // colour coding (decided 2026-12-13): every element highlights in its layer's colour
 const layerColorOf = layer => STYLE.layerColors[layer === 'thirdParty' ? 'tech' : layer];
-organisms.forEach(o => o.figures.forEach(f => { f.layerColor = layerColorOf(o.layer); }));
-taskLayer.cards.forEach(c => { c.layerColor = STYLE.layerColors.tasks; });
-const ui = setupInteraction({ camera, renderer, figures: allFigures, links, describe, onSelect: showInfo, rings: layerRings, onRingClick: setFilter });
+organisms.forEach(o => o.figures.forEach(f => { Object.defineProperty(f, 'layerColor', { get: () => layerColorOf(o.layer) }); }));
+taskLayer.cards.forEach(c => { Object.defineProperty(c, 'layerColor', { get: () => STYLE.layerColors.tasks }); });
+let editor = null; // set up below; while edit mode is on, the right panel edits instead of inspecting
+const ui = setupInteraction({
+  camera, renderer, figures: allFigures, links, describe, rings: layerRings,
+  onSelect: f => (editor?.editing ? editor.onSelect(f) : showInfo(f)),
+  onRingClick: r => { setFilter(r); editor?.onRing(r); },
+});
 
 // ---------------------------------------------------------------- layer rings as quick filters
 // Click a hexagon ring, or a layer's name in the side panel: show only that layer.
@@ -352,8 +362,8 @@ function tintLayer(key, color) {
 const panel = document.getElementById('layers');
 for (const [key, label, icon] of LAYER_UI) {
   const id = `toggle-${key}`;
-  const ringColor = { people: STYLE.layerColors.people, tasks: STYLE.layerColors.tasks, tech: STYLE.layerColors.tech, thirdParty: STYLE.layerColors.tech }[key];
-  const sw = ringColor !== undefined ? ` style="--c:#${ringColor.toString(16).padStart(6, '0')}"` : '';
+  const ringLayer = { people: 'people', tasks: 'tasks', tech: 'tech', thirdParty: 'tech' }[key];
+  const sw = ringLayer ? ` data-layer="${ringLayer}" style="--c:#${STYLE.layerColors[ringLayer].toString(16).padStart(6, '0')}"` : '';
   panel.insertAdjacentHTML('beforeend', `<label${sw}><input type="checkbox" id="${id}" checked>${ICONS[icon]}<span>${label}</span></label>`);
   document.getElementById(id).addEventListener('change', e => {
     if (key === 'dots') { latticeDots.forEach(p => { p.visible = e.target.checked; }); return; }
@@ -402,7 +412,7 @@ function fireEvent(ev) {
   const target = figById[ev.task] || figById[ev.component] || figById[ev.people[1]];
   ticker.textContent = `${ev.time.slice(11, 16)} · ${ev.action} · ${ev.event}`;
   if (!actor || !target || actor === target) return;
-  const l = new Link({ from: pos(actor), to: pos(target), meta: {} });
+  const l = new Link({ from: pos(actor), to: pos(target), meta: {}, tracked: false });
   l.setOpacity(0);
   layers.links.add(l.group);
   const p = new Pulse(l);
@@ -497,5 +507,12 @@ renderer.setAnimationLoop(() => {
 });
 
 // handy for debugging in the browser console: __app.ui.select(__app.figById.daniel)
-window.__app = { ui, figById, organisms, links, camera, controls, setFilter, layerRings };
+// ---------------------------------------------------------------- edit mode (top right)
+editor = setupEditor({
+  ui, describe, loaded: loadedSettings,
+  onApplied: () => { applySceneStyle(); links.forEach(l => l.setColor(null)); ui.refresh(); },
+  onToggle: on => { if (on) info.style.display = 'none'; else showInfo(ui.getSelected()); },
+});
+
+window.__app = { ui, figById, organisms, links, camera, controls, setFilter, layerRings, editor };
 window.__ready = true;

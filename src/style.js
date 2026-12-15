@@ -26,7 +26,7 @@ export const STYLE = {
     tubeRadial: 5,       // tube cross-section segments
   },
 
-  faceFill: { color: 0xffffff, opacity: 0.6, active: 0.9 }, // white surface on every 3D object; 'active' = hovered or selected
+  faceFill: { color: 0xffffff, opacity: 0.6, active: 0.9, selected: 0.9 }, // white surface on every 3D object; active = hovered, selected = clicked
 
   shrink: 0.9,          // decided: every figure shrunk 10% around its centre (small gap between figures)
   spreadFactor: 1.7,    // how far an organism spreads apart when selected
@@ -38,6 +38,7 @@ export const STYLE = {
     color: 0x111111,
     opacity: 0.22,
     highlightOpacity: 0.9,
+    fadedOpacity: 0.08,  // links not touching the selected element
     arcLift: 0.35,       // arc height as a fraction of its length
     dash: 0.12, gap: 0.09,
     arrowSize: 0.09,
@@ -98,3 +99,27 @@ export function setPath(obj, path, val) {
 export function applyOverrides(values) {
   for (const [path, val] of Object.entries(values || {})) setPath(STYLE, path, val);
 }
+
+// Factory reset: put every value back to the code defaults above.
+export function resetStyle() {
+  const deep = (dst, src) => { for (const k of Object.keys(src)) { if (src[k] && typeof src[k] === 'object') deep(dst[k], src[k]); else dst[k] = src[k]; } };
+  deep(STYLE, STYLE_DEFAULTS);
+}
+
+// ---- live restyling: materials register which STYLE values paint them ----
+// track(material, color, opacity): each of color / opacity is a STYLE path ('link.color'),
+// a function returning the value, or null to leave it alone. restyleTracked() re-applies all,
+// so edits in the editor show up immediately without rebuilding the scene.
+const TRACKED = [];
+const resolve = x => (typeof x === 'function' ? x() : typeof x === 'string' ? getPath(STYLE, x) : x);
+function applyTrack(t) {
+  if (t.color != null) { const c = resolve(t.color); t.mat.color.setHex(c); t.mat.userData.baseColor = c; }
+  if (t.opacity != null) { const o = resolve(t.opacity); t.mat.opacity = o; t.mat.userData.baseOpacity = o; }
+}
+export function track(mat, color = null, opacity = null) {
+  const t = { mat, color, opacity };
+  TRACKED.push(t);
+  applyTrack(t);
+  return mat;
+}
+export function restyleTracked() { TRACKED.forEach(applyTrack); }

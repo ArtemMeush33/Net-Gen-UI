@@ -108,6 +108,13 @@ The source of truth was Notion (New Gen UI > Test case: Dishly food delivery). T
 
 - Typography (2026-12-13): base P1 = 16px, ratio 1.2, rounded up. H1 48, H2 40, H3 34, H4 28, H5 24, H6 20; P1 16, P2 14, P3 12, P4 10. CSS tokens `--h1`…`--h6`, `--p1`…`--p4` in `index.html` and `view.html`; use only these for interface text (not the 3D labels).
 
+## Branch feature/edit-mode (experiment, 2026-12-15)
+
+- An **edit** button top right replaces the settings-page icon. In edit mode the 3D view works as usual; the right panel shows the selected element's visual parameters per state (Default / Hovered / Selected). Empty space = whole-scene settings; a layer ring = ring settings.
+- Changes apply live via a material registry (`track()` / `restyleTracked()` in `src/style.js`); `src/editor.js` holds the panel.
+- "Save as default" stores the values (artifact db or localStorage, `src/settings-store.js`); "Discard" goes back to the saved ones; "Factory reset" goes back to the code values in `src/style.js`.
+- New values: `faceFill.selected` (surface of the selected element), `link.fadedOpacity` (links not touching the selection).
+
 ## Open issues and next steps
 
 - **Parked, low priority:** in the people organism, threads between agents and people look uneven (some bundles, some single lines), so a shared face does not read as one plane. Artem has an idea for a fix; ask him.

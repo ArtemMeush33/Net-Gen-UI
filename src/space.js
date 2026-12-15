@@ -7,7 +7,7 @@
 //  - projection lines from figures down to the floor, with a small square mark
 
 import * as THREE from 'three';
-import { STYLE } from './style.js';
+import { STYLE, track } from './style.js';
 
 // hexagon corners around (cx, cz) with circumradius r, flat side facing +z
 export function hexagon(cx, cz, r, y) {
@@ -22,23 +22,23 @@ export function buildSpace({ center, radius, minY, maxY, rings }) {
   const S = STYLE.space;
   const group = new THREE.Group();
   const loop = pts => new THREE.BufferGeometry().setFromPoints([...pts, pts[0]]);
-  const grey = opacity => new THREE.LineBasicMaterial({ color: S.boundsColor, transparent: true, opacity });
+  const grey = () => track(new THREE.LineBasicMaterial({ transparent: true }), 'space.boundsColor', 'space.boundsOpacity');
 
   // hexagonal prism: top ring + vertical edges (the floor ring is the first layer's ring)
   const bottom = hexagon(center.x, center.z, radius, minY);
   const top = hexagon(center.x, center.z, radius, maxY);
-  group.add(new THREE.Line(loop(top), grey(S.boundsOpacity)));
+  group.add(new THREE.Line(loop(top), grey()));
   const vert = [];
   bottom.forEach((p, i) => vert.push(p, top[i]));
-  group.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(vert), grey(S.boundsOpacity)));
+  group.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(vert), grey()));
 
   // interactive layer rings
   const ringObjs = rings.map(r => {
     const pts = hexagon(center.x, center.z, radius, r.y);
-    const line = new THREE.Line(loop(pts), new THREE.LineBasicMaterial({ color: S.planeColor, transparent: true, opacity: S.ringOpacity }));
+    const line = new THREE.Line(loop(pts), track(new THREE.LineBasicMaterial({ transparent: true, opacity: S.ringOpacity }), 'space.planeColor'));
     const curve = new THREE.CatmullRomCurve3([...pts], true, 'catmullrom', 0); // tension 0 = straight sides
     const glow = new THREE.Mesh(new THREE.TubeGeometry(curve, 240, S.ringGlow, 6, true),
-      new THREE.MeshBasicMaterial({ color: r.color, transparent: true, opacity: 0.95 }));
+      track(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.95 }), () => STYLE.layerColors[r.key] ?? r.color));
     glow.visible = false;
     const hit = new THREE.Mesh(new THREE.TubeGeometry(curve, 120, S.ringHit, 6, true),
       new THREE.MeshBasicMaterial({ visible: false }));
@@ -52,6 +52,7 @@ export function buildSpace({ center, radius, minY, maxY, rings }) {
 
     // states: hovered (immediate) -> armed (after a delay: bold coloured line + title) ; active = filter on
     const ring = { ...r, line, glow, hit, surface, hovered: false, armed: false, active: false };
+    if (r.key in STYLE.layerColors) Object.defineProperty(ring, 'color', { get: () => STYLE.layerColors[r.key] });
     hit.userData.ring = ring;
     // refresh() sets the goals; update(dt) fades towards them over S.ringFade seconds
     ring.t = 0; ring.goal = 0; ring.f = 0; ring.fGoal = 0;
@@ -87,8 +88,8 @@ export function buildSpace({ center, radius, minY, maxY, rings }) {
 export function layerMarks({ freeSlots, occupied, drops, minY }) {
   const S = STYLE.space;
   const group = new THREE.Group();
-  group.add(points(freeSlots, S.freeDot, S.dotSize));
-  group.add(points(occupied, S.occupiedDot, S.dotSize * 0.9));
+  group.add(points(freeSlots, 'space.freeDot', S.dotSize));
+  group.add(points(occupied, 'space.occupiedDot', S.dotSize * 0.9));
 
   // projections to the floor
   const seg = [];
@@ -103,12 +104,12 @@ export function layerMarks({ freeSlots, occupied, drops, minY }) {
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(seg, 3));
-  group.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: S.projection, transparent: true, opacity: S.projectionOpacity })));
+  group.add(new THREE.LineSegments(g, track(new THREE.LineBasicMaterial({ transparent: true }), 'space.projection', 'space.projectionOpacity')));
 
   return group;
 }
 
 function points(list, color, size) {
   const g = new THREE.BufferGeometry().setFromPoints(list);
-  return new THREE.Points(g, new THREE.PointsMaterial({ color, size, sizeAttenuation: false }));
+  return new THREE.Points(g, track(new THREE.PointsMaterial({ size, sizeAttenuation: false }), color));
 }
