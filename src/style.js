@@ -75,6 +75,8 @@ export const STYLE = {
   // Task cards (decided: stacks of thin cards, one stack per status)
   task: {
     cardW: 1.7, cardD: 1.05, cardH: 0.035, gap: 0.05,
+    ringGap: 0.3,       // gap between neighbouring cards' inner edges; the ring grows with the task count
+    ringMinInner: 0.6,  // smallest inner radius of the ring (few tasks)
     fill: 0xffffff,
     fillOpacity: 0.95,
     backlogOpacity: 0.55,
