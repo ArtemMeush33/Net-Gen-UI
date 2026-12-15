@@ -236,7 +236,7 @@ const latticeDots = []; // dot clouds around the 3D shapes (free slots + occupie
   let reach = 0;
   organisms.forEach(o => o.figs.forEach(f => f.solid.verts.forEach(p => { reach = Math.max(reach, Math.hypot(p[0] - center.x, p[2] - center.z)); })));
   const radius = (reach + 0.9) / Math.cos(Math.PI / 6);
-  taskLayer.layout(radius / 2); // task ring: half the hexagon's radius
+  taskLayer.layout(radius / 2); // task ring: grows with task count, max = half the hexagon's radius
   const C = STYLE.layerColors;
   const rings = [
     { key: 'tech', label: 'Service body', layers: ['tech', 'thirdParty'], color: C.tech, y: b.min.y },

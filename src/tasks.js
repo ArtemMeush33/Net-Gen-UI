@@ -1,5 +1,7 @@
 // Task layer (updated 2026-12-13): task cards stand on edge in a ring, like a donut / rolodex.
-//  - ring radius = half of the layer hexagon's radius (set by layout(radius))
+//  - ring radius grows with the number of tasks (updated 2026-12-15); layout(maxRadius) caps it at
+//    half of the layer hexagon's radius. Cards keep STYLE.task.ringGap between their inner edges;
+//    the gap between status segments is SEGMENT_GAP x that gap. At the cap, gaps shrink to fit.
 //  - each card's right edge points to the ring centre, its left edge points outward
 //  - cards are grouped into arc segments by status (To Do, In Progress, Done), with gaps between
 //  - progress bar along each card's top edge, growing from the outer edge inward
@@ -14,7 +16,7 @@ export const STACKS = [
   { name: 'Done', statuses: ['Done'] },
 ];
 const PRIORITY = { High: 0, Medium: 1, Low: 2 };
-const SEGMENT_GAP = 2; // empty card slots between status segments
+const SEGMENT_GAP = 5; // gap between status segments = 5 x the gap between cards' inner edges
 
 export function buildTaskLayer(tasks) {
   const T = STYLE.task;
@@ -63,40 +65,54 @@ export function buildTaskLayer(tasks) {
     segments.push(seg);
   }
 
-  // place everything on a ring of the given radius (cards' centres sit on the ring)
-  function layout(radius) {
-    const slots = cards.length + SEGMENT_GAP * segments.length;
-    const step = (Math.PI * 2) / slots;
-    let i = SEGMENT_GAP / 2;
+  // place everything on a ring; its radius grows with the task count, up to maxRadius
+  function layout(maxRadius) {
+    const used = segments.filter(s => s.cards.length);
+    const n = cards.length;
+    const units = (n - used.length) + SEGMENT_GAP * used.length; // gaps around the inner circle, in card-gap units
+    let gap = STYLE.task.ringGap;
+    let inner = (n * D + units * gap) / (Math.PI * 2);       // inner-edge radius the cards need
+    inner = Math.max(inner, STYLE.task.ringMinInner);
+    if (inner + W / 2 > maxRadius) {                            // too many tasks: keep max size, tighten gaps
+      inner = maxRadius - W / 2;
+      gap = Math.max(0, (Math.PI * 2 * inner - n * D) / units);
+    } else {
+      gap = (Math.PI * 2 * inner - n * D) / units;            // (only differs when the min radius kicks in)
+    }
+    const radius = inner + W / 2;
+    const card = (D + gap) / inner;                             // angle from one card to the next
+    const segGap = (D + SEGMENT_GAP * gap) / inner;             // angle across a segment gap
+    let a = segGap / 2;
     decor.clear();
-    for (const seg of segments) {
-      const start = i;
+    for (const seg of used) {
+      const start = a;
       for (const fig of seg.cards) {
-        const a = i * step;
         fig.object.position.set(Math.cos(a) * radius, H / 2, Math.sin(a) * radius);
         fig.object.rotation.set(0, Math.PI - a, 0); // local +x (right edge) -> towards the centre
         fig.base.copy(fig.object.position);
         fig.target.copy(fig.base);
-        i++;
+        a += card;
       }
-      const end = i - 1;
-      if (seg.cards.length) {
+      a -= card;
+      const end = a;
+      {
         // thin arcs under the segment (inner + outer edge of the cards) and its name outside
         for (const r of [radius - W / 2 - 0.08, radius + W / 2 + 0.08]) {
           const pts = [];
           for (let k = 0; k <= 24; k++) {
-            const a = (start - 0.45 + (end - start + 0.9) * k / 24) * step;
-            pts.push(new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r));
+            const t = start - card * 0.45 + (end - start + card * 0.9) * k / 24;
+            pts.push(new THREE.Vector3(Math.cos(t) * r, 0, Math.sin(t) * r));
           }
           decor.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), track(new THREE.LineBasicMaterial(), 'space.boundsColor')));
         }
-        const mid = ((start + end) / 2) * step;
+        const mid = (start + end) / 2;
         const label = makeLabel(`${seg.name} · ${seg.cards.length}`);
         label.position.set(Math.cos(mid) * (radius + W / 2 + 0.75), 0.15, Math.sin(mid) * (radius + W / 2 + 0.75));
         decor.add(label);
       }
-      i += SEGMENT_GAP;
+      a += segGap;
     }
+    return radius;
   }
   layout(4);
 
