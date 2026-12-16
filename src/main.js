@@ -8,7 +8,7 @@ import { STYLE } from './style.js';
 import { v, contactType, sharedVerts, OCTA_EDGE_NEIGHBOURS, OCTA_POINT_NEIGHBOURS, TO_HEX_NEIGHBOURS, TO_SQUARE_NEIGHBOURS } from './lattice.js';
 import { growTeam, growAgents, growTech, growThirdParty } from './growth.js';
 import { growSkills } from './skills.js';
-import { buildFigure, transformSolid, rethickenFigures, setLineResolution, faceCamera } from './figures.js';
+import { buildFigure, transformSolid, rethickenFigures, setLineResolution, faceCamera, buildGhostCircles } from './figures.js';
 import { Link, Threads, Pulse } from './links.js';
 import { buildTaskLayer, makeLabel } from './tasks.js';
 import { buildSpace, layerMarks } from './space.js';
@@ -145,7 +145,8 @@ const tasksTop = tasksY + stackHeight;
 const peopleTop = bboxOf(peopleOrgs.flatMap(o => o.figs)).max.y;
 const skillsY = peopleTop + LAYER_MARGIN + STYLE.skill.radius;
 const agentPos = Object.fromEntries(peopleOrgs.flatMap(o => o.figs).filter(f => f.type === 'agent').map(f => [f.id, f.solid.center]));
-const skillsOrg = { name: 'Skills', layer: 'skills', figs: growSkills(data.agents, agentPos, skillsY), noSpread: true };
+const skillGrowth = growSkills(data.agents, data.skillGroups, agentPos, skillsY);
+const skillsOrg = { name: 'Skills', layer: 'skills', figs: skillGrowth.figs, noSpread: true };
 
 organisms.push(...peopleOrgs, techOrg, ...thirdOrgs, skillsOrg);
 
@@ -187,6 +188,14 @@ for (const org of organisms) {
   layers.threads.add(org.threads.object);
 }
 for (const c of taskLayer.cards) figById[c.id] = c;
+
+// skills layer: potential spheres (equator circles on free cells) and a name over each group
+layers.skills.add(buildGhostCircles(skillGrowth.ghosts, STYLE.skill.radius));
+for (const g of skillGrowth.groups) {
+  const l = makeLabel(g.name, 0.26);
+  l.position.set(g.center[0], g.center[1] + STYLE.skill.radius + 0.45, g.center[2]);
+  layers.skills.add(l);
+}
 
 // organism names
 for (const org of organisms.filter(o => o.layer === 'people')) {
@@ -301,7 +310,7 @@ function describe(f) {
   switch (f.type) {
     case 'person': return { title: d.name, subtitle: `${d.group} · ${d.role}` };
     case 'agent': return { title: d.name, subtitle: `${d.kind} agent · ${d.state} · ${d.runsOn}` };
-    case 'skill': return { title: d.name, subtitle: `Skill · used by ${(d.agents || []).map(id => figById[id]?.data?.name || id).join(', ')}` };
+    case 'skill': return { title: d.name, subtitle: `${f.group} skill · used by ${(d.agents || []).map(id => figById[id]?.data?.name || id).join(', ')}` };
     case 'task': return { title: d.name, subtitle: `${d.status} · ${Math.round(d.progress * 100)}% · ${d.priority}` };
     default: return { title: d.name, subtitle: `${d.type} · ${d.health} · ${d.tech}` };
   }

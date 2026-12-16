@@ -55,7 +55,7 @@ export function buildTaskLayer(tasks) {
       card.add(fill, edges);
       if (task.progress > 0) {
         const len = W * 0.86 * task.progress;
-        const bar = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.05), track(flatMat(new THREE.MeshBasicMaterial({ transparent: true, opacity: 1 })), () => (blocked ? STYLE.link.blocked : STYLE.task.progress)));
+        const bar = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.05), track(flatMat(new THREE.MeshBasicMaterial({ transparent: true, opacity: 1 })), `task.line.${STATUS_COLOR[task.status]}`)); // title bar in the status colour
         bar.position.set(-W * 0.43 + len / 2, H / 2 - 0.12, 0); // starts at the outer (left) edge
         card.add(bar);
       }
@@ -108,15 +108,26 @@ export function buildTaskLayer(tasks) {
       a -= card;
       const end = a;
       {
-        // thin arcs under the segment (inner + outer edge of the cards) and its name outside
-        for (const r of [radius - W / 2 - 0.08, radius + W / 2 + 0.08]) {
-          const pts = [];
-          for (let k = 0; k <= 24; k++) {
-            const t = start - card * 0.45 + (end - start + card * 0.9) * k / 24;
-            pts.push(new THREE.Vector3(Math.cos(t) * r, 0, Math.sin(t) * r));
+        // 1px arcs under the segment (inner + outer edge of the cards), coloured by the cards' status
+        // (2026-12-16); one piece per run of neighbouring cards with the same status, and the name outside
+        const runs = [];
+        seg.cards.forEach((c, k) => {
+          const key = STATUS_COLOR[c.data.status];
+          const t = start + k * card;
+          if (runs.length && runs[runs.length - 1].key === key) runs[runs.length - 1].to = t;
+          else runs.push({ key, from: t, to: t });
+        });
+        runs.forEach((run, k) => {
+          const t0 = run.from - card * (k === 0 ? 0.45 : 0.5), t1 = run.to + card * (k === runs.length - 1 ? 0.45 : 0.5);
+          for (const r of [radius - W / 2 - 0.08, radius + W / 2 + 0.08]) {
+            const pts = [];
+            for (let i = 0; i <= 24; i++) {
+              const t = t0 + (t1 - t0) * i / 24;
+              pts.push(new THREE.Vector3(Math.cos(t) * r, 0, Math.sin(t) * r));
+            }
+            decor.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), track(new THREE.LineBasicMaterial(), `task.line.${run.key}`)));
           }
-          decor.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), track(new THREE.LineBasicMaterial(), 'space.boundsColor')));
-        }
+        });
         const mid = (start + end) / 2;
         const label = makeLabel(`${seg.name} · ${seg.cards.length}`);
         label.position.set(Math.cos(mid) * (radius + W / 2 + 0.75), 0.15, Math.sin(mid) * (radius + W / 2 + 0.75));

@@ -73,6 +73,13 @@
     { "id": "agent-ops", "name": "Ops agent", "kind": "Operations", "runsOn": "Claude Cowork", "state": "Active", "supervisedBy": "amir", "worksOn": ["message-queue", "notifications"], "skills": ["Queue monitoring", "Incident runbook"] }
   ],
 
+  "skillGroups": {
+    "_note": "Skills layer grouping (2026-12-16): by domain. Demo values, not in Notion.",
+    "Backend": ["Stripe API", "SQL migrations", "Node.js tests"],
+    "Frontend": ["React components", "Accessibility", "Design tokens"],
+    "Quality": ["Code style", "E2E tests", "Security review", "Architecture rules"],
+    "Ops and docs": ["Queue monitoring", "Incident runbook", "new-gen-ui-documentation"]
+  },
   "tasks": [
     { "id": "t-design-checkout", "name": "Design checkout flow", "status": "Done", "progress": 1, "priority": "High", "due": "2026-11-20", "assignees": ["ines"], "agent": null, "components": ["web-app", "mobile-app"], "blockedBy": [] },
     { "id": "t-apple-pay", "name": "Integrate Apple Pay via Stripe", "status": "In Progress", "progress": 0.6, "priority": "High", "due": "2026-12-04", "assignees": ["tom"], "agent": "agent-backend", "components": ["payments", "stripe"], "blockedBy": [] },

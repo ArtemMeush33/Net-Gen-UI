@@ -171,6 +171,19 @@ function buildSphere(fig) {
   SPHERES.push(fig);
   return group;
 }
+// Potential spheres in the skills layer: only an equator circle on each free grid cell (2026-12-16)
+export function buildGhostCircles(centres, R) {
+  const seg = [];
+  for (const [x, y, z] of centres) for (let i = 0; i < 48; i++) {
+    const a = i / 48 * Math.PI * 2, b = (i + 1) / 48 * Math.PI * 2;
+    seg.push(x + Math.cos(a) * R, y, z + Math.sin(a) * R, x + Math.cos(b) * R, y, z + Math.sin(b) * R);
+  }
+  const g = new LineSegmentsGeometry();
+  g.setPositions(seg);
+  const m = track(new LineMaterial({ linewidth: STYLE.skill.ghostWidth, transparent: true }), 'line', 'skill.ghostOpacity');
+  m.uniforms.resolution.value = RESOLUTION;
+  return new LineSegments2(g, m);
+}
 // keep every sphere outline facing the camera (call before each render)
 export function faceCamera(camera) {
   for (const s of SPHERES) s.outline.quaternion.copy(camera.quaternion);
