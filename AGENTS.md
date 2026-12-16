@@ -84,7 +84,8 @@ From bottom to top: the service body (with third-party organisms on a ring aroun
 | `src/links.js` | Arcs (solid, dashed, arrow, double), contact threads, activity pulses |
 | `src/tasks.js` | Task card stacks |
 | `src/space.js` | Bounding volume, layer planes, lattice dots, projections |
-| `src/interaction.js` | Hover, select, spread, dim, tag |
+| `src/interaction.js` | Hover, select, spread, dim, tag (`hoverAt` / `clickAt` are reused by gestures) |
+| `src/gestures.js` | Hand gesture recognition (MediaPipe, camera). Tuning values in its `CONFIG` |
 | `data/dishly.json` | Test project data (exported from Notion) |
 
 ## Test data
@@ -107,6 +108,14 @@ The source of truth was Notion (New Gen UI > Test case: Dishly food delivery). T
 - `view.html` (icon top right): settings page to edit colours and transparency; each choice overwrites the stored defaults: on claude.ai in the artifact database (doc `settings/view`, shared by everyone), elsewhere in the browser (localStorage); see `src/settings-store.js`. Opacity uses one-click 0-100% steps. "copy settings" gives JSON to make them permanent in `style.js`.
 
 - Typography (2026-12-13): base P1 = 16px, ratio 1.2, rounded up. H1 48, H2 40, H3 34, H4 28, H5 24, H6 20; P1 16, P2 14, P3 12, P4 10. CSS tokens `--h1`…`--h6`, `--p1`…`--p4` in `index.html` and `view.html`; use only these for interface text (not the 3D labels).
+
+## Hand gesture recognition (2026-12-16)
+
+- Switch "HGR" top right, left of the view-settings icon. Off by default (not remembered between visits).
+- When on: small camera window bottom right, left of the zoom panel (for testing), plus a round gesture cursor.
+- Gestures: move hand = cursor (follows the knuckles, so pinching doesn't move it); quick pinch = click (figures, layer rows, buttons); pinch + drag = orbit; hold thumb up = reset view.
+- The mouse always wins: any mouse activity pauses gestures for 1.5 s.
+- Built from research on hand-tracking UX (Meta, Ultraleap): One Euro smoothing, pinch rewind, few gestures. Prototype first tested in `gesture-lab/` on the `gesture-lab` branch.
 
 ## Open issues and next steps
 

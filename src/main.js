@@ -15,6 +15,7 @@ import { setupInteraction } from './interaction.js';
 import { ICONS } from './icons.js';
 import { applyOverrides } from './style.js';
 import { loadSettings } from './settings-store.js';
+import { setupGestures } from './gestures.js';
 
 // View settings (edited on view.html) replace the defaults before anything is built
 applyOverrides((await loadSettings()).values);
@@ -450,6 +451,25 @@ document.getElementById('zoom-in').addEventListener('click', () => zoomBy(1));
 document.getElementById('zoom-out').addEventListener('click', () => zoomBy(-1));
 document.getElementById('zoom-reset').addEventListener('click', resetView);
 controls.addEventListener('start', () => { camGoal = null; }); // user drags: stop gliding
+
+// ---------------------------------------------------------------- hand gesture recognition (top right switch, off by default)
+const orbitSph = new THREE.Spherical(), orbitOff = new THREE.Vector3();
+function orbitBy(dTheta, dPhi) { // rotate the camera around the target, like a mouse drag
+  orbitOff.copy(camera.position).sub(controls.target);
+  orbitSph.setFromVector3(orbitOff);
+  orbitSph.theta -= dTheta;
+  orbitSph.phi = THREE.MathUtils.clamp(orbitSph.phi - dPhi, controls.minPolarAngle + 0.01, controls.maxPolarAngle - 0.01);
+  orbitSph.makeSafe();
+  camera.position.copy(controls.target).add(orbitOff.setFromSpherical(orbitSph));
+}
+setupGestures({
+  canvas: renderer.domElement,
+  hoverAt: ev => ui.hoverAt(ev),
+  clickAt: ev => ui.clickAt(ev),
+  orbitBy,
+  onDragStart: () => { controls.autoRotate = false; camGoal = null; },
+  resetView,
+});
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();

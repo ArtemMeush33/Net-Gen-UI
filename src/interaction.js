@@ -149,17 +149,14 @@ export function setupInteraction({ camera, renderer, figures, links, describe, o
     }
   }
 
-  const el = renderer.domElement;
-  el.addEventListener('pointermove', ev => {
-    if (ev.pointerType !== 'mouse') return;
+  // hover and click work on any { clientX, clientY } point, so the hand-gesture cursor can reuse them
+  function hoverAt(ev) {
     const p = pick(ev);
     setHover(p.figure || null, ev);
     setRingHover(p.ring, ev);
     if (p.ring) renderer.domElement.style.cursor = 'pointer';
-  });
-  el.addEventListener('pointerdown', ev => { down = { x: ev.clientX, y: ev.clientY }; });
-  el.addEventListener('pointerup', ev => {
-    if (!down || Math.hypot(ev.clientX - down.x, ev.clientY - down.y) > 6) return; // it was a drag (orbit)
+  }
+  function clickAt(ev, touch = false) {
     const p = pick(ev);
     if (p.ring) {
       onRingClick(p.ring);
@@ -169,11 +166,19 @@ export function setupInteraction({ camera, renderer, figures, links, describe, o
       return;
     }
     const f = p.figure || null;
-    if (ev.pointerType !== 'mouse') { setHover(f, ev); setRingHover(null, ev); } // touch: tap also shows the tag
+    if (touch) { setHover(f, ev); setRingHover(null, ev); } // touch: tap also shows the tag
     select(f && f !== selected ? f : null);
+  }
+
+  const el = renderer.domElement;
+  el.addEventListener('pointermove', ev => { if (ev.pointerType === 'mouse') hoverAt(ev); });
+  el.addEventListener('pointerdown', ev => { down = { x: ev.clientX, y: ev.clientY }; });
+  el.addEventListener('pointerup', ev => {
+    if (!down || Math.hypot(ev.clientX - down.x, ev.clientY - down.y) > 6) return; // it was a drag (orbit)
+    clickAt(ev, ev.pointerType !== 'mouse');
   });
 
-  return { select, clear: () => select(null), refreshLinks, linksOf };
+  return { select, clear: () => select(null), refreshLinks, linksOf, hoverAt, clickAt };
 }
 
 function isVisible(o) {
