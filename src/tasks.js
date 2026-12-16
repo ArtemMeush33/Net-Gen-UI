@@ -50,7 +50,7 @@ export function buildTaskLayer(tasks) {
       const blocked = task.status === 'Blocked';
       const faded = task.status === 'Backlog';
       const box = new THREE.PlaneGeometry(W, H);
-      const fill = new THREE.Mesh(box, track(new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide }), () => STYLE.task.status[STATUS_COLOR[task.status]] ?? STYLE.task.fill, () => (faded ? 0.75 : 1) * STYLE.task.fillOpacity));
+      const fill = new THREE.Mesh(box, track(new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide }), 'task.fill', () => (faded ? 0.75 : 1) * STYLE.task.fillOpacity));
       const edges = new THREE.Mesh(frameGeometry(W, H), track(new THREE.MeshBasicMaterial({ transparent: true }), 'line', () => (faded ? STYLE.task.backlogOpacity : 1))); // one border colour for every status (2026-12-16)
       card.add(fill, edges);
       if (task.progress > 0) {

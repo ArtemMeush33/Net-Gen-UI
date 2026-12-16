@@ -9,7 +9,7 @@ import { STYLE, STYLE_DEFAULTS, getPath, applyOverrides, resetStyle, restyleTrac
 import { saveSettings } from './settings-store.js';
 
 const STEPS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
-const SIZES = [0, 5, 8, 10, 13, 18, 22, 28, 35, 45, 60]; // edge thickness (tube radius) in thousandths; 0 = 1px hairline
+const SIZES = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6]; // edge width in screen pixels
 const ORDER_NAME = { 1: 'all order-1 figures (people, services)', 2: 'all order-2 figures (agents…)', 3: 'all order-3 figures (skills…)' };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const toHex = n => '#' + Number(n).toString(16).padStart(6, '0');
@@ -23,7 +23,7 @@ function figureSections(L, order) {
   return [
     ['Default', [
       { label: 'Lines', color: 'line', shared: 'all figures' },
-      { label: 'Edge thickness', size: `weight.order${o}`, shared: ORDER_NAME[o] },
+      { label: 'Edge width, px', size: `weight.order${o}`, shared: ORDER_NAME[o] },
       { label: 'Surface', color: 'faceFill.color', opacity: 'faceFill.opacity', shared: 'all figures' },
     ]],
     ['Hovered', [
@@ -154,7 +154,7 @@ export function setupEditor({ ui, loaded, describe, onApplied, onToggle }) {
             ${it.color ? `<input type="color" aria-label="${esc(it.label)} colour"><input class="hex" aria-label="${esc(it.label)} hex" maxlength="7" spellcheck="false">` : ''}
             <button class="ed-reset" type="button" title="Back to factory value" aria-label="Reset ${esc(it.label)}">↺</button></div>
           ${it.opacity ? `<div class="steps" role="group" aria-label="${esc(it.label)} opacity">${STEPS.map(s => `<button type="button" data-v="${s}" aria-pressed="false">${s}</button>`).join('')}<span class="pct"></span></div>` : ''}
-          ${it.size ? `<div class="steps sizes" role="group" aria-label="${esc(it.label)}">${SIZES.map(s => `<button type="button" data-v="${s}" aria-pressed="false">${s || '1px'}</button>`).join('')}</div>` : ''}
+          ${it.size ? `<div class="steps sizes" role="group" aria-label="${esc(it.label)}">${SIZES.map(s => `<button type="button" data-v="${s}" aria-pressed="false">${s}</button>`).join('')}</div>` : ''}
           ${it.shared ? `<div class="ed-shared">shared with ${esc(it.shared)}</div>` : ''}
         </div>`;
       }).join('')}</section>`).join('');
@@ -182,7 +182,7 @@ export function setupEditor({ ui, loaded, describe, onApplied, onToggle }) {
       });
     }
     if (it.opacity) row.querySelectorAll('.steps button').forEach(b => b.addEventListener('click', () => set(it.opacity, Number(b.dataset.v) / 100)));
-    if (it.size) row.querySelectorAll('.steps button').forEach(b => b.addEventListener('click', () => set(it.size, Number(b.dataset.v) / 1000)));
+    if (it.size) row.querySelectorAll('.steps button').forEach(b => b.addEventListener('click', () => set(it.size, Number(b.dataset.v))));
     row.querySelector('.ed-reset').addEventListener('click', () => { [it.color, it.opacity, it.size].forEach(p => p && delete over[p]); apply(); });
   }
   function renderRows() {
@@ -202,9 +202,9 @@ export function setupEditor({ ui, loaded, describe, onApplied, onToggle }) {
         row.querySelector('.pct').textContent = `${pct}%`;
       }
       if (it.size) {
-        const k = Math.round(val(it.size) * 1000);
+        const k = val(it.size);
         row.querySelectorAll('.steps button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.v) === k)));
-        const h = Math.max(1, Math.round(k / 5)), chip = row.querySelector('.chip i'); // line preview, height ~ thickness
+        const h = Math.max(1, Math.round(k)), chip = row.querySelector('.chip i'); // line preview, height ~ thickness
         chip.style.background = toHex(val('line'));
         chip.style.inset = `${(20 - h) / 2}px 3px`;
       }

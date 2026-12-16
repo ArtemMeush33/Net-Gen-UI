@@ -2,7 +2,9 @@
 // edges only, each face its own rounded frame, line weight by order, invisible hit zone.
 
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { v } from './lattice.js';
 import { STYLE, track } from './style.js';
 
@@ -47,23 +49,21 @@ export function roundedFacePath(pts, inset, cornerRadius = STYLE.frame.cornerRad
   return out;
 }
 
-function material() {
-  // one material per figure, so hover/dim can change it independently.
-  // MeshBasicMaterial draws both tubes and 1px hairlines, so thickness can change live.
-  return new THREE.MeshBasicMaterial({ color: STYLE.line, transparent: true, opacity: 1 });
-}
-const lineRadius = order => STYLE.weight[`order${Math.min(order, 3)}`] ?? 0;
+// Figure edges are screen-space lines (2026-12-16): STYLE.weight.orderN pixels wide at any zoom.
+const RESOLUTION = new THREE.Vector2(window.innerWidth, window.innerHeight); // shared by every edge material
+export function setLineResolution(w, h) { RESOLUTION.set(w, h); }
+const lineWidth = order => STYLE.weight[`order${Math.min(order, 3)}`] ?? 2;
 
-// Edge object for a figure: rounded tubes, or 1px hairlines when the thickness is 0.
-function makeLines(fig, radius) {
+function material(order) {
+  // one material per figure, so hover/dim can change it independently
+  const m = new LineMaterial({ color: STYLE.line, linewidth: lineWidth(order), transparent: true, opacity: 1 });
+  m.uniforms.resolution.value = RESOLUTION;
+  return m;
+}
+
+// Edge object for a figure: every face as a rounded closed frame, drawn as fat line segments.
+function makeLines(fig) {
   const { solid, local, inset } = fig;
-  if (radius > 0) {
-    const geos = solid.faces.map(f => {
-      const path = roundedFacePath(f.verts.map(i => local[i]), inset);
-      return new THREE.TubeGeometry(new Polyline(path), path.length * 2, radius, STYLE.frame.tubeRadial, true);
-    });
-    return new THREE.Mesh(mergeGeometries(geos), fig.material);
-  }
   const seg = [];
   for (const f of solid.faces) {
     const path = roundedFacePath(f.verts.map(i => local[i]), inset);
@@ -72,24 +72,15 @@ function makeLines(fig, radius) {
       seg.push(a.x, a.y, a.z, b.x, b.y, b.z);
     }
   }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(seg, 3));
-  return new THREE.LineSegments(g, fig.material);
+  const g = new LineSegmentsGeometry();
+  g.setPositions(seg);
+  return new LineSegments2(g, fig.material);
 }
 
 const FIGURES = [];
-// Edit mode: rebuild the edges of every figure whose order's thickness changed (STYLE.weight).
+// Edit mode: apply the current line widths (STYLE.weight) to every figure, live.
 export function rethickenFigures() {
-  for (const fig of FIGURES) {
-    const r = lineRadius(fig.order);
-    if (r === fig.lineRadius) continue;
-    const next = makeLines(fig, r);
-    fig.object.remove(fig.lines);
-    fig.lines.geometry.dispose();
-    fig.object.add(next);
-    fig.lines = next;
-    fig.lineRadius = r;
-  }
+  for (const fig of FIGURES) fig.material.linewidth = lineWidth(fig.order);
 }
 
 // fig: { id, type, order, solid, ... }  ->  adds fig.object (THREE.Group positioned at the solid centre)
@@ -98,13 +89,12 @@ export function buildFigure(fig) {
   const center = solid.center;
   const local = solid.verts.map(p => v.mul(v.sub(p, center), STYLE.shrink));
   const inset = order === 1 ? STYLE.frame.insetOrder1 : order === 2 ? STYLE.frame.insetOrder2 : STYLE.frame.insetOrder3;
-  const radius = lineRadius(order);
 
   const group = new THREE.Group();
   group.position.set(...center);
-  const mat = track(material(), 'line');
-  fig.local = local; fig.inset = inset; fig.material = mat; fig.lineRadius = radius;
-  const lines = makeLines(fig, radius);
+  const mat = track(material(order), 'line');
+  fig.local = local; fig.inset = inset; fig.material = mat;
+  const lines = makeLines(fig);
   // white face fill (2026-12-13: Artem asked for 40% white surfaces on every 3D object)
   const fillTri = [];
   for (const f of solid.faces) {
