@@ -113,7 +113,7 @@ The source of truth was Notion (New Gen UI > Test case: Dishly food delivery). T
 ## Themes (2026-12-16)
 
 - Top right, left of HGR: a square button with no title. Green square = switch to the green theme; white square = back to light. One click.
-- Green theme: dark green vertical gradient (2026-12-16: 10% darker, light at the top, dark at the bottom) (from Artem's reference image), all dark colours inverted to light, lighter layer colours, glass faces at 8%. Overrides live in `src/theme.js` (`GREEN`).
+- Green theme: dark green radial gradient (2026-12-16: original colours, light glow at the top right, dark at the bottom) (from Artem's reference image), all dark colours inverted to light, lighter layer colours, glass faces at 8%. Overrides live in `src/theme.js` (`GREEN`).
 - The switch reloads the page with `?theme=green|light` and remembers the choice in this browser. `view.html` stays light, so saved settings are never captured in green values.
 
 ## Line weights and cards (2026-12-16)

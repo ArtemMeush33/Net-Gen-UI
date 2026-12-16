@@ -30,8 +30,8 @@
     --p1: 16px; --p2: 14px; --p3: 12px; --p4: 10px;
     color-scheme: light; --bg: #f4f3f0; --ink: #111; --muted: #6b6860; --rule: rgba(17,17,17,.14); --panel: rgba(244,243,240,.28); --edge: rgba(17,17,17,.18); --accent: #ff6a00; --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
     /* Green theme (2026-12-16, from Artem's reference): dark green gradient, light ink */
-    :root[data-theme="green"] { color-scheme: dark; --bg: #14342b; --ink: #eef3ef; --muted: #a9bfb5; --rule: rgba(238,243,239,.14); --panel: rgba(22,58,48,.28); --edge: rgba(238,243,239,.2); }
-    :root[data-theme="green"] body { background: linear-gradient(180deg, #2a604f 0%, #1a4337 35%, #102d26 70%, #0b201b 100%) fixed; /* 2026-12-16: 10% darker, light top, dark bottom */ }
+    :root[data-theme="green"] { color-scheme: dark; --bg: #163a30; --ink: #eef3ef; --muted: #a9bfb5; --rule: rgba(238,243,239,.14); --panel: rgba(22,58,48,.28); --edge: rgba(238,243,239,.2); }
+    :root[data-theme="green"] body { background: radial-gradient(120% 90% at 85% 25%, #2f6b58 0%, #1d4a3d 35%, #12322a 70%, #0c241e 100%) fixed; /* 2026-12-16: original colours, light glow moved to the top, dark at the bottom */ }
     * { box-sizing: border-box; min-width: 0; }
     html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: var(--p2)/1.5 var(--mono); overflow: hidden; font-variant-ligatures: none; }
     button, input { font: inherit; color: inherit; }
