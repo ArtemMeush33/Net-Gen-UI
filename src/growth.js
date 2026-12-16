@@ -115,19 +115,7 @@ export function growAgents(agents, team, allPeople) {
     occupied.add(v.key(tet.center));
     out.push({ id: a.id, type: 'agent', order: 2, solid: tet });
 
-    // skills on free faces
-    const freeFaces = tet.faces.filter(f => !personFigs.some(p => {
-      const keys = new Set(p.solid.verts.map(v.key));
-      return f.verts.every(i => keys.has(v.key(tet.verts[i])));
-    }));
-    const slots = [];
-    for (const f of freeFaces) {
-      const subs = subdivideTriangle(f.verts.map(i => tet.verts[i]));
-      slots.push(subs[0], subs[1], subs[2], subs[3]);
-    }
-    (a.skills || []).slice(0, slots.length).forEach((name, i) => {
-      out.push({ id: `${a.id}::skill::${i}`, type: 'skill', order: 3, name, parent: a.id, solid: tetraOnTriangle(slots[i], tet.center) });
-    });
+    // skills: no longer drawn here (2026-12-16) - they are spheres in their own top layer (skills.js)
   }
   return out;
 }

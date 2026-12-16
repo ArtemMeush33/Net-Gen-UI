@@ -51,7 +51,7 @@ const cube = () => {
 export const ICONS = {
   person: svgOf([{ solid: octahedron([0, 0, 0]), order: 1 }]),
   agent: svgOf([{ solid: tetrahedron(REG_TETRA), order: 2 }]),
-  skill: svgOf([{ solid: scaleSolid(tetrahedron(REG_TETRA), 0.5), order: 3 }], 22, 6.5),
+  skill: '<svg class="ico" viewBox="0 0 22 22" width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.1"/><ellipse cx="11" cy="11" rx="6.5" ry="2.2" fill="none" stroke="currentColor" stroke-width="0.7"/></svg>',
   service: svgOf([{ solid: truncatedOctahedron([0, 0, 0]), order: 1 }]),
   frontend: svgOf([{ solid: cube(), order: 1 }], 22, 5),
   thirdParty: svgOf([{ solid: cuboctahedron([0, 0, 0]), order: 1 }]),

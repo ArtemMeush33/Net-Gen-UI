@@ -114,7 +114,7 @@ export function setupInteraction({ camera, renderer, figures, links, describe, o
     selected = f;
     if (prev && prev !== f) paint(prev, prev === hovered);
     if (f) paint(f, true);
-    const org = f && f.organism;
+    const org = f && f.organism && !f.organism.noSpread ? f.organism : null; // skills layer: only the sphere and its links
     for (const g of figures) {
       g.target.copy(g.base);
       const inFocus = !f || g === f || (org && g.organism === org) || isLinked(f, g);
