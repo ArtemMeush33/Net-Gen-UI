@@ -13,13 +13,17 @@ import { buildTaskLayer, makeLabel } from './tasks.js';
 import { buildSpace, layerMarks } from './space.js';
 import { setupInteraction } from './interaction.js';
 import { ICONS } from './icons.js';
-import { applyOverrides } from './style.js';
+import { applyOverrides, restyleTracked } from './style.js';
 import { loadSettings } from './settings-store.js';
 import { setupEditor } from './editor.js';
+import { GREEN, currentTheme, switchTheme } from './theme.js';
+import { setupGestures } from './gestures.js';
 
 // saved settings (edit mode / view.html) replace the factory defaults before anything is built
 const loadedSettings = await loadSettings();
 applyOverrides(loadedSettings.values);
+const THEME = currentTheme();
+if (THEME === 'green') applyOverrides(GREEN); // green theme: light lines on the CSS gradient
 
 const TECH_SCALE = 0.55;   // truncated octahedra are larger than octahedra; scale them to sit well beside people
 const LAYER_MARGIN = 1.7;  // empty space between layers
@@ -29,15 +33,19 @@ const people = data.people, comps = data.components;
 const compById = Object.fromEntries(comps.map(c => [c.id, c]));
 
 // ---------------------------------------------------------------- renderer
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 document.getElementById('stage').appendChild(renderer.domElement);
 const scene = new THREE.Scene();
+renderer.setClearColor(0x000000, 0);
+const themeBtn = document.getElementById('theme-btn');
+themeBtn.addEventListener('click', switchTheme);
+themeBtn.title = themeBtn.ariaLabel = THEME === 'green' ? 'Switch to light theme' : 'Switch to green theme';
 // page + glass panels follow the (possibly user-edited) background colour and panel opacity
 function applySceneStyle() {
   const c = new THREE.Color(STYLE.background);
-  scene.background = c;
+  scene.background = THEME === 'green' ? null : c; // green: transparent, the page gradient shows through
   const rgb = [c.r, c.g, c.b].map(x => Math.round(x * 255)).join(',');
   document.documentElement.style.setProperty('--bg', `rgb(${rgb})`);
   document.documentElement.style.setProperty('--panel', `rgba(${rgb},${STYLE.panel.opacity})`);
@@ -460,6 +468,25 @@ document.getElementById('zoom-in').addEventListener('click', () => zoomBy(1));
 document.getElementById('zoom-out').addEventListener('click', () => zoomBy(-1));
 document.getElementById('zoom-reset').addEventListener('click', resetView);
 controls.addEventListener('start', () => { camGoal = null; }); // user drags: stop gliding
+
+// ---------------------------------------------------------------- hand gesture recognition (top right switch, off by default)
+const orbitSph = new THREE.Spherical(), orbitOff = new THREE.Vector3();
+function orbitBy(dTheta, dPhi) { // rotate the camera around the target, like a mouse drag
+  orbitOff.copy(camera.position).sub(controls.target);
+  orbitSph.setFromVector3(orbitOff);
+  orbitSph.theta -= dTheta;
+  orbitSph.phi = THREE.MathUtils.clamp(orbitSph.phi - dPhi, controls.minPolarAngle + 0.01, controls.maxPolarAngle - 0.01);
+  orbitSph.makeSafe();
+  camera.position.copy(controls.target).add(orbitOff.setFromSpherical(orbitSph));
+}
+setupGestures({
+  canvas: renderer.domElement,
+  hoverAt: ev => ui.hoverAt(ev),
+  clickAt: ev => ui.clickAt(ev),
+  orbitBy,
+  onDragStart: () => { controls.autoRotate = false; camGoal = null; },
+  resetView,
+});
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
@@ -510,7 +537,7 @@ renderer.setAnimationLoop(() => {
 // ---------------------------------------------------------------- edit mode (top right)
 editor = setupEditor({
   ui, describe, loaded: loadedSettings,
-  onApplied: () => { applySceneStyle(); rethickenFigures(); links.forEach(l => l.setColor(null)); ui.refresh(); },
+  onApplied: () => { if (THEME === 'green') { applyOverrides(GREEN); restyleTracked(); } applySceneStyle(); rethickenFigures(); links.forEach(l => l.setColor(null)); ui.refresh(); },
   onToggle: on => { if (on) info.style.display = 'none'; else showInfo(ui.getSelected()); },
 });
 

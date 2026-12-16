@@ -84,7 +84,8 @@ From bottom to top: the service body (with third-party organisms on a ring aroun
 | `src/links.js` | Arcs (solid, dashed, arrow, double), contact threads, activity pulses |
 | `src/tasks.js` | Task card stacks |
 | `src/space.js` | Bounding volume, layer planes, lattice dots, projections |
-| `src/interaction.js` | Hover, select, spread, dim, tag |
+| `src/interaction.js` | Hover, select, spread, dim, tag (`hoverAt` / `clickAt` are reused by gestures) |
+| `src/gestures.js` | Hand gesture recognition (MediaPipe, camera). Tuning values in its `CONFIG` |
 | `data/dishly.json` | Test project data (exported from Notion) |
 
 ## Test data
@@ -97,11 +98,12 @@ The source of truth was Notion (New Gen UI > Test case: Dishly food delivery). T
 
 - Side panel: only the Layers list. Checkbox = hide / show a layer; click the rest of a row = show only that layer. Hovering a row colours that layer's hexagon and all its elements.
 - Every UI text in JetBrains Mono. All panels are frosted glass (28%, blur 14px, soft outline); no black bars. The layer hint tooltip is the one black box.
-- Layer colours: people green `#1f9d5a`, tasks purple `#8a4fd8`, service body + third-party blue `#2f6fde`. Elements hover in their layer colour; a selected element keeps it.
+- Layer colours (changed 2026-12-16 to avoid the status colours): people teal `#0f8f8a`, tasks magenta `#c2185b`, service body + third-party blue `#2457c5`. Elements hover in their layer colour; a selected element keeps it.
 - The global volume is a hexagonal prism; each layer is a hexagon ring at its floor. Ring hover: white surface 50% at once (0.3 s fade), coloured ring + title after 1.5 s. Click a ring = show only that layer.
 - 3D figures have white faces at 60% (90% when hovered or selected).
 - Selecting an element: only its direct links stay strong; other links fade.
 - Task cards stand on edge in a ring (donut) at half the hexagon radius, right edge to the centre, grouped by status.
+- Task cards (2026-12-16): border = same rounded tube frame as a main figure's face (order 1). Surface colour = status: To Do grey, In Progress amber, Review (in test) lavender, Done mint, Blocked light red (`STYLE.task.status`). Hover = magenta border; selected = magenta border + deeper surface.
 - View panel bottom right: zoom %, +/- (33 points per click), reset. Default view = 100%.
 - "Lattice dots" can be toggled off.
 - `view.html` (icon top right): settings page to edit colours and transparency; each choice overwrites the stored defaults: on claude.ai in the artifact database (doc `settings/view`, shared by everyone), elsewhere in the browser (localStorage); see `src/settings-store.js`. Opacity uses one-click 0-100% steps. "copy settings" gives JSON to make them permanent in `style.js`.
@@ -114,6 +116,25 @@ The source of truth was Notion (New Gen UI > Test case: Dishly food delivery). T
 - Changes apply live via a material registry (`track()` / `restyleTracked()` in `src/style.js`); `src/editor.js` holds the panel.
 - "Save as default" stores the values (artifact db or localStorage, `src/settings-store.js`); "Discard" goes back to the saved ones; "Factory reset" goes back to the code values in `src/style.js`.
 - New values: `faceFill.selected` (surface of the selected element), `link.fadedOpacity` (links not touching the selection).
+
+## Themes (2026-12-16)
+
+- Top right, left of HGR: a square button with no title. Green square = switch to the green theme; white square = back to light. One click.
+- Green theme: dark green vertical gradient (2026-12-16: 10% darker, light at the top, dark at the bottom) (from Artem's reference image), all dark colours inverted to light, lighter layer colours, glass faces at 8%. Overrides live in `src/theme.js` (`GREEN`).
+- The switch reloads the page with `?theme=green|light` and remembers the choice in this browser. `view.html` stays light, so saved settings are never captured in green values.
+
+## Line weights and cards (2026-12-16)
+
+- Figure edges 20% thinner: order 1 = 0.0224, order 2 = 0.0104 (`STYLE.weight`).
+- Task card border: thinner tube (`task.borderWeight` 0.012), half the corner rounding (`task.borderCorner` 0.08), one colour (`STYLE.line`) for every status and state. Hover/select no longer recolour the border; the selected card's surface still deepens.
+
+## Hand gesture recognition (2026-12-16)
+
+- Switch "HGR" top right, left of the view-settings icon. Off by default (not remembered between visits).
+- When on: small camera window bottom right, left of the zoom panel (for testing), plus a round gesture cursor.
+- Gestures: move hand = cursor (follows the knuckles, so pinching doesn't move it); quick pinch = click (figures, layer rows, buttons); pinch + drag = orbit; hold thumb up = reset view.
+- The mouse always wins: any mouse activity pauses gestures for 1.5 s.
+- Built from research on hand-tracking UX (Meta, Ultraleap): One Euro smoothing, pinch rewind, few gestures. Prototype first tested in `gesture-lab/` on the `gesture-lab` branch.
 
 ## Open issues and next steps
 

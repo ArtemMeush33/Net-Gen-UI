@@ -7,7 +7,7 @@ import { v } from './lattice.js';
 import { STYLE, track } from './style.js';
 
 // Straight-segment curve through points (exact, unlike Catmull-Rom).
-class Polyline extends THREE.Curve {
+export class Polyline extends THREE.Curve {
   constructor(points, closed = true) {
     super();
     this.pts = closed ? [...points, points[0]] : points;
@@ -26,7 +26,7 @@ class Polyline extends THREE.Curve {
 }
 
 // Closed rounded-corner path for one face (local coordinates).
-export function roundedFacePath(pts, inset) {
+export function roundedFacePath(pts, inset, cornerRadius = STYLE.frame.cornerRadius) {
   const c = v.centroid(pts);
   const p = pts.map(q => v.add(q, v.mul(v.norm(v.sub(c, q)), inset)));
   const out = [];
@@ -34,7 +34,7 @@ export function roundedFacePath(pts, inset) {
   for (let i = 0; i < n; i++) {
     const prev = p[(i - 1 + n) % n], cur = p[i], next = p[(i + 1) % n];
     const lp = v.len(v.sub(prev, cur)), ln = v.len(v.sub(next, cur));
-    const r = STYLE.frame.cornerRadius * Math.min(lp, ln);
+    const r = cornerRadius * Math.min(lp, ln);
     const a = v.add(cur, v.mul(v.norm(v.sub(prev, cur)), r));
     const b = v.add(cur, v.mul(v.norm(v.sub(next, cur)), r));
     for (let s = 0; s <= STYLE.frame.cornerSteps; s++) {

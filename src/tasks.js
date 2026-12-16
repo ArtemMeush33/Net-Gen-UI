@@ -9,6 +9,7 @@
 
 import * as THREE from 'three';
 import { STYLE, track } from './style.js';
+import { Polyline, roundedFacePath } from './figures.js';
 
 export const STACKS = [
   { name: 'To Do', statuses: ['Backlog', 'To Do'] },
@@ -17,6 +18,14 @@ export const STACKS = [
 ];
 const PRIORITY = { High: 0, Medium: 1, Low: 2 };
 const SEGMENT_GAP = 5; // gap between status segments = 5 x the gap between cards' inner edges
+
+// Card border = a rounded tube frame like a figure's face, thinner and with tighter corners (2026-12-16)
+function frameGeometry(w, h) {
+  const face = [[-w / 2, -h / 2, 0], [w / 2, -h / 2, 0], [w / 2, h / 2, 0], [-w / 2, h / 2, 0]];
+  const path = roundedFacePath(face, STYLE.frame.insetOrder1, STYLE.task.borderCorner);
+  return new THREE.TubeGeometry(new Polyline(path), path.length * 2, STYLE.task.borderWeight, STYLE.frame.tubeRadial, true);
+}
+const STATUS_COLOR = { 'Backlog': 'todo', 'To Do': 'todo', 'In Progress': 'progress', 'Review': 'review', 'Blocked': 'blocked', 'Done': 'done' };
 
 export function buildTaskLayer(tasks) {
   const T = STYLE.task;
@@ -27,9 +36,10 @@ export function buildTaskLayer(tasks) {
   const segments = [];
 
   // card geometry: x = radial length (right edge +x points to centre), y = height.
-  // Cards are flat (2026-12-15): a plane with a 1px outline, no thickness.
+  // Cards are flat (2026-12-15): a plane with a rounded tube frame like the figures' faces (2026-12-16), no thickness. Surface colour = status.
   const W = T.cardW, H = T.cardD, D = 0;
-  const flatMat = m => Object.assign(m, { side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+  const flat = { side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 };
+  const flatMat = mat => Object.assign(mat, flat);
 
   for (const stack of STACKS) {
     const list = tasks.filter(t => stack.statuses.includes(t.status))
@@ -40,8 +50,8 @@ export function buildTaskLayer(tasks) {
       const blocked = task.status === 'Blocked';
       const faded = task.status === 'Backlog';
       const box = new THREE.PlaneGeometry(W, H);
-      const fill = new THREE.Mesh(box, track(new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide }), 'task.fill', () => (faded ? 0.75 : 1) * STYLE.task.fillOpacity));
-      const edges = new THREE.LineSegments(new THREE.EdgesGeometry(box), track(new THREE.LineBasicMaterial({ transparent: true }), () => (blocked ? STYLE.link.blocked : STYLE.line), () => (faded ? STYLE.task.backlogOpacity : 1)));
+      const fill = new THREE.Mesh(box, track(new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide }), () => STYLE.task.status[STATUS_COLOR[task.status]] ?? STYLE.task.fill, () => (faded ? 0.75 : 1) * STYLE.task.fillOpacity));
+      const edges = new THREE.Mesh(frameGeometry(W, H), track(new THREE.MeshBasicMaterial({ transparent: true }), 'line', () => (faded ? STYLE.task.backlogOpacity : 1))); // one border colour for every status (2026-12-16)
       card.add(fill, edges);
       if (task.progress > 0) {
         const len = W * 0.86 * task.progress;
@@ -128,7 +138,7 @@ export function makeLabel(text, size = 0.26) {
   const font = '500 56px "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace';
   ctx.font = font;
   c.width = Math.ceil(ctx.measureText(text).width) + 16; c.height = 84;
-  ctx.font = font; ctx.fillStyle = '#555'; ctx.textBaseline = 'middle';
+  ctx.font = font; ctx.fillStyle = '#' + STYLE.label.toString(16).padStart(6, '0'); ctx.textBaseline = 'middle';
   ctx.fillText(text, 8, 44);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;

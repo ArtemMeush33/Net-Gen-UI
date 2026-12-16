@@ -4,14 +4,15 @@
 export const STYLE = {
   background: 0xf4f3f0,          // decided: light background
   line: 0x111111,                 // decided: black lines
+  label: 0x555555,                // 3D text labels (status counts, group names)
   hover: 0xff6a00,                // hover / highlight colour
   dimOpacity: 0.12,               // opacity of everything outside the selected organism
 
   // Line weight shows the order of a figure (decided).
   // Order 1 = main figures (person octahedron, service), order 2 = agent, order 3 = skill.
   weight: {
-    order1: 0.028,   // tube radius, world units (octahedron "size" = 1)
-    order2: 0.013,   // tube radius
+    order1: 0.0224,  // tube radius (2026-12-16: 20% thinner, was 0.028), world units (octahedron "size" = 1)
+    order2: 0.0104,  // tube radius (2026-12-16: 20% thinner, was 0.013)
     order3: 0,       // 0 = 1px hairline (THREE.Line)
   },
 
@@ -66,11 +67,11 @@ export const STYLE = {
   },
 
   // One colour per interface layer: shown on a layer ring when hovered or filtered.
-  // Follows the project's diagram colours: green people, orange agents, blue services.
+  // 2026-12-16: moved off green / purple so they don't clash with the task status colours below.
   layerColors: {
-    tech: 0x2f6fde,    // service body + third-party services
-    tasks: 0x8a4fd8,   // task stacks
-    people: 0x1f9d5a,  // people, agents and skills
+    tech: 0x2457c5,    // service body + third-party services (deeper blue)
+    tasks: 0xc2185b,   // task stacks (magenta)
+    people: 0x0f8f8a,  // people, agents and skills (teal)
   },
 
   // Task cards (decided: stacks of thin cards, one stack per status)
@@ -78,11 +79,22 @@ export const STYLE = {
     cardW: 1.7, cardD: 1.05, cardH: 0.035, gap: 0.05,
     ringGap: 0.3,       // gap between neighbouring cards' inner edges; the ring grows with the task count
     ringMinRadius: 2.4, // default ring radius (decided 2026-12-15): never smaller; grows with more tasks
-    fill: 0xffffff,
+    fill: 0xffffff,     // (unused since 2026-12-16: the surface shows the status colour)
     fillOpacity: 0.95,
+    // Card surface colour by status (2026-12-16)
+    status: {
+      todo: 0xe3e0d9,     // To Do: warm grey (Backlog uses it too, lighter)
+      progress: 0xffd27a, // In Progress: amber
+      review: 0xd9c6ff,   // Review / in test: lavender
+      done: 0xbfe6c6,     // Done: mint green
+      blocked: 0xffc4bd,  // Blocked: light red (border and bar stay red)
+    },
+    borderWeight: 0.012, // card border tube radius (2026-12-16: thinner than figures)
+    borderCorner: 0.08,  // card corner rounding: half of frame.cornerRadius
+    selectedShift: 0.1, // selected card: surface this much deeper and more saturated
     backlogOpacity: 0.55,
     progress: 0x111111,
-    review: 0xc28a00,
+    review: 0x6d3fd0,   // review mark in the corner (was amber; now purple to match the review colour)
   },
 
   layerGap: 4.2,  // vertical distance between interface layers

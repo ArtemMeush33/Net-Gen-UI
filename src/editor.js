@@ -9,7 +9,7 @@ import { STYLE, STYLE_DEFAULTS, getPath, applyOverrides, resetStyle, restyleTrac
 import { saveSettings } from './settings-store.js';
 
 const STEPS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
-const SIZES = [0, 5, 10, 13, 18, 23, 28, 35, 45, 60]; // edge thickness (tube radius) in thousandths; 0 = 1px hairline
+const SIZES = [0, 5, 8, 10, 13, 18, 22, 28, 35, 45, 60]; // edge thickness (tube radius) in thousandths; 0 = 1px hairline
 const ORDER_NAME = { 1: 'all order-1 figures (people, services)', 2: 'all order-2 figures (agents…)', 3: 'all order-3 figures (skills…)' };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const toHex = n => '#' + Number(n).toString(16).padStart(6, '0');

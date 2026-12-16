@@ -94,8 +94,11 @@ export function setupInteraction({ camera, renderer, figures, links, describe, o
   function paint(f, on) {
     if (!on && f === selected) on = true; // the selected element keeps its group colour
     if (f.isCard) {
-      const edges = f.object.children[1].material;
-      edges.color.setHex(on ? (f.layerColor ?? STYLE.hover) : edges.userData.baseColor);
+      // card border keeps one colour in every state (2026-12-16); only the selected surface changes
+      // selected card: its status colour gets deeper and more saturated (hover alone only colours the border)
+      const fill = f.object.children[0].material;
+      fill.color.setHex(fill.userData.baseColor);
+      if (on && f === selected) fill.color.offsetHSL(0, STYLE.task.selectedShift * 2, -STYLE.task.selectedShift);
     } else {
       f.material.color.setHex(on ? (f.layerColor ?? STYLE.hover) : f.material.userData.baseColor);
       if (f.fillMaterial) {
@@ -149,17 +152,14 @@ export function setupInteraction({ camera, renderer, figures, links, describe, o
     }
   }
 
-  const el = renderer.domElement;
-  el.addEventListener('pointermove', ev => {
-    if (ev.pointerType !== 'mouse') return;
+  // hover and click work on any { clientX, clientY } point, so the hand-gesture cursor can reuse them
+  function hoverAt(ev) {
     const p = pick(ev);
     setHover(p.figure || null, ev);
     setRingHover(p.ring, ev);
     if (p.ring) renderer.domElement.style.cursor = 'pointer';
-  });
-  el.addEventListener('pointerdown', ev => { down = { x: ev.clientX, y: ev.clientY }; });
-  el.addEventListener('pointerup', ev => {
-    if (!down || Math.hypot(ev.clientX - down.x, ev.clientY - down.y) > 6) return; // it was a drag (orbit)
+  }
+  function clickAt(ev, touch = false) {
     const p = pick(ev);
     if (p.ring) {
       onRingClick(p.ring);
@@ -169,12 +169,20 @@ export function setupInteraction({ camera, renderer, figures, links, describe, o
       return;
     }
     const f = p.figure || null;
-    if (ev.pointerType !== 'mouse') { setHover(f, ev); setRingHover(null, ev); } // touch: tap also shows the tag
+    if (touch) { setHover(f, ev); setRingHover(null, ev); } // touch: tap also shows the tag
     select(f && f !== selected ? f : null);
+  }
+
+  const el = renderer.domElement;
+  el.addEventListener('pointermove', ev => { if (ev.pointerType === 'mouse') hoverAt(ev); });
+  el.addEventListener('pointerdown', ev => { down = { x: ev.clientX, y: ev.clientY }; });
+  el.addEventListener('pointerup', ev => {
+    if (!down || Math.hypot(ev.clientX - down.x, ev.clientY - down.y) > 6) return; // it was a drag (orbit)
+    clickAt(ev, ev.pointerType !== 'mouse');
   });
 
   // refresh(): re-apply the current hover / selection look after a style change (no camera or panel change)
-  return { select, clear: () => select(null), refreshLinks, linksOf, getSelected: () => selected, refresh: () => select(selected, true) };
+  return { select, clear: () => select(null), refreshLinks, linksOf, hoverAt, clickAt, getSelected: () => selected, refresh: () => select(selected, true) };
 }
 
 function isVisible(o) {
