@@ -103,6 +103,7 @@ The source of truth was Notion (New Gen UI > Test case: Dishly food delivery). T
 - 3D figures have white faces at 60% (90% when hovered or selected).
 - Selecting an element: only its direct links stay strong; other links fade.
 - Task cards stand on edge in a ring (donut) at half the hexagon radius, right edge to the centre, grouped by status.
+- Task card border: flat frame `STYLE.task.edgeWidth` (0.03) wide (2026-12-16). Hover = purple border; selected = purple border + fill tinted 22% purple (`selectedTint`).
 - View panel bottom right: zoom %, +/- (33 points per click), reset. Default view = 100%.
 - "Lattice dots" can be toggled off.
 - `view.html` (icon top right): settings page to edit colours and transparency; each choice overwrites the stored defaults: on claude.ai in the artifact database (doc `settings/view`, shared by everyone), elsewhere in the browser (localStorage); see `src/settings-store.js`. Opacity uses one-click 0-100% steps. "copy settings" gives JSON to make them permanent in `style.js`.

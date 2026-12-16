@@ -18,6 +18,17 @@ export const STACKS = [
 const PRIORITY = { High: 0, Medium: 1, Low: 2 };
 const SEGMENT_GAP = 5; // gap between status segments = 5 x the gap between cards' inner edges
 
+// a flat rectangular frame (outer w x h, border t wide), centred, in the XY plane
+function frameGeometry(w, h, t) {
+  const shape = new THREE.Shape();
+  shape.moveTo(-w / 2, -h / 2); shape.lineTo(w / 2, -h / 2); shape.lineTo(w / 2, h / 2); shape.lineTo(-w / 2, h / 2); shape.closePath();
+  const hole = new THREE.Path();
+  const iw = w / 2 - t, ih = h / 2 - t;
+  hole.moveTo(-iw, -ih); hole.lineTo(-iw, ih); hole.lineTo(iw, ih); hole.lineTo(iw, -ih); hole.closePath();
+  shape.holes.push(hole);
+  return new THREE.ShapeGeometry(shape);
+}
+
 export function buildTaskLayer(tasks) {
   const T = STYLE.task;
   const group = new THREE.Group();
@@ -27,7 +38,7 @@ export function buildTaskLayer(tasks) {
   const segments = [];
 
   // card geometry: x = radial length (right edge +x points to centre), y = height.
-  // Cards are flat (2026-12-15): a plane with a 1px outline, no thickness.
+  // Cards are flat (2026-12-15): a plane with an outline, no thickness. Outline is a flat frame STYLE.task.edgeWidth wide (2026-12-16).
   const W = T.cardW, H = T.cardD, D = 0;
   const flat = { side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 };
 
@@ -41,7 +52,7 @@ export function buildTaskLayer(tasks) {
       const faded = task.status === 'Backlog';
       const box = new THREE.PlaneGeometry(W, H);
       const fill = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color: T.fill, side: THREE.DoubleSide, transparent: true, opacity: faded ? T.fillOpacity * 0.75 : T.fillOpacity }));
-      const edges = new THREE.LineSegments(new THREE.EdgesGeometry(box), new THREE.LineBasicMaterial({ color: blocked ? STYLE.link.blocked : STYLE.line, transparent: true, opacity: faded ? T.backlogOpacity : 1 }));
+      const edges = new THREE.Mesh(frameGeometry(W, H, T.edgeWidth), new THREE.MeshBasicMaterial({ ...flat, color: blocked ? STYLE.link.blocked : STYLE.line, transparent: true, opacity: faded ? T.backlogOpacity : 1 }));
       card.add(fill, edges);
       if (task.progress > 0) {
         const len = W * 0.86 * task.progress;

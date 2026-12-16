@@ -80,6 +80,8 @@ export const STYLE = {
     fill: 0xffffff,
     fillOpacity: 0.95,
     backlogOpacity: 0.55,
+    edgeWidth: 0.03,    // card border thickness in scene units (2026-12-16: thicker than the old 1px line)
+    selectedTint: 0.22, // selected card: fill mixed this much toward the tasks layer colour
     progress: 0x111111,
     review: 0xc28a00,
   },
