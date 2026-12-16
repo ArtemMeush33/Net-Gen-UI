@@ -54,7 +54,27 @@ function applySceneStyle() {
 }
 applySceneStyle();
 const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 500);
-const controls = new OrbitControls(camera, renderer.domElement);
+// Camera path (2026-12-16): orbit drags move an invisible "rig" camera on a sphere around the target;
+// the real camera follows on an ellipse 1.5x taller than wide (see placeCamera), and its view point
+// slides up/down the centre line with it.
+const rig = new THREE.PerspectiveCamera();
+const controls = new OrbitControls(rig, renderer.domElement);
+controls.minPolarAngle = 0.08;           // almost straight down ...
+controls.maxPolarAngle = Math.PI - 0.08; // ... and almost straight up; never flips
+const ELLIPSE_TALL = 1.5;  // vertical semi-axis = 1.5 x horizontal (Artem, 2026-12-16)
+const AIM_SHIFT = 0.3;     // at the top/bottom limit the view point is 30% of the centre line above/below the middle
+let centreLine = 1;        // height of the scene's centre line, set in fit()
+const _off = new THREE.Vector3(), _sph = new THREE.Spherical(), _aim = new THREE.Vector3();
+function placeCamera() {
+  _off.copy(rig.position).sub(controls.target);
+  _sph.setFromVector3(_off);
+  const h = Math.sin(_sph.phi) * _sph.radius, v = Math.cos(_sph.phi) * _sph.radius * ELLIPSE_TALL;
+  camera.position.set(controls.target.x + Math.sin(_sph.theta) * h, controls.target.y + v, controls.target.z + Math.cos(_sph.theta) * h);
+  const k = THREE.MathUtils.clamp(Math.cos(_sph.phi) / Math.cos(controls.minPolarAngle), -1, 1); // 1 at the top limit, -1 at the bottom
+  _aim.copy(controls.target);
+  _aim.y += k * AIM_SHIFT * centreLine;
+  camera.lookAt(_aim);
+}
 controls.enableDamping = true;
 controls.autoRotate = true;
 controls.autoRotateSpeed = 0.35;
@@ -454,15 +474,16 @@ function fit() {
   // DEFAULT_ZOOM: Artem chose the old 166% view as the starting view (2026-12-13); it now reads as 100%
   const DEFAULT_ZOOM = 1.66;
   const dist = r / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * (camera.aspect < 1 ? 0.66 / camera.aspect : 0.8) / DEFAULT_ZOOM;
-  camera.position.copy(c).add(new THREE.Vector3(0.62, 0.42, 0.66).normalize().multiplyScalar(dist));
+  rig.position.copy(c).add(new THREE.Vector3(0.62, 0.42, 0.66).normalize().multiplyScalar(dist));
   controls.target.copy(c);
-  camera.near = dist / 100; camera.far = dist * 10; camera.updateProjectionMatrix();
+  centreLine = s.y;
+  camera.near = dist / 100; camera.far = dist * 20; camera.updateProjectionMatrix();
 }
 fit();
 
 // ---------------------------------------------------------------- view controls (bottom right): zoom in / out / reset
 const ZOOM_STEP = 33; // each + / - click changes the zoom by 33 percentage points
-const home = { pos: camera.position.clone(), target: controls.target.clone() };
+const home = { pos: rig.position.clone(), target: controls.target.clone() };
 const homeDist = home.pos.distanceTo(home.target);
 const zoomLabel = document.getElementById('zoom-level');
 let shownZoom = null; // zoom shown as % of the starting view (100% = reset position)
@@ -471,7 +492,7 @@ controls.minDistance = home.pos.distanceTo(home.target) * 0.2;
 controls.maxDistance = home.pos.distanceTo(home.target) * 100 / ZOOM_STEP;
 function zoomBy(sign) {
   controls.autoRotate = false;
-  const from = camGoal ? camGoal : { pos: camera.position.clone(), target: controls.target.clone() };
+  const from = camGoal ? camGoal : { pos: rig.position.clone(), target: controls.target.clone() };
   const dir = from.pos.clone().sub(from.target);
   const current = Math.round(homeDist / dir.length() * 100);
   const next = Math.max(ZOOM_STEP, current + sign * ZOOM_STEP);
@@ -490,12 +511,12 @@ controls.addEventListener('start', () => { camGoal = null; }); // user drags: st
 // ---------------------------------------------------------------- hand gesture recognition (top right switch, off by default)
 const orbitSph = new THREE.Spherical(), orbitOff = new THREE.Vector3();
 function orbitBy(dTheta, dPhi) { // rotate the camera around the target, like a mouse drag
-  orbitOff.copy(camera.position).sub(controls.target);
+  orbitOff.copy(rig.position).sub(controls.target);
   orbitSph.setFromVector3(orbitOff);
   orbitSph.theta -= dTheta;
   orbitSph.phi = THREE.MathUtils.clamp(orbitSph.phi - dPhi, controls.minPolarAngle + 0.01, controls.maxPolarAngle - 0.01);
   orbitSph.makeSafe();
-  camera.position.copy(controls.target).add(orbitOff.setFromSpherical(orbitSph));
+  rig.position.copy(controls.target).add(orbitOff.setFromSpherical(orbitSph));
 }
 setupGestures({
   canvas: renderer.domElement,
@@ -542,12 +563,13 @@ renderer.setAnimationLoop(() => {
   layerRings.forEach(r => r.update(Math.min(rawDt, 0.3))); // real time, so the fade lasts 0.3 s even at low frame rates
   if (camGoal) {
     const t = 1 - Math.pow(0.0015, dt);
-    camera.position.lerp(camGoal.pos, t);
+    rig.position.lerp(camGoal.pos, t);
     controls.target.lerp(camGoal.target, t);
-    if (camera.position.distanceToSquared(camGoal.pos) < 1e-4) camGoal = null;
+    if (rig.position.distanceToSquared(camGoal.pos) < 1e-4) camGoal = null;
   }
   controls.update();
-  const zoom = Math.round(homeDist / camera.position.distanceTo(controls.target) * 100);
+  placeCamera();
+  const zoom = Math.round(homeDist / rig.position.distanceTo(controls.target) * 100);
   if (zoom !== shownZoom) { shownZoom = zoom; zoomLabel.textContent = `${zoom}%`; }
   faceCamera(camera);
   renderer.render(scene, camera);
@@ -561,5 +583,5 @@ editor = setupEditor({
   onToggle: on => { if (on) info.style.display = 'none'; else showInfo(ui.getSelected()); },
 });
 
-window.__app = { ui, figById, organisms, links, camera, controls, setFilter, layerRings, editor };
+window.__app = { ui, figById, organisms, links, camera, rig, controls, setFilter, layerRings, editor };
 window.__ready = true;
