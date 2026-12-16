@@ -7,7 +7,7 @@ export const THEME_KEY = 'ngui-theme';
 
 // STYLE values replaced in the green theme (paths as in style.js)
 export const GREEN = {
-  background: 0x163a30,            // base green; the gradient itself is CSS (body background)
+  background: 0x14342b,            // base green; the gradient itself is CSS (body background)
   line: 0xeef3ef,                  // figure edges, card borders
   'thread.color': 0xdfe9e3,
   'link.color': 0xe6efe9,

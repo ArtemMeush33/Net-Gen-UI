@@ -11,8 +11,8 @@ export const STYLE = {
   // Line weight shows the order of a figure (decided).
   // Order 1 = main figures (person octahedron, service), order 2 = agent, order 3 = skill.
   weight: {
-    order1: 0.028,   // tube radius, world units (octahedron "size" = 1)
-    order2: 0.013,   // tube radius
+    order1: 0.0224,  // tube radius (2026-12-16: 20% thinner, was 0.028), world units (octahedron "size" = 1)
+    order2: 0.0104,  // tube radius (2026-12-16: 20% thinner, was 0.013)
     order3: 0,       // 0 = 1px hairline (THREE.Line)
   },
 
@@ -88,6 +88,8 @@ export const STYLE = {
       done: 0xbfe6c6,     // Done: mint green
       blocked: 0xffc4bd,  // Blocked: light red (border and bar stay red)
     },
+    borderWeight: 0.012, // card border tube radius (2026-12-16: thinner than figures)
+    borderCorner: 0.08,  // card corner rounding: half of frame.cornerRadius
     selectedShift: 0.1, // selected card: surface this much deeper and more saturated
     backlogOpacity: 0.55,
     progress: 0x111111,

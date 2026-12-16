@@ -94,8 +94,7 @@ export function setupInteraction({ camera, renderer, figures, links, describe, o
   function paint(f, on) {
     if (!on && f === selected) on = true; // the selected element keeps its group colour
     if (f.isCard) {
-      const edges = f.object.children[1].material;
-      edges.color.setHex(on ? (f.layerColor ?? STYLE.hover) : edges.userData.baseColor);
+      // card border keeps one colour in every state (2026-12-16); only the selected surface changes
       // selected card: its status colour gets deeper and more saturated (hover alone only colours the border)
       const fill = f.object.children[0].material;
       fill.color.setHex(fill.userData.baseColor);
