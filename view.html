@@ -192,11 +192,15 @@ const CARDS = [
       return g;
     } },
   { key: 'task', title: 'Task cards', what: 'In progress, blocked, review, backlog, done', rows: [
-    { label: 'Card surface', hint: 'fill', color: 'task.fill', opacity: 'task.fillOpacity' },
+    { label: 'To Do / Backlog', hint: 'surface', color: 'task.status.todo', opacity: 'task.fillOpacity', shared: 'all cards' },
+    { label: 'In Progress', hint: 'surface', color: 'task.status.progress' },
+    { label: 'Review (in test)', hint: 'surface', color: 'task.status.review' },
+    { label: 'Done', hint: 'surface', color: 'task.status.done' },
+    { label: 'Blocked', hint: 'surface', color: 'task.status.blocked' },
     { label: 'Card edges', hint: 'outline', color: 'line', shared: 'all figures' },
     { label: 'Backlog edges', hint: 'lighter', color: 'line', opacity: 'task.backlogOpacity', shared: 'all figures' },
     { label: 'Progress bar', hint: 'top edge', color: 'task.progress' },
-    { label: 'Blocked', hint: 'edges + bar', color: 'link.blocked', shared: 'blocked links' },
+    { label: 'Blocked edges', hint: 'edges + bar', color: 'link.blocked', shared: 'blocked links' },
     { label: 'Review mark', hint: 'corner', color: 'task.review' },
     { label: 'Hover / selected colour', hint: 'edges when active', color: 'layerColors.tasks', shared: 'this layer' },
   ], build: buildTasks },

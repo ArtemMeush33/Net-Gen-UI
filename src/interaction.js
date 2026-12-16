@@ -96,10 +96,10 @@ export function setupInteraction({ camera, renderer, figures, links, describe, o
     if (f.isCard) {
       const edges = f.object.children[1].material;
       edges.color.setHex(on ? (f.layerColor ?? STYLE.hover) : edges.userData.baseColor);
-      // selected card: fill tinted toward its layer colour (hover alone only colours the border)
+      // selected card: its status colour gets deeper and more saturated (hover alone only colours the border)
       const fill = f.object.children[0].material;
       fill.color.setHex(fill.userData.baseColor);
-      if (on && f === selected) fill.color.lerp(new THREE.Color(f.layerColor ?? STYLE.hover), STYLE.task.selectedTint);
+      if (on && f === selected) fill.color.offsetHSL(0, STYLE.task.selectedShift * 2, -STYLE.task.selectedShift);
     } else {
       f.material.color.setHex(on ? (f.layerColor ?? STYLE.hover) : f.material.userData.baseColor);
       if (f.fillMaterial) {

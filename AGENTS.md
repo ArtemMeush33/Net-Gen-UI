@@ -98,12 +98,12 @@ The source of truth was Notion (New Gen UI > Test case: Dishly food delivery). T
 
 - Side panel: only the Layers list. Checkbox = hide / show a layer; click the rest of a row = show only that layer. Hovering a row colours that layer's hexagon and all its elements.
 - Every UI text in JetBrains Mono. All panels are frosted glass (28%, blur 14px, soft outline); no black bars. The layer hint tooltip is the one black box.
-- Layer colours: people green `#1f9d5a`, tasks purple `#8a4fd8`, service body + third-party blue `#2f6fde`. Elements hover in their layer colour; a selected element keeps it.
+- Layer colours (changed 2026-12-16 to avoid the status colours): people teal `#0f8f8a`, tasks magenta `#c2185b`, service body + third-party blue `#2457c5`. Elements hover in their layer colour; a selected element keeps it.
 - The global volume is a hexagonal prism; each layer is a hexagon ring at its floor. Ring hover: white surface 50% at once (0.3 s fade), coloured ring + title after 1.5 s. Click a ring = show only that layer.
 - 3D figures have white faces at 60% (90% when hovered or selected).
 - Selecting an element: only its direct links stay strong; other links fade.
 - Task cards stand on edge in a ring (donut) at half the hexagon radius, right edge to the centre, grouped by status.
-- Task card border: flat frame `STYLE.task.edgeWidth` (0.03) wide (2026-12-16). Hover = purple border; selected = purple border + fill tinted 22% purple (`selectedTint`).
+- Task cards (2026-12-16): border = same rounded tube frame as a main figure's face (order 1). Surface colour = status: To Do grey, In Progress amber, Review (in test) lavender, Done mint, Blocked light red (`STYLE.task.status`). Hover = magenta border; selected = magenta border + deeper surface.
 - View panel bottom right: zoom %, +/- (33 points per click), reset. Default view = 100%.
 - "Lattice dots" can be toggled off.
 - `view.html` (icon top right): settings page to edit colours and transparency; each choice overwrites the stored defaults: on claude.ai in the artifact database (doc `settings/view`, shared by everyone), elsewhere in the browser (localStorage); see `src/settings-store.js`. Opacity uses one-click 0-100% steps. "copy settings" gives JSON to make them permanent in `style.js`.

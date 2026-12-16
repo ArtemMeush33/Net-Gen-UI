@@ -65,11 +65,11 @@ export const STYLE = {
   },
 
   // One colour per interface layer: shown on a layer ring when hovered or filtered.
-  // Follows the project's diagram colours: green people, orange agents, blue services.
+  // 2026-12-16: moved off green / purple so they don't clash with the task status colours below.
   layerColors: {
-    tech: 0x2f6fde,    // service body + third-party services
-    tasks: 0x8a4fd8,   // task stacks
-    people: 0x1f9d5a,  // people, agents and skills
+    tech: 0x2457c5,    // service body + third-party services (deeper blue)
+    tasks: 0xc2185b,   // task stacks (magenta)
+    people: 0x0f8f8a,  // people, agents and skills (teal)
   },
 
   // Task cards (decided: stacks of thin cards, one stack per status)
@@ -77,13 +77,20 @@ export const STYLE = {
     cardW: 1.7, cardD: 1.05, cardH: 0.035, gap: 0.05,
     ringGap: 0.3,       // gap between neighbouring cards' inner edges; the ring grows with the task count
     ringMinRadius: 2.4, // default ring radius (decided 2026-12-15): never smaller; grows with more tasks
-    fill: 0xffffff,
+    fill: 0xffffff,     // (unused since 2026-12-16: the surface shows the status colour)
     fillOpacity: 0.95,
+    // Card surface colour by status (2026-12-16)
+    status: {
+      todo: 0xe3e0d9,     // To Do: warm grey (Backlog uses it too, lighter)
+      progress: 0xffd27a, // In Progress: amber
+      review: 0xd9c6ff,   // Review / in test: lavender
+      done: 0xbfe6c6,     // Done: mint green
+      blocked: 0xffc4bd,  // Blocked: light red (border and bar stay red)
+    },
+    selectedShift: 0.1, // selected card: surface this much deeper and more saturated
     backlogOpacity: 0.55,
-    edgeWidth: 0.03,    // card border thickness in scene units (2026-12-16: thicker than the old 1px line)
-    selectedTint: 0.22, // selected card: fill mixed this much toward the tasks layer colour
     progress: 0x111111,
-    review: 0xc28a00,
+    review: 0x6d3fd0,   // review mark in the corner (was amber; now purple to match the review colour)
   },
 
   layerGap: 4.2,  // vertical distance between interface layers

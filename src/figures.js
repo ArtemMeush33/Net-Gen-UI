@@ -7,7 +7,7 @@ import { v } from './lattice.js';
 import { STYLE } from './style.js';
 
 // Straight-segment curve through points (exact, unlike Catmull-Rom).
-class Polyline extends THREE.Curve {
+export class Polyline extends THREE.Curve {
   constructor(points, closed = true) {
     super();
     this.pts = closed ? [...points, points[0]] : points;
