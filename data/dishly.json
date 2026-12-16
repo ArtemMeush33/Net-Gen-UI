@@ -65,20 +65,20 @@
   ],
 
   "agents": [
-    { "id": "agent-backend", "name": "Backend coding agent", "kind": "Coding", "runsOn": "Claude Code", "state": "Active", "supervisedBy": "tom", "worksOn": ["orders", "payments"], "skills": ["Stripe API", "Node.js tests", "SQL migrations", "Code style"] },
+    { "id": "agent-backend", "name": "Backend coding agent", "kind": "Coding", "runsOn": "Claude Code", "state": "Active", "supervisedBy": "tom", "worksOn": ["orders", "payments"], "skills": ["Stripe API", "Node.js tests", "SQL migrations", "Code style", "API contracts"] },
     { "id": "agent-frontend", "name": "Frontend coding agent", "kind": "Coding", "runsOn": "Claude Code", "state": "Active", "supervisedBy": "lena", "worksOn": ["web-app", "restaurant-dashboard"], "skills": ["React components", "Accessibility", "Design tokens", "Code style"] },
-    { "id": "agent-test", "name": "Test agent", "kind": "Testing", "runsOn": "Claude Code in CI", "state": "Waiting for human", "supervisedBy": "jonas", "worksOn": ["payments", "web-app", "mobile-app"], "skills": ["E2E tests"] },
+    { "id": "agent-test", "name": "Test agent", "kind": "Testing", "runsOn": "Claude Code in CI", "state": "Waiting for human", "supervisedBy": "jonas", "worksOn": ["payments", "web-app", "mobile-app"], "skills": ["E2E tests", "Visual regression"] },
     { "id": "agent-review", "name": "Code review agent", "kind": "Review", "runsOn": "Claude on GitHub pull requests", "state": "Active", "supervisedBy": "daniel", "worksOn": ["gateway", "orders"], "skills": ["Security review", "Architecture rules"] },
     { "id": "agent-docs", "name": "Docs agent", "kind": "Documentation", "runsOn": "Claude with Notion", "state": "Idle", "supervisedBy": "maya", "worksOn": ["gateway"], "skills": ["new-gen-ui-documentation"] },
-    { "id": "agent-ops", "name": "Ops agent", "kind": "Operations", "runsOn": "Claude Cowork", "state": "Active", "supervisedBy": "amir", "worksOn": ["message-queue", "notifications"], "skills": ["Queue monitoring", "Incident runbook"] }
+    { "id": "agent-ops", "name": "Ops agent", "kind": "Operations", "runsOn": "Claude Cowork", "state": "Active", "supervisedBy": "amir", "worksOn": ["message-queue", "notifications"], "skills": ["Queue monitoring", "Incident runbook", "Log analysis"] }
   ],
 
   "skillGroups": {
-    "_note": "Skills layer grouping (2026-12-16): by domain. Demo values, not in Notion.",
-    "Backend": ["Stripe API", "SQL migrations", "Node.js tests"],
-    "Frontend": ["React components", "Accessibility", "Design tokens"],
-    "Quality": ["Code style", "E2E tests", "Security review", "Architecture rules"],
-    "Ops and docs": ["Queue monitoring", "Incident runbook", "new-gen-ui-documentation"]
+    "_note": "Skills layer grouping (2026-12-16): by domain, sized 8 / 4 / 3 / 1. Demo values, not in Notion.",
+    "Engineering": ["Stripe API", "SQL migrations", "Node.js tests", "API contracts", "React components", "Accessibility", "Design tokens", "Code style"],
+    "Quality": ["E2E tests", "Visual regression", "Security review", "Architecture rules"],
+    "Operations": ["Queue monitoring", "Incident runbook", "Log analysis"],
+    "Documentation": ["new-gen-ui-documentation"]
   },
   "tasks": [
     { "id": "t-design-checkout", "name": "Design checkout flow", "status": "Done", "progress": 1, "priority": "High", "due": "2026-11-20", "assignees": ["ines"], "agent": null, "components": ["web-app", "mobile-app"], "blockedBy": [] },

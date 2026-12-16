@@ -79,7 +79,7 @@ export const STYLE = {
   // Skills layer (2026-12-16): one sphere per skill on a flat hexagonal grid
   skill: {
     radius: 0.38,
-    ghostOpacity: 0.35, // equator circles of potential spheres between the groups
+    ghostOpacity: 0.2,  // equator circles of potential spheres between the groups (2026-12-16: 20% black)
     ghostWidth: 1,      // px
   },
 

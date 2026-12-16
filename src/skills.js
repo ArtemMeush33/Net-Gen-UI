@@ -2,7 +2,7 @@
 // - One sphere per unique skill name; a skill used by several agents is still one sphere, linked to each agent.
 // - Spheres sit on a flat hexagonal grid (close packing, Flower of Life in plan).
 // - Skills are grouped (data.skillGroups, by domain): each group is a compact cluster of touching spheres.
-//   Groups keep at least one empty cell between them; the group nearest its agents' side of the layer.
+//   Biggest group in the middle; the others packed around it, one empty cell apart, on their agents' side.
 // - Every empty cell inside the layer gets a "potential sphere": just its equator circle (see figures.js).
 
 import { STYLE } from './style.js';
@@ -60,27 +60,22 @@ export function growSkills(agents, groups, agentPos, y) {
     return { name, skills, shape, radius: Math.max(...shape.map(c => hexDist(c, [0, 0]))), want: Math.atan2(az, ax) };
   });
 
-  // seeds: one cluster in the middle if alone, otherwise around a ring, each near its agents' direction
-  let seeds = [[0, 0]];
-  if (list.length > 1) {
-    list.sort((a, b) => a.want - b.want);
-    const rMax = Math.max(...list.map(c => c.radius));
-    for (let d = 2 * rMax + 2; d < 40; d++) {
-      const ring = ringCells(d);
-      const ang = c => { const [x, , z] = cell(c); return Math.atan2(z - cz, x - cx); };
-      const step = Math.PI * 2 / list.length;
-      const start = list[0].want;
-      const pick = list.map((c, i) => {
-        const target = start + i * step;
-        return ring.reduce((best, cc) => {
-          const diff = Math.abs(Math.atan2(Math.sin(ang(cc) - target), Math.cos(ang(cc) - target)));
-          return !best || diff < best.diff ? { cc, diff } : best;
-        }, null).cc;
-      });
-      const ok = pick.every((a, i) => pick.every((b, j) => i >= j || hexDist(a, b) >= list[i].radius + list[j].radius + 2));
-      if (ok) { seeds = pick; break; }
+  // seeds (2026-12-16: packed): the biggest group in the middle, each next one on the nearest cell
+  // that keeps one empty cell to every group already placed, leaning towards its agents' side
+  list.sort((a, b) => b.skills.length - a.skills.length);
+  const seeds = [];
+  const ang = c => { const [x, , z] = cell(c); return Math.atan2(z - cz, x - cx); };
+  list.forEach((c, i) => {
+    if (i === 0) { seeds.push([0, 0]); return; }
+    let best = null;
+    for (let n = 1; n < 30; n++) for (const cc of ringCells(n)) {
+      if (!seeds.every((sd, j) => hexDist(cc, sd) >= c.radius + list[j].radius + 2)) continue;
+      const turn = Math.abs(Math.atan2(Math.sin(ang(cc) - c.want), Math.cos(ang(cc) - c.want)));
+      const score = n + turn * 1.2;
+      if (!best || score < best.score) best = { cc, score };
     }
-  }
+    seeds.push(best.cc);
+  });
 
   const figs = [], out = [], used = new Set();
   const key = c => `${c[0]},${c[1]}`;
