@@ -28,7 +28,7 @@ export const STYLE = {
     tubeRadial: 5,       // tube cross-section segments
   },
 
-  faceFill: { color: 0xffffff, opacity: 0.6, active: 0.9 }, // white surface on every 3D object; 'active' = hovered or selected
+  faceFill: { color: 0xffffff, opacity: 0.7, active: 0.9 }, // white surface on every 3D object; 'active' = hovered or selected
 
   shrink: 0.9,          // decided: every figure shrunk 10% around its centre (small gap between figures)
   spreadFactor: 1.7,    // how far an organism spreads apart when selected
@@ -76,7 +76,11 @@ export const STYLE = {
   },
 
   // Skills layer (2026-12-16): one sphere per skill on a flat hexagonal grid
-  skill: { radius: 0.38 },
+  skill: {
+    radius: 0.38,
+    ghostOpacity: 0.35, // equator circles of potential spheres between the groups
+    ghostWidth: 1,      // px
+  },
 
   // Task cards (decided: stacks of thin cards, one stack per status)
   task: {
@@ -84,7 +88,7 @@ export const STYLE = {
     ringGap: 0.3,       // gap between neighbouring cards' inner edges; the ring grows with the task count
     ringMinRadius: 2.4, // default ring radius (decided 2026-12-15): never smaller; grows with more tasks
     fill: 0xffffff,     // card surface: plain white for every status (2026-12-16)
-    fillOpacity: 0.2,
+    fillOpacity: 0.7,   // 2026-12-16: all white surfaces 70%
     // Card surface colour by status (unused since 2026-12-16 evening: all cards are white)
     status: {
       todo: 0xe3e0d9,     // To Do: warm grey (Backlog uses it too, lighter)
@@ -97,7 +101,15 @@ export const STYLE = {
     borderCorner: 0.08,  // card corner rounding: half of frame.cornerRadius
     selectedShift: 0.1, // selected card: surface this much deeper and more saturated
     backlogOpacity: 0.55,
-    progress: 0x111111,
+    progress: 0x111111, // (unused since 2026-12-16: the title bar takes the status colour)
+    // Status line colours (2026-12-16): segment arcs under the cards and each card's title bar
+    line: {
+      todo: 0x8c877c,     // To Do / Backlog: warm grey
+      progress: 0xe39a00, // In Progress: amber
+      review: 0x7b4fd6,   // In testing (Review): violet
+      done: 0x2e9e5b,     // Done: green
+      blocked: 0xd93a2b,  // Blocked: red
+    },
     review: 0x6d3fd0,   // review mark in the corner (was amber; now purple to match the review colour)
   },
 

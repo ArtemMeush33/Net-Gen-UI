@@ -12,8 +12,14 @@ export const GREEN = {
   'thread.color': 0xdfe9e3,
   'link.color': 0xe6efe9,
   'faceFill.color': 0xffffff,
-  'faceFill.opacity': 0.08,        // frosted glass faces instead of milky white
+  'faceFill.opacity': 0.08,        // frosted glass faces (70% white hides the white lines here)
   'faceFill.active': 0.24,
+  'task.fillOpacity': 0.2,         // cards stay glassy on green (light theme: 70%)
+  'task.line.todo': 0xc9c4b8,      // status lines, lighter to read on green
+  'task.line.progress': 0xffc04d,
+  'task.line.review': 0xb99cff,
+  'task.line.done': 0x7fe0a0,
+  'task.line.blocked': 0xff8a7a,
   'space.boundsColor': 0x6f9184,
   'space.planeColor': 0x5f8276,
   'space.freeDot': 0x7fa094,
