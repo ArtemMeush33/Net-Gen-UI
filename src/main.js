@@ -515,13 +515,23 @@ setupGestures({
   orbitBy,
   onDragStart: () => { controls.autoRotate = false; camGoal = null; },
   resetView,
+  onActive: on => { viewShift.goal = on ? 0.1 : 0; }, // camera window on: scene pivot 10% of the screen right of the middle
 });
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
+  applyViewShift();
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
   setLineResolution(window.innerWidth, window.innerHeight); // 2px edges stay 2px
 });
+
+// Screen-space shift of the whole scene (0.1 = pivot 10% of the screen width right of the middle), eased
+const viewShift = { now: 0, goal: 0 };
+function applyViewShift() {
+  const w = window.innerWidth, h = window.innerHeight;
+  if (Math.abs(viewShift.now) < 1e-4) camera.clearViewOffset();
+  else camera.setViewOffset(w, h, -viewShift.now * w, 0, w, h);
+}
 
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
@@ -557,6 +567,11 @@ renderer.setAnimationLoop(() => {
     controls.target.lerp(camGoal.target, t);
     if (rig.position.distanceToSquared(camGoal.pos) < 1e-4) camGoal = null;
   }
+  if (viewShift.now !== viewShift.goal) {
+    viewShift.now += (viewShift.goal - viewShift.now) * (1 - Math.pow(0.002, dt));
+    if (Math.abs(viewShift.goal - viewShift.now) < 1e-4) viewShift.now = viewShift.goal;
+    applyViewShift();
+  }
   controls.update();
   placeCamera();
   const zoom = Math.round(homeDist / rig.position.distanceTo(controls.target) * 100);
@@ -566,5 +581,5 @@ renderer.setAnimationLoop(() => {
 });
 
 // handy for debugging in the browser console: __app.ui.select(__app.figById.daniel)
-window.__app = { ui, figById, organisms, links, camera, rig, controls, setFilter, layerRings };
+window.__app = { ui, figById, organisms, links, camera, rig, controls, viewShift, setFilter, layerRings };
 window.__ready = true;

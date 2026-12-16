@@ -55,7 +55,7 @@ const mapTo = (v, [a, b]) => clamp((v - a) / (b - a), 0, 1);
  * @param {() => void} o.onDragStart
  * @param {() => void} o.resetView
  */
-export function setupGestures({ canvas, hoverAt, clickAt, orbitBy, onDragStart, resetView }) {
+export function setupGestures({ canvas, hoverAt, clickAt, orbitBy, onDragStart, resetView, onActive = () => {} }) {
   const sw = document.getElementById('hgr');
   const state = document.getElementById('hgr-state');
   const win = document.getElementById('hgr-cam');
@@ -182,6 +182,7 @@ export function setupGestures({ canvas, hoverAt, clickAt, orbitBy, onDragStart, 
     const my = ++attempt; // switching off mid-start cancels this attempt
     setSwitch(true, '…');
     win.hidden = false;
+    onActive(true); // camera window open: the scene slides right
     setNote(recognizer ? 'starting camera…' : 'loading model…');
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
@@ -207,6 +208,7 @@ export function setupGestures({ canvas, hoverAt, clickAt, orbitBy, onDragStart, 
       if (my !== attempt) return;
       stopCamera();
       win.hidden = true;
+      onActive(false);
       setSwitch(false, 'error');
       sw.title = 'Camera could not start: ' + (e.message || e) + '. Allow camera access in the browser and try again.';
     }
@@ -227,6 +229,7 @@ export function setupGestures({ canvas, hoverAt, clickAt, orbitBy, onDragStart, 
     stopCamera();
     hoverAt({ clientX: -1e4, clientY: -1e4 });
     win.hidden = true;
+    onActive(false);
     setSwitch(false);
   }
 

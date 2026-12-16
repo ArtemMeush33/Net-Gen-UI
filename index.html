@@ -117,7 +117,7 @@
     #hgr[aria-checked="true"] .track { background: var(--ink); }
     #hgr[aria-checked="true"] .track::after { transform: translateX(14px); background: var(--accent); }
     #hgr[aria-checked="true"] #hgr-state { color: var(--accent); }
-    #hgr-cam { right: calc(max(16px, env(safe-area-inset-right,0px)) + 60px); bottom: calc(16px + env(safe-area-inset-bottom,0px)); width: 216px; padding: 6px; }
+    #hgr-cam { left: max(16px, env(safe-area-inset-left,0px)); bottom: calc(16px + env(safe-area-inset-bottom,0px)); width: 302px; padding: 6px; } /* 2026-12-16: 40% bigger, bottom left */
     #hgr-cam[hidden] { display: none; }
     #hgr-cam .frame { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #e4e2dc; overflow: hidden; }
     #hgr-cam video, #hgr-cam canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
@@ -135,7 +135,7 @@
       #toggle-panel { display: inline-block; }
       .bar .live { font-size: 0; gap: 0; } /* phones: keep the live dot, drop the word to make room */
       #view { bottom: calc(62px + env(safe-area-inset-bottom,0px)); }
-      #hgr-cam { bottom: calc(62px + env(safe-area-inset-bottom,0px)); width: 150px; }
+      #hgr-cam { bottom: calc(62px + env(safe-area-inset-bottom,0px)); width: 210px; }
       #hgr .lbl { display: none; }
       #info { top: auto; bottom: calc(200px + env(safe-area-inset-bottom,0px)); left: max(16px, env(safe-area-inset-left,0px)); right: max(16px, env(safe-area-inset-right,0px)); width: auto; max-height: 40%; }
     }
