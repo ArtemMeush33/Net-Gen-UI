@@ -24,6 +24,7 @@ export const GREEN = {
   'layerColors.people': 0x5fd6c8,  // lighter shades so they read on dark green
   'layerColors.tasks': 0xff6fa8,
   'layerColors.tech': 0x86adff,
+  'layerColors.skills': 0xffc06b,
 };
 
 // ?theme=green|light in the address wins (works even where browser storage is blocked), then the saved choice

@@ -9,7 +9,7 @@ export const STYLE = {
   dimOpacity: 0.12,               // opacity of everything outside the selected organism
 
   // Line weight shows the order of a figure (decided).
-  // Order 1 = main figures (person octahedron, service), order 2 = agent, order 3 = skill.
+  // Order 1 = main figures (person octahedron, service), order 2 = agent, order 3 = skill (sphere).
   weight: {
     // 2026-12-16: edge widths in screen pixels (same at any zoom); was tube radius in world units
     order1: 2,
@@ -72,8 +72,12 @@ export const STYLE = {
   layerColors: {
     tech: 0x2457c5,    // service body + third-party services (deeper blue)
     tasks: 0xc2185b,   // task stacks (magenta)
-    people: 0x0f8f8a,  // people, agents and skills (teal)
+    people: 0x0f8f8a,  // people and agents (teal)
+    skills: 0xd07a12,  // skills layer (amber), top of the schema
   },
+
+  // Skills layer (2026-12-16): one sphere per skill on a flat hexagonal grid
+  skill: { radius: 0.38 },
 
   // Task cards (decided: stacks of thin cards, one stack per status)
   task: {

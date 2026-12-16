@@ -2,7 +2,7 @@
   "meta": {
     "name": "Dishly food delivery (test case)",
     "description": "Fictional but realistic web service used to test the New Gen UI 3D model. Exported from Notion (New Gen UI > Test case: Dishly food delivery) on 2026-12-04. All relations point forward by id; the reverse side (e.g. 'called by') is derived in code.",
-    "agentSkillsNote": "Agent 'skills' are demo values added for the 3D skill tetrahedra; they are not in Notion."
+    "agentSkillsNote": "Agent 'skills' are demo values for the 3D skills layer (spheres); they are not in Notion. 'Code style' is shared by two agents on purpose."
   },
   "components": [
     { "id": "web-app", "name": "Customer web app", "type": "Frontend", "tech": "React, Next.js", "health": "Healthy", "description": "Browse restaurants, order and track delivery in the browser.", "calls": ["gateway"] },
@@ -66,7 +66,7 @@
 
   "agents": [
     { "id": "agent-backend", "name": "Backend coding agent", "kind": "Coding", "runsOn": "Claude Code", "state": "Active", "supervisedBy": "tom", "worksOn": ["orders", "payments"], "skills": ["Stripe API", "Node.js tests", "SQL migrations", "Code style"] },
-    { "id": "agent-frontend", "name": "Frontend coding agent", "kind": "Coding", "runsOn": "Claude Code", "state": "Active", "supervisedBy": "lena", "worksOn": ["web-app", "restaurant-dashboard"], "skills": ["React components", "Accessibility", "Design tokens"] },
+    { "id": "agent-frontend", "name": "Frontend coding agent", "kind": "Coding", "runsOn": "Claude Code", "state": "Active", "supervisedBy": "lena", "worksOn": ["web-app", "restaurant-dashboard"], "skills": ["React components", "Accessibility", "Design tokens", "Code style"] },
     { "id": "agent-test", "name": "Test agent", "kind": "Testing", "runsOn": "Claude Code in CI", "state": "Waiting for human", "supervisedBy": "jonas", "worksOn": ["payments", "web-app", "mobile-app"], "skills": ["E2E tests"] },
     { "id": "agent-review", "name": "Code review agent", "kind": "Review", "runsOn": "Claude on GitHub pull requests", "state": "Active", "supervisedBy": "daniel", "worksOn": ["gateway", "orders"], "skills": ["Security review", "Architecture rules"] },
     { "id": "agent-docs", "name": "Docs agent", "kind": "Documentation", "runsOn": "Claude with Notion", "state": "Idle", "supervisedBy": "maya", "worksOn": ["gateway"], "skills": ["new-gen-ui-documentation"] },

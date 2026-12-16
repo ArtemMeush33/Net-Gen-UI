@@ -85,6 +85,7 @@ export function rethickenFigures() {
 
 // fig: { id, type, order, solid, ... }  ->  adds fig.object (THREE.Group positioned at the solid centre)
 export function buildFigure(fig) {
+  if (fig.solid.kind === 'sphere') return buildSphere(fig);
   const { solid, order } = fig;
   const center = solid.center;
   const local = solid.verts.map(p => v.mul(v.sub(p, center), STYLE.shrink));
@@ -134,6 +135,47 @@ export function buildFigure(fig) {
 }
 
 // Move a solid: scale around the origin, then offset (used to fit organisms into layers).
+// Skill sphere (2026-12-16): white glass ball, an outline circle that always faces the camera
+// (the sphere's silhouette) and an equator, both as screen-space lines like the solids.
+const SPHERES = [];
+function circle(r, n = 64) {
+  const seg = [];
+  for (let i = 0; i < n; i++) {
+    const a = i / n * Math.PI * 2, b = (i + 1) / n * Math.PI * 2;
+    seg.push(Math.cos(a) * r, Math.sin(a) * r, 0, Math.cos(b) * r, Math.sin(b) * r, 0);
+  }
+  const g = new LineSegmentsGeometry();
+  g.setPositions(seg);
+  return g;
+}
+function buildSphere(fig) {
+  const R = fig.radius;
+  const group = new THREE.Group();
+  group.position.set(...fig.solid.center);
+  const mat = track(material(fig.order), 'line');
+  fig.material = mat;
+  const outline = new LineSegments2(circle(R), mat);     // turned to the camera every frame (faceCamera)
+  const equator = new LineSegments2(circle(R), mat);
+  equator.rotation.x = Math.PI / 2;
+  const lines = new THREE.Group();
+  lines.add(outline, equator);
+  const fillMat = track(new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }), 'faceFill.color', 'faceFill.opacity');
+  const fill = new THREE.Mesh(new THREE.SphereGeometry(R * 0.995, 32, 20), fillMat);
+  const hit = new THREE.Mesh(new THREE.SphereGeometry(R * 1.15, 16, 12), new THREE.MeshBasicMaterial({ visible: false }));
+  hit.userData.figure = fig;
+  group.add(fill, lines, hit);
+  Object.assign(fig, { object: group, lines, fillMaterial: fillMat, hit, outline });
+  fig.base = new THREE.Vector3(...fig.solid.center);
+  fig.target = fig.base.clone();
+  FIGURES.push(fig);
+  SPHERES.push(fig);
+  return group;
+}
+// keep every sphere outline facing the camera (call before each render)
+export function faceCamera(camera) {
+  for (const s of SPHERES) s.outline.quaternion.copy(camera.quaternion);
+}
+
 export function transformSolid(solid, scale, offset) {
   const t = p => v.add(v.mul(p, scale), offset);
   return { ...solid, center: t(solid.center), verts: solid.verts.map(t) };

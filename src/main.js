@@ -7,7 +7,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { STYLE } from './style.js';
 import { v, contactType, sharedVerts, OCTA_EDGE_NEIGHBOURS, OCTA_POINT_NEIGHBOURS, TO_HEX_NEIGHBOURS, TO_SQUARE_NEIGHBOURS } from './lattice.js';
 import { growTeam, growAgents, growTech, growThirdParty } from './growth.js';
-import { buildFigure, transformSolid, rethickenFigures, setLineResolution } from './figures.js';
+import { growSkills } from './skills.js';
+import { buildFigure, transformSolid, rethickenFigures, setLineResolution, faceCamera } from './figures.js';
 import { Link, Threads, Pulse } from './links.js';
 import { buildTaskLayer, makeLabel } from './tasks.js';
 import { buildSpace, layerMarks } from './space.js';
@@ -140,11 +141,17 @@ const tasksTop = tasksY + stackHeight;
   });
 }
 
-organisms.push(...peopleOrgs, techOrg, ...thirdOrgs);
+// skills layer on top (2026-12-16): one sphere per skill, above the agents that use it
+const peopleTop = bboxOf(peopleOrgs.flatMap(o => o.figs)).max.y;
+const skillsY = peopleTop + LAYER_MARGIN + STYLE.skill.radius;
+const agentPos = Object.fromEntries(peopleOrgs.flatMap(o => o.figs).filter(f => f.type === 'agent').map(f => [f.id, f.solid.center]));
+const skillsOrg = { name: 'Skills', layer: 'skills', figs: growSkills(data.agents, agentPos, skillsY), noSpread: true };
+
+organisms.push(...peopleOrgs, techOrg, ...thirdOrgs, skillsOrg);
 
 // ---------------------------------------------------------------- build Three.js objects
 const layers = {};
-for (const name of ['people', 'tasks', 'tech', 'thirdParty', 'links', 'space', 'threads']) {
+for (const name of ['skills', 'people', 'tasks', 'tech', 'thirdParty', 'links', 'space', 'threads']) {
   layers[name] = new THREE.Group();
   scene.add(layers[name]);
 }
@@ -158,7 +165,7 @@ for (const org of organisms) {
     f.organism = org;
     f.data = f.type === 'person' ? people.find(p => p.id === f.id)
       : f.type === 'agent' ? data.agents.find(a => a.id === f.id)
-      : f.type === 'skill' ? { name: f.name }
+      : f.type === 'skill' ? { name: f.name, agents: f.agents }
       : compById[f.id];
     layers[org.layer].add(f.object);
     org.figures.push(f);
@@ -209,6 +216,7 @@ for (const p of people) {
   if (lead && figById[p.id] && lead.organism !== figById[p.id].organism) link(p.id, p.reportsTo, { kind: 'dashed', arrow: true, meta: { rel: 'reports to' } });
 }
 for (const a of data.agents) a.worksOn.forEach(c => link(a.id, c, { kind: 'dashed', meta: { rel: 'agent works on' } }));
+for (const s of skillsOrg.figs) s.agents.forEach(a => link(a, s.id, { meta: { rel: 'has skill' } }));
 for (const t of data.tasks) {
   t.assignees.forEach(p => link(t.id, p, { meta: { rel: 'assigned to' } }));
   if (t.agent) link(t.id, t.agent, { kind: 'dashed', meta: { rel: 'agent on task' } });
@@ -249,7 +257,8 @@ const latticeDots = []; // dot clouds around the 3D shapes (free slots + occupie
   const rings = [
     { key: 'tech', label: 'Service body', layers: ['tech', 'thirdParty'], color: C.tech, y: b.min.y },
     { key: 'tasks', label: 'Tasks', layers: ['tasks'], color: C.tasks, y: allTechBox.max.y + LAYER_MARGIN / 2 },
-    { key: 'people', label: 'People, agents, skills', layers: ['people'], color: C.people, y: tasksTop + LAYER_MARGIN / 2 + 0.5 },
+    { key: 'people', label: 'People and agents', layers: ['people'], color: C.people, y: tasksTop + LAYER_MARGIN / 2 + 0.5 },
+    { key: 'skills', label: 'Skills', layers: ['skills'], color: C.skills, y: peopleTop + LAYER_MARGIN / 2 },
   ];
 
   // lattice dots + projections, grouped per layer so a layer filter hides them too
@@ -292,7 +301,7 @@ function describe(f) {
   switch (f.type) {
     case 'person': return { title: d.name, subtitle: `${d.group} · ${d.role}` };
     case 'agent': return { title: d.name, subtitle: `${d.kind} agent · ${d.state} · ${d.runsOn}` };
-    case 'skill': return { title: d.name, subtitle: `Skill of ${figById[f.parent]?.data?.name}` };
+    case 'skill': return { title: d.name, subtitle: `Skill · used by ${(d.agents || []).map(id => figById[id]?.data?.name || id).join(', ')}` };
     case 'task': return { title: d.name, subtitle: `${d.status} · ${Math.round(d.progress * 100)}% · ${d.priority}` };
     default: return { title: d.name, subtitle: `${d.type} · ${d.health} · ${d.tech}` };
   }
@@ -356,7 +365,7 @@ function clearFilterState() {
 
 // ---------------------------------------------------------------- layer toggles (left panel)
 const LAYER_UI = [
-  ['people', 'People, agents, skills', 'person'], ['tasks', 'Tasks', 'tasks'], ['tech', 'Service body', 'service'],
+  ['skills', 'Skills', 'skill'], ['people', 'People and agents', 'person'], ['tasks', 'Tasks', 'tasks'], ['tech', 'Service body', 'service'],
   ['thirdParty', 'Third-party services', 'thirdParty'], ['links', 'Links', 'links'], ['threads', 'Contact threads', 'threads'], ['space', 'Space and lattice', 'space'], ['dots', 'Lattice dots', 'dots'],
 ];
 // colour every element of one layer (null = back to its own colour)
@@ -370,7 +379,7 @@ function tintLayer(key, color) {
 const panel = document.getElementById('layers');
 for (const [key, label, icon] of LAYER_UI) {
   const id = `toggle-${key}`;
-  const ringLayer = { people: 'people', tasks: 'tasks', tech: 'tech', thirdParty: 'tech' }[key];
+  const ringLayer = { skills: 'skills', people: 'people', tasks: 'tasks', tech: 'tech', thirdParty: 'tech' }[key];
   const sw = ringLayer ? ` data-layer="${ringLayer}" style="--c:#${STYLE.layerColors[ringLayer].toString(16).padStart(6, '0')}"` : '';
   panel.insertAdjacentHTML('beforeend', `<label${sw}><input type="checkbox" id="${id}" checked>${ICONS[icon]}<span>${label}</span></label>`);
   document.getElementById(id).addEventListener('change', e => {
@@ -396,7 +405,7 @@ for (const [key, label, icon] of LAYER_UI) {
 // key: mini icons drawn from the same solids as the 3D figures
 {
   const KEY = [
-    ['person', 'octa', 'person'], ['agent', 'tetra', 'AI agent'], ['skill', 'tetra/2', 'AI skill'],
+    ['person', 'octa', 'person'], ['agent', 'tetra', 'AI agent'], ['skill', 'sphere', 'AI skill (top layer)'],
     ['service', 'trunc-octa', 'service'], ['frontend', 'cube', 'frontend'], ['thirdParty', 'cubocta', 'third-party'],
     ['face', 'face contact', 'strongest'], ['edge', 'edge contact', 'medium'], ['point', 'point contact', 'same group'],
   ];
@@ -531,6 +540,7 @@ renderer.setAnimationLoop(() => {
   controls.update();
   const zoom = Math.round(homeDist / camera.position.distanceTo(controls.target) * 100);
   if (zoom !== shownZoom) { shownZoom = zoom; zoomLabel.textContent = `${zoom}%`; }
+  faceCamera(camera);
   renderer.render(scene, camera);
 });
 

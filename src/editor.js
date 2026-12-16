@@ -10,12 +10,12 @@ import { saveSettings } from './settings-store.js';
 
 const STEPS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 const SIZES = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6]; // edge width in screen pixels
-const ORDER_NAME = { 1: 'all order-1 figures (people, services)', 2: 'all order-2 figures (agents…)', 3: 'all order-3 figures (skills…)' };
+const ORDER_NAME = { 1: 'all order-1 figures (people, services)', 2: 'all order-2 figures (agents…)', 3: 'all skills (spheres)' };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const toHex = n => '#' + Number(n).toString(16).padStart(6, '0');
 const toNum = h => parseInt(h.slice(1), 16);
 const layerKey = l => (l === 'thirdParty' ? 'tech' : l);
-const LAYER_NAME = { people: 'people layer', tasks: 'tasks layer', tech: 'service layer' };
+const LAYER_NAME = { skills: 'skills layer', people: 'people layer', tasks: 'tasks layer', tech: 'service layer' };
 
 // ---------------------------------------------------------------- what each kind of element exposes
 function figureSections(L, order) {
