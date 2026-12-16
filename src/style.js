@@ -6,7 +6,7 @@ export const STYLE = {
   line: 0x111111,                 // decided: black lines
   label: 0x555555,                // 3D text labels (status counts, group names)
   hover: 0xff6a00,                // hover / highlight colour
-  dimOpacity: 0.12,               // opacity of everything outside the selected organism
+  dimOpacity: 0.084,              // opacity of everything outside the selection (2026-12-16: 30% more see-through, was 0.12)
 
   // Line weight shows the order of a figure (decided).
   // Order 1 = main figures (person octahedron, service), order 2 = agent, order 3 = skill (sphere).
