@@ -7,7 +7,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { STYLE } from './style.js';
 import { v, contactType, sharedVerts, OCTA_EDGE_NEIGHBOURS, OCTA_POINT_NEIGHBOURS, TO_HEX_NEIGHBOURS, TO_SQUARE_NEIGHBOURS } from './lattice.js';
 import { growTeam, growAgents, growTech, growThirdParty } from './growth.js';
-import { buildFigure, transformSolid } from './figures.js';
+import { buildFigure, transformSolid, setLineResolution } from './figures.js';
 import { Link, Threads, Pulse } from './links.js';
 import { buildTaskLayer, makeLabel } from './tasks.js';
 import { buildSpace, layerMarks } from './space.js';
@@ -481,6 +481,7 @@ window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  setLineResolution(window.innerWidth, window.innerHeight); // 2px edges stay 2px
 });
 
 const clock = new THREE.Clock();

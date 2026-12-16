@@ -49,7 +49,7 @@ export function buildTaskLayer(tasks) {
       const blocked = task.status === 'Blocked';
       const faded = task.status === 'Backlog';
       const box = new THREE.PlaneGeometry(W, H);
-      const fill = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color: T.status[STATUS_COLOR[task.status]] ?? T.fill, side: THREE.DoubleSide, transparent: true, opacity: faded ? T.fillOpacity * 0.75 : T.fillOpacity }));
+      const fill = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color: T.fill, /* plain white for every status (2026-12-16) */ side: THREE.DoubleSide, transparent: true, opacity: faded ? T.fillOpacity * 0.75 : T.fillOpacity }));
       const edges = new THREE.Mesh(frameGeometry(W, H), new THREE.MeshBasicMaterial({ color: STYLE.line, transparent: true, opacity: faded ? T.backlogOpacity : 1 }) /* one border colour for every status (2026-12-16) */);
       card.add(fill, edges);
       if (task.progress > 0) {

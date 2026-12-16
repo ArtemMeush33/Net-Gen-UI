@@ -11,9 +11,10 @@ export const STYLE = {
   // Line weight shows the order of a figure (decided).
   // Order 1 = main figures (person octahedron, service), order 2 = agent, order 3 = skill.
   weight: {
-    order1: 0.0224,  // tube radius (2026-12-16: 20% thinner, was 0.028), world units (octahedron "size" = 1)
-    order2: 0.0104,  // tube radius (2026-12-16: 20% thinner, was 0.013)
-    order3: 0,       // 0 = 1px hairline (THREE.Line)
+    // 2026-12-16: edge widths in screen pixels (same at any zoom); was tube radius in world units
+    order1: 2,
+    order2: 2,
+    order3: 2,
   },
 
   // Rounded face frames (decided): every face is its own closed frame with rounded corners,
@@ -78,9 +79,9 @@ export const STYLE = {
     cardW: 1.7, cardD: 1.05, cardH: 0.035, gap: 0.05,
     ringGap: 0.3,       // gap between neighbouring cards' inner edges; the ring grows with the task count
     ringMinRadius: 2.4, // default ring radius (decided 2026-12-15): never smaller; grows with more tasks
-    fill: 0xffffff,     // (unused since 2026-12-16: the surface shows the status colour)
-    fillOpacity: 0.95,
-    // Card surface colour by status (2026-12-16)
+    fill: 0xffffff,     // card surface: plain white for every status (2026-12-16)
+    fillOpacity: 0.2,
+    // Card surface colour by status (unused since 2026-12-16 evening: all cards are white)
     status: {
       todo: 0xe3e0d9,     // To Do: warm grey (Backlog uses it too, lighter)
       progress: 0xffd27a, // In Progress: amber
