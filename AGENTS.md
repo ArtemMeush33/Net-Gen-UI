@@ -110,6 +110,12 @@ The source of truth was Notion (New Gen UI > Test case: Dishly food delivery). T
 
 - Typography (2026-12-13): base P1 = 16px, ratio 1.2, rounded up. H1 48, H2 40, H3 34, H4 28, H5 24, H6 20; P1 16, P2 14, P3 12, P4 10. CSS tokens `--h1`…`--h6`, `--p1`…`--p4` in `index.html` and `view.html`; use only these for interface text (not the 3D labels).
 
+## Themes (2026-12-16)
+
+- Top right, left of HGR: a square button with no title. Green square = switch to the green theme; white square = back to light. One click.
+- Green theme: dark green radial gradient (from Artem's reference image), all dark colours inverted to light, lighter layer colours, glass faces at 8%. Overrides live in `src/theme.js` (`GREEN`).
+- The switch reloads the page with `?theme=green|light` and remembers the choice in this browser. `view.html` stays light, so saved settings are never captured in green values.
+
 ## Hand gesture recognition (2026-12-16)
 
 - Switch "HGR" top right, left of the view-settings icon. Off by default (not remembered between visits).

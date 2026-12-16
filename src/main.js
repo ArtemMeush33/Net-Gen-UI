@@ -15,10 +15,13 @@ import { setupInteraction } from './interaction.js';
 import { ICONS } from './icons.js';
 import { applyOverrides } from './style.js';
 import { loadSettings } from './settings-store.js';
+import { GREEN, currentTheme, switchTheme } from './theme.js';
 import { setupGestures } from './gestures.js';
 
 // View settings (edited on view.html) replace the defaults before anything is built
 applyOverrides((await loadSettings()).values);
+const THEME = currentTheme();
+if (THEME === 'green') applyOverrides(GREEN); // green theme: light lines on the CSS gradient
 
 const TECH_SCALE = 0.55;   // truncated octahedra are larger than octahedra; scale them to sit well beside people
 const LAYER_MARGIN = 1.7;  // empty space between layers
@@ -28,12 +31,16 @@ const people = data.people, comps = data.components;
 const compById = Object.fromEntries(comps.map(c => [c.id, c]));
 
 // ---------------------------------------------------------------- renderer
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 document.getElementById('stage').appendChild(renderer.domElement);
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(STYLE.background);
+scene.background = THEME === 'green' ? null : new THREE.Color(STYLE.background); // green: transparent, the page gradient shows through
+renderer.setClearColor(0x000000, 0);
+const themeBtn = document.getElementById('theme-btn');
+themeBtn.addEventListener('click', switchTheme);
+themeBtn.title = themeBtn.ariaLabel = THEME === 'green' ? 'Switch to light theme' : 'Switch to green theme';
 { // page + glass panels follow the (possibly user-edited) background colour and panel opacity
   const c = new THREE.Color(STYLE.background);
   const rgb = [c.r, c.g, c.b].map(x => Math.round(x * 255)).join(',');

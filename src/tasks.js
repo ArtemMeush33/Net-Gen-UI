@@ -137,7 +137,7 @@ export function makeLabel(text, size = 0.26) {
   const font = '500 56px "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace';
   ctx.font = font;
   c.width = Math.ceil(ctx.measureText(text).width) + 16; c.height = 84;
-  ctx.font = font; ctx.fillStyle = '#555'; ctx.textBaseline = 'middle';
+  ctx.font = font; ctx.fillStyle = '#' + STYLE.label.toString(16).padStart(6, '0'); ctx.textBaseline = 'middle';
   ctx.fillText(text, 8, 44);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;

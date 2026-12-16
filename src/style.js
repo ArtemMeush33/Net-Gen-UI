@@ -4,6 +4,7 @@
 export const STYLE = {
   background: 0xf4f3f0,          // decided: light background
   line: 0x111111,                 // decided: black lines
+  label: 0x555555,                // 3D text labels (status counts, group names)
   hover: 0xff6a00,                // hover / highlight colour
   dimOpacity: 0.12,               // opacity of everything outside the selected organism
 
