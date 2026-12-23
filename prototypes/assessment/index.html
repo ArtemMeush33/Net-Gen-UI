@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Form scores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: dark; --h4: 28px; --h6: 20px; --p1: 16px; --p2: 14px; --p3: 12px; --ink: #eef3ef; --muted: #a9bfb5; --edge: rgba(238,243,239,.2);
+    background: #12322a; }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: radial-gradient(120% 90% at 85% 25%, #2f6b58 0%, #1d4a3d 35%, #12322a 70%, #0c241e 100%); }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; color: var(--ink); font: var(--p2)/1.5 "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; font-variant-ligatures: none; }
+  main { max-width: 1400px; margin: 0 auto; padding: 24px 20px 56px; }
+  header { display: flex; justify-content: space-between; align-items: start; gap: 16px; margin-bottom: 20px; }
+  h1 { font-size: var(--h4); font-weight: 500; line-height: 1.2; margin: 0; }
+  h2 { font-size: var(--h6); font-weight: 500; line-height: 1.3; margin: 0 0 4px; }
+  p { margin: 4px 0 0; max-width: 62ch; } .muted { color: var(--muted); }
+  a.btn { flex: none; color: inherit; text-decoration: none; border: 1px solid var(--edge); border-radius: 2px; padding: 7px 12px; white-space: nowrap; }
+  a.btn:hover { background: rgba(255,255,255,.12); }
+  button:focus-visible, a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); gap: 28px; align-items: start; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: separate; border-spacing: 3px; width: 100%; }
+  th { font-weight: 400; text-align: left; padding: 6px 4px; font-size: var(--p3); }
+  thead th { text-align: center; color: var(--muted); } thead th:first-child { text-align: left; }
+  tbody th { min-width: 150px; } tbody th b { display: block; font-size: var(--p2); font-weight: 500; } tbody th span { color: var(--muted); }
+  td { padding: 0; }
+  .cell { display: block; width: 100%; min-width: 50px; height: 46px; border: 2px solid transparent; border-radius: 2px; font: inherit; font-size: var(--p1); font-variant-numeric: tabular-nums; cursor: pointer; }
+  .cell.best { font-weight: 700; } .cell:hover { border-color: rgba(255,255,255,.6); }
+  .cell[aria-pressed="true"] { border-color: #ffc04d; }
+  .val { height: 40px; display: grid; place-items: center; border-radius: 2px; min-width: 50px; font-variant-numeric: tabular-nums; }
+  #view { position: relative; height: 380px; border: 1px solid var(--edge); border-radius: 2px; margin: 12px 0; }
+  #view canvas { display: block; cursor: grab; touch-action: pan-y; }
+  #tip { position: absolute; left: 0; top: 0; pointer-events: none; display: none; padding: 3px 7px; background: rgba(12,36,30,.9); font-size: var(--p3); white-space: nowrap; }
+  .key { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--muted); font-size: var(--p3); }
+  .bar { display: grid; grid-template-columns: 120px 1fr 34px; gap: 10px; align-items: center; padding: 3px 0; }
+  .bar i { display: block; height: 8px; background: rgba(255,255,255,.14); } .bar i::before { content: ""; display: block; height: 100%; width: var(--v); background: #eef3ef; }
+  .bar em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
+  section { margin-top: 44px; }
+  dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px 28px; margin: 14px 0 0; }
+  dt { font-weight: 500; } dd { margin: 2px 0 0; color: var(--muted); }
+  @media (max-width: 1000px) { .cols { grid-template-columns: minmax(0, 1fr); } #view { height: 320px; } }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>Which form suits which project?</h1><p class="muted">Scores 0 to 100. Click a score to see that project inside that form.</p></div>
+    <a class="btn" href="../">Nine forms</a>
+  </header>
+  <div class="cols">
+    <div class="scroll"><table id="scores"></table></div>
+    <aside aria-live="polite">
+      <h2 id="d-title"></h2><p id="d-about" class="muted"></p>
+      <div id="view"><div id="tip"></div></div>
+      <div class="key"><span>cube: business</span><span>octahedron: user</span><span>tetrahedron: AI</span><span>ball: organ</span><span>small ring: addon</span></div>
+      <div id="bars" style="margin-top:14px"></div>
+      <p id="d-trust" class="muted"></p>
+    </aside>
+  </div>
+  <section><h2>What each form is good at</h2><p class="muted">Average of all eight project types.</p><div class="scroll" style="margin-top:12px"><table id="strengths"></table></div></section>
+  <section><h2>What is measured</h2><dl id="metrics"></dl></section>
+  <section><h2>What the scores leave out</h2><p>They measure simplified versions of the forms, with positions and lines only. They can't tell how memorable, beautiful or easy to learn a form is. That needs a test with people. How much each metric counts for each project type is Claude's judgement.</p></section>
+</main>
+<script type="module" src="./page.js"></script>
+</body>
+</html>

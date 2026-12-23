@@ -29,6 +29,8 @@ Artem's new main idea: the project is a living organism with a core (heart or br
 - `prototypes/kit.js`: `CONFIG` (all tweakable values), test content, solids, and the element roles (core, organ, addon, business, user, AI, process)
 - `prototypes/structures.js`: one function per form. Only the form changes; the content is the same.
 - `prototypes/main.js`: camera, focus, highlight by role, hover
+- `prototypes/README.md`: experiment log and rules. Experiments go to the branch `experiments/organism-forms` first, then to `main`.
+- `prototypes/assessment/`: seven metrics that score every form against eight project types
 - Same in every form: business = cube, user = octahedron, AI = tetrahedron. A process runs from the responsible person to the organ it develops.
 
 ## Core idea: geometry is the language
