@@ -1,20 +1,19 @@
-// Building kit shared by all organism prototypes: line drawing, solids, and the element roles.
+// Building kit shared by all organism prototypes: line drawing, spheres, and the element roles.
 // Every structure is made of the same 7 roles, so the nine versions can be compared.
 import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { ConvexGeometry } from 'three/addons/geometries/ConvexGeometry.js';
 
 export const CONFIG = {
-  spacing: 8.4,        // distance between structures on the 3x3 surface
+  spacing: 9.4,        // distance between structures on the 3x3 surface
   white: 0xffffff,     // the only colour used for structure, lines and objects
   faceOpacity: 0.07,   // faint glass faces of solids
   lineOpacity: 0.95,
   frameOpacity: 0.3,   // big containers (membrane, rib cage, belt), so they don't hide what is inside
   dimOpacity: 0.08,    // everything that is not hovered / selected
   width: { core: 1.7, organ: 1.6, addon: 1.3, actor: 2.3, frame: 1, process: 1.1 }, // line width, px
-  beat: 1.1,           // heartbeats per second
+  beat: 1.1,           // core pulses per second
   flow: 0.09,          // speed of the blood stream (share of the path per second)
   spin: 0.05,          // slow rotation of each structure, radians per second
 };
@@ -76,38 +75,34 @@ export const fib = (i, n) => { // even points on a sphere
   return V(Math.cos(a) * r, y, Math.sin(a) * r);
 };
 
-// ------------------------------------------------------------ solids
-const signs = (list) => list.flatMap(([x, y, z]) => {
-  const o = [];
-  for (const a of x ? [1, -1] : [1]) for (const b of y ? [1, -1] : [1]) for (const c of z ? [1, -1] : [1]) o.push(V(x * a, y * b, z * c));
-  return o;
-});
-const hull = (list, r) => { const p = signs(list), m = Math.max(...p.map(v => v.length())); return new ConvexGeometry(p.map(v => v.multiplyScalar(r / m))); };
-export const SOLID = {
-  tetra: r => new THREE.TetrahedronGeometry(r),
-  octa: r => new THREE.OctahedronGeometry(r),
-  cube: r => new THREE.BoxGeometry(r * 1.155, r * 1.155, r * 1.155),
-  icosa: r => new THREE.IcosahedronGeometry(r),
-  dodeca: r => new THREE.DodecahedronGeometry(r),
-  cubocta: r => hull([[1, 1, 0], [1, 0, 1], [0, 1, 1]], r),
-  truncOcta: r => hull([[0, 1, 2], [0, 2, 1], [1, 0, 2], [2, 0, 1], [1, 2, 0], [2, 1, 0]], r),
-  rhombic: r => hull([[1, 1, 1], [2, 0, 0], [0, 2, 0], [0, 0, 2]], r),
-  prism: (r, h, n = 6) => new THREE.CylinderGeometry(r, r, h, n),
-  bipyramid: (r, h, n = 6) => new THREE.LatheGeometry([new THREE.Vector2(0.001, -h), new THREE.Vector2(r, 0), new THREE.Vector2(0.001, h)], n),
-  capsule: (r, l) => new THREE.CapsuleGeometry(r, l, 4, 10),
-  ball: (r, d = 1) => new THREE.IcosahedronGeometry(r, d),
+// ------------------------------------------------------------ spheres: every object is one, the line pattern shows its role
+export function globe(r, rings, meridians) { // rings = horizontal circles, meridians = full vertical circles
+  let s = [];
+  for (let i = 1; i <= rings; i++) { const a = -Math.PI / 2 + i / (rings + 1) * Math.PI; s = s.concat(moved(circle(r * Math.cos(a), 40), V(0, r * Math.sin(a), 0))); }
+  for (let i = 0; i < meridians; i++) { const b = i / meridians * Math.PI; s = s.concat(circle(r, 40, t => V(Math.cos(t) * r * Math.cos(b), Math.sin(t) * r, Math.cos(t) * r * Math.sin(b)))); }
+  return s;
+}
+export const mesh = r => wire(new THREE.IcosahedronGeometry(r, 3));
+export const PATTERN = {
+  core: r => mesh(r),            // fine triangle net
+  organ: r => globe(r, 1, 2),    // three crossing circles
+  business: r => globe(r, 5, 0), // horizontal rings
+  user: r => globe(r, 0, 4),     // vertical rings
+  ai: r => globe(r, 1, 0),       // filled ball with one ring
+  addon: r => globe(r, 1, 1),    // small, with an orbit around it
 };
+const FILL = { core: 0.05, organ: 0.12, business: 0.1, user: 0.1, ai: 0.85, addon: 0.12 };
 
 // ------------------------------------------------------------ one structure
 const beadGeo = new THREE.SphereGeometry(1, 10, 8);
-const cellGeo = new THREE.TorusGeometry(1, 0.42, 8, 18); // a process travels as a blood cell
+const cellGeo = new THREE.TorusGeometry(1, 0.42, 8, 18); // a process travels as a small ring
 const lineMats = new Set();
 export function setResolution(w, h) { lineMats.forEach(m => m.resolution.set(w, h)); }
 export function setLineScale(k) { lineMats.forEach(m => { m.linewidth = m.userData.w * k; }); } // thinner lines from far away
 
 export class Structure {
-  constructor(name, idea) {
-    Object.assign(this, { name, idea, elements: [], updates: [], flows: [], organs: [], actors: {} });
+  constructor(idea) {
+    Object.assign(this, { idea, elements: [], updates: [], flows: [], organs: [], actors: {} });
     this.group = new THREE.Group();
     this.body = new THREE.Group(); // the part that turns slowly
     this.group.add(this.body);
@@ -143,45 +138,33 @@ export class Structure {
     return el;
   }
 
-  core(opts) { this.coreEl = this.add('core', 'Core', { note: 'keeps the whole organism alive', ...opts }); return this.coreEl; }
-
-  // Organ i; `stem` = points of a line that ties it to the core
-  organ(i, geo, pos, { stem, seg, quat, note } = {}) {
-    let s = seg || edges(geo);
-    if (stem) { // stem points are in structure space, the organ is drawn around its own centre
-      const inv = quat ? quat.clone().invert() : null;
-      s = s.concat(path(stem.map(p => { const q = p.clone().sub(pos); return inv ? q.applyQuaternion(inv) : q; })));
-    }
-    const el = this.add('organ', ORGANS[i], { geo, seg: s, pos, quat, note: note || 'component of the project' });
-    this.organs[i] = pos.clone();
-    return el;
+  sphere(role, name, r, pos, opts = {}) {
+    return this.add(role, name, { geo: new THREE.SphereGeometry(r, 24, 16), seg: PATTERN[role](r), pos, face: FILL[role], ...opts });
   }
 
-  // Third-party service: a satellite with its own ring and a plug on the line to its organ
-  addon(i, pos, { geo = SOLID.cubocta(0.2), bend = null, ring = 0.34 } = {}) {
-    const a = ADDONS[i], target = this.organs[a.organ];
-    const line = bend ? curve([pos, bend, target], 24) : [pos, target];
-    const tilt = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.5, 0, 0.35));
-    const plug = line.length > 2 ? line[12] : pos.clone().lerp(target, 0.5);
-    let s = edges(geo).concat(moved(circle(ring, 40), V(0, 0, 0), 1, tilt));
-    s = s.concat(path(line.map(p => p.clone().sub(pos)))).concat(moved(edges(SOLID.cube(0.09)), plug.clone().sub(pos)));
-    const el = this.add('addon', a.name, { geo, seg: s, pos, note: `third-party service, ${a.note}`, hit: new THREE.SphereGeometry(ring, 10, 8) });
+  core(r, pos) { return this.sphere('core', 'Core', r, pos, { note: 'keeps the whole organism alive', width: 1, opacity: 0.6 }); }
+
+  organ(i, r, pos) { this.organs[i] = pos.clone(); return this.sphere('organ', ORGANS[i], r, pos, { note: 'component of the project' }); }
+
+  // Third-party service: a small sphere with an orbit, and a ring (the connection settings) on the line to its organ
+  addon(i, pos) {
+    const a = ADDONS[i], target = this.organs[a.organ].clone().sub(pos), ring = 0.34, half = target.clone().multiplyScalar(0.5);
+    const tilt = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.5, 0, 0.35)), along = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), target.clone().normalize());
+    const seg = [...PATTERN.addon(0.18), ...moved(circle(ring, 40), V(0, 0, 0), 1, tilt), ...path([V(0, 0, 0), target]), ...moved(circle(0.1, 20), half, 1, along)];
+    const el = this.sphere('addon', a.name, 0.18, pos, { seg, note: `third-party service, ${a.note}`, hit: new THREE.SphereGeometry(ring, 10, 8) });
     el.organOf = ORGANS[a.organ];
     return el;
   }
 
-  // Business = cube, user = octahedron, AI = tetrahedron. Fixed in all versions, so people are recognised at once.
-  actor(role, pos, { scale = 1, extra } = {}) {
-    const geo = { business: SOLID.cube(0.3), user: SOLID.octa(0.33), ai: SOLID.tetra(0.36) }[role];
-    if (scale !== 1) geo.scale(scale, scale, scale);
+  // People and AI: the same size everywhere, told apart by the line pattern
+  actor(role, pos) {
     const name = { business: 'Business representative', user: 'User representative', ai: 'AI representative' }[role];
-    const el = this.add(role, name, { geo, seg: extra ? edges(geo).concat(extra) : undefined, pos, face: 0.2, note: 'responsible for processes', hit: new THREE.SphereGeometry(0.38 * scale, 10, 8) });
     this.actors[role] = pos.clone();
-    return el;
+    return this.sphere(role, name, 0.3, pos, { width: 1.8, note: 'responsible for processes', hit: new THREE.SphereGeometry(0.38, 10, 8) });
   }
 
   // Process i: a line from the responsible person to the organ, with the blood stream running in it.
-  // style: line | dash | vessel (tube rings) | double
+  // style: line | dash | rings | double
   process(i, pts, style = 'line', smooth = true) {
     const p = PROCESSES[i];
     const c = smooth ? new THREE.CatmullRomCurve3(pts, false, 'centripetal') : polyline(pts);
@@ -189,7 +172,7 @@ export class Structure {
     let seg = path(samples);
     if (style === 'dash') seg = samples.flatMap((q, k) => k % 2 || k === n ? [] : [...q.toArray(), ...samples[k + 1].toArray()]);
     if (style === 'double') seg = [-0.035, 0.035].flatMap(o => path(samples.map(q => q.clone().add(V(o, o, o)))));
-    if (style === 'vessel') {
+    if (style === 'rings') {
       for (let k = 6; k < n - 3; k += 7) {
         const t = samples[k + 1].clone().sub(samples[k]).normalize();
         seg = seg.concat(moved(circle(0.075, 14), samples[k], 1, new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), t)));
@@ -231,7 +214,7 @@ export class Structure {
     this.updates.forEach(fn => fn(t));
   }
 
-  // Two quick beats and a rest, like a heart
+  // Two quick pulses and a rest
   beat(el, amount = 0.06) {
     this.updates.push(t => {
       const x = (t * CONFIG.beat) % 1;

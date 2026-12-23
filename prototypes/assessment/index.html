@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Form scores</title>
+<title>Experiment scores</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -54,22 +54,22 @@
 <body>
 <main>
   <header>
-    <div><h1>Which form suits which project?</h1><p class="muted">Scores 0 to 100. Click a score to see that project inside that form.</p></div>
-    <a class="btn" href="../">Nine forms</a>
+    <div><h1>Which experiment suits which project?</h1><p class="muted">Scores 0 to 100. Click a score to see that project inside that experiment.</p></div>
+    <a class="btn" href="../">Nine experiments</a>
   </header>
   <div class="cols">
     <div class="scroll"><table id="scores"></table></div>
     <aside aria-live="polite">
       <h2 id="d-title"></h2><p id="d-about" class="muted"></p>
       <div id="view"><div id="tip"></div></div>
-      <div class="key"><span>cube: business</span><span>octahedron: user</span><span>tetrahedron: AI</span><span>ball: organ</span><span>small ring: addon</span></div>
+      <div class="key"><span>net: core</span><span>crossed circles: organ</span><span>horizontal rings: business</span><span>vertical rings: user</span><span>filled: AI</span><span>smallest: addon</span></div>
       <div id="bars" style="margin-top:14px"></div>
       <p id="d-trust" class="muted"></p>
     </aside>
   </div>
-  <section><h2>What each form is good at</h2><p class="muted">Average of all eight project types.</p><div class="scroll" style="margin-top:12px"><table id="strengths"></table></div></section>
+  <section><h2>What each experiment is good at</h2><p class="muted">Average of all eight project types.</p><div class="scroll" style="margin-top:12px"><table id="strengths"></table></div></section>
   <section><h2>What is measured</h2><dl id="metrics"></dl></section>
-  <section><h2>What the scores leave out</h2><p>They measure simplified versions of the forms, with positions and lines only. They can't tell how memorable, beautiful or easy to learn a form is. That needs a test with people. How much each metric counts for each project type is Claude's judgement.</p></section>
+  <section><h2>What the scores leave out</h2><p>They measure simplified versions of the experiments, with positions and lines only. They can't tell how memorable, beautiful or easy to learn an experiment is. That needs a test with people. How much each metric counts for each project type is Claude's judgement.</p></section>
 </main>
 <script type="module" src="./page.js"></script>
 </body>

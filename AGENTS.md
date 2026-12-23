@@ -24,14 +24,14 @@ The main objective is real-time reflection of the structure and of people's acti
 
 Artem's new main idea: the project is a living organism with a core (heart or brain), organs (components), and processes as the blood stream. Third-party services (addons) are satellites that hold their connection settings. The next step is to compare many small prototypes, so rules marked "decided" below apply to the main interface and do not limit prototypes.
 
-`prototypes/` holds study 1: nine forms of the same project on one 3x3 surface (Saturn, Heart, Body, Cell, Tree, Brain, Helix, Crystal, Gyroscope). White on the green theme.
+`prototypes/` holds nine experiments of the same project on one 3x3 surface, white on the green theme. Shown by number only, no names and no figurative shapes (Artem, 2026-12-23). Every object is a sphere; lines, rings and circles show connections. Number and scores are written on the floor of each square. The older figurative version is in `prototypes/study-1/`.
 
-- `prototypes/kit.js`: `CONFIG` (all tweakable values), test content, solids, and the element roles (core, organ, addon, business, user, AI, process)
+- `prototypes/kit.js`: `CONFIG` (all tweakable values), test content, spheres, and the element roles (core, organ, addon, business, user, AI, process)
 - `prototypes/structures.js`: one function per form. Only the form changes; the content is the same.
 - `prototypes/main.js`: camera, focus, highlight by role, hover
 - `prototypes/README.md`: experiment log and rules. Experiments go to the branch `experiments/organism-forms` first, then to `main`.
 - `prototypes/assessment/`: seven metrics that score every form against eight project types
-- Same in every form: business = cube, user = octahedron, AI = tetrahedron. A process runs from the responsible person to the organ it develops.
+- The line pattern on a sphere shows its role (`PATTERN` in `kit.js`): business = horizontal rings, user = vertical rings, AI = filled, organ = crossed circles, core = net. A process runs from the responsible person to the organ it develops.
 
 ## Core idea: geometry is the language
 

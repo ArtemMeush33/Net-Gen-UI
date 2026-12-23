@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Organism studies</title>
+<title>Nine experiments</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -21,8 +21,8 @@
   #head { left: 16px; top: 16px; width: 300px; padding: 12px 14px; }
   #head h1 { margin: 0; font-size: var(--h6); line-height: 1.25; font-weight: 500; }
   #head p { margin: 6px 0 0; color: var(--muted); }
-  #nav { display: none; gap: 6px; margin-top: 10px; }
-  .focused #nav { display: flex; }
+  #nav { display: flex; gap: 6px; margin-top: 10px; }
+  body:not(.focused) #all { display: none; }
   #nav button { border: 1px solid var(--edge); border-radius: 2px; padding: 4px 10px; min-height: 32px; }
   #nav button:hover, #roles button:hover { background: rgba(255,255,255,.12); }
   #main { right: 16px; top: 16px; display: flex; }
@@ -31,12 +31,9 @@
   #main a:hover { background: rgba(255,255,255,.12); }
   #roles { left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; max-width: calc(100vw - 32px); overflow-x: auto; }
   #roles button { padding: 7px 12px; white-space: nowrap; border-right: 1px solid var(--edge); }
+  #roles svg { width: 15px; height: 15px; margin-right: 7px; vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 1.4; }
   #roles button:last-child { border-right: 0; }
   #roles button[aria-pressed="true"] { background: #fff; color: #12322a; }
-  .name { position: fixed; left: 0; top: 0; padding: 4px 8px; font-size: var(--p2); white-space: nowrap; text-shadow: 0 0 6px #12322a; }
-  .name:hover { text-decoration: underline; text-underline-offset: 4px; }
-  .name i { font-style: normal; color: var(--muted); margin-right: 6px; }
-  .focused .name { display: none; }
   #tag { left: 0; top: 0; padding: 8px 11px; max-width: 290px; pointer-events: none; display: none; font-size: var(--p3); background: rgba(12,36,30,.82); }
   #tag b { display: block; font-size: var(--p2); font-weight: 500; }
   #tag span { color: var(--muted); }
@@ -44,7 +41,6 @@
     #head { width: auto; right: 16px; top: calc(12px + env(safe-area-inset-top,0px)); padding: 10px 12px; }
     #main { top: auto; bottom: calc(62px + env(safe-area-inset-bottom,0px)); }
     #roles { bottom: calc(12px + env(safe-area-inset-bottom,0px)); }
-    .name { font-size: var(--p3); padding: 2px; } .name i { margin-right: 3px; }
   }
 </style>
 <script type="importmap">
@@ -56,10 +52,9 @@
 </head>
 <body>
 <div id="stage"></div>
-<div id="names"></div>
 <section id="head" class="panel" aria-live="polite">
   <h1 id="title"></h1><p id="idea"></p>
-  <div id="nav"><button id="prev" aria-label="Previous structure">←</button><button id="next" aria-label="Next structure">→</button><button id="all">Show all nine</button></div>
+  <div id="nav"><button id="prev" aria-label="Previous experiment">←</button><button id="next" aria-label="Next experiment">→</button><button id="all">Show all nine</button></div>
 </section>
 <nav id="main" class="panel"><a href="./assessment/">Scores</a><a href="../?theme=green">Main interface</a></nav>
 <div id="roles" class="panel" role="group" aria-label="Highlight one type of element"></div>
