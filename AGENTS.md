@@ -20,6 +20,17 @@ A new kind of working interface where people and AI agents collaborate. A single
 
 The main objective is real-time reflection of the structure and of people's actions and statuses.
 
+## New direction: living organism (2026-12-23)
+
+Artem's new main idea: the project is a living organism with a core (heart or brain), organs (components), and processes as the blood stream. Third-party services (addons) are satellites that hold their connection settings. The next step is to compare many small prototypes, so rules marked "decided" below apply to the main interface and do not limit prototypes.
+
+`prototypes/` holds study 1: nine forms of the same project on one 3x3 surface (Saturn, Heart, Body, Cell, Tree, Brain, Helix, Crystal, Gyroscope). White on the green theme.
+
+- `prototypes/kit.js`: `CONFIG` (all tweakable values), test content, solids, and the element roles (core, organ, addon, business, user, AI, process)
+- `prototypes/structures.js`: one function per form. Only the form changes; the content is the same.
+- `prototypes/main.js`: camera, focus, highlight by role, hover
+- Same in every form: business = cube, user = octahedron, AI = tetrahedron. A process runs from the responsible person to the organ it develops.
+
 ## Core idea: geometry is the language
 
 The relation between elements is shown by geometry alone, with no labels needed. See `docs/geometric-grammar.md` for the full rules. In short:
