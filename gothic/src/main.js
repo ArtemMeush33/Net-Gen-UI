@@ -1,4 +1,6 @@
-// Cathedral: rose window (project core), flying buttresses (third-party services), foundation.
+// Cathedral: a transparent building around a vertical axis.
+// Rose window = what the project consists of. Windows below it = data inputs. Filters inside = processes.
+// Columns = skeleton. Flying buttresses = third-party services. Foundation = base and settings.
 // Self-contained: never import from Platonic Solids or from prototypes.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -8,88 +10,112 @@ import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { CONFIG } from './config.js';
 import { layoutRose, circle } from './rose.js';
 import { layoutSupports } from './supports.js';
+import { buildNave, rowsFor } from './nave.js';
+import { layoutInputs, filterOutline, figure, LightFlow } from './pipeline.js';
 
 const data = await fetch(CONFIG.dataUrl).then(r => r.json());
+const pipeline = data.pipelines[0]; // one process for now
+const rows = rowsFor(pipeline.steps.length);
+const front = rows[0], back = rows.at(-1);
 const services = data.components.filter(c => c.type === 'Third-party');
 const cells = layoutRose(data);
-const supports = layoutSupports(services, cells);
-const items = Object.fromEntries([...cells, ...supports].map(i => [i.id, i]));
+const supports = layoutSupports(services, cells, rows);
+const inputs = layoutInputs(pipeline.inputs.map(id => data.inputs.find(i => i.id === id)), front);
+const owner = data.components.find(c => c.id === pipeline.component); // the component that runs the process
+const flowColor = cells.find(c => c.id === owner.part).color;
+const steps = pipeline.steps.map((s, i) => ({ id: s.id, kind: 'step', data: s, z: rows[i + 1], number: i + 1 }));
+const output = { id: pipeline.output.id, kind: 'output', data: pipeline.output, z: back };
+const flowIds = [...inputs, ...steps, output].map(i => i.id);
+const items = Object.fromEntries([...cells, ...supports, ...inputs, ...steps, output].map(i => [i.id, i]));
 
 const stage = document.getElementById('stage');
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 stage.append(renderer.domElement);
+const canvas = renderer.domElement;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(CONFIG.background);
-const camera = new THREE.PerspectiveCamera(CONFIG.camera.fov, 1, 0.1, 300);
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(...CONFIG.camera.target);
-controls.enableDamping = true;
-controls.maxPolarAngle = Math.PI * 0.52; // stay above the foundation
-controls.minDistance = 6;
+const camera = new THREE.PerspectiveCamera(CONFIG.camera.fov, 1, 0.1, 500);
 
 // ---------------------------------------------------------------- helpers
 const lineMaterials = [];
-function drawLines(points, color, width, parent = scene) {
-  const material = new LineMaterial({ color, linewidth: width });
+function drawLines(points, { color = CONFIG.ink, width = CONFIG.line.thin, opacity = CONFIG.opacity.main, parent = scene } = {}) {
+  const material = new LineMaterial({ color, linewidth: width, transparent: true, opacity, depthWrite: false });
   lineMaterials.push(material);
   const object = new LineSegments2(new LineSegmentsGeometry().setPositions(points.flatMap(p => [p.x, p.y, p.z ?? 0])), material);
   parent.add(object);
   return object;
 }
 const loop = pts => pts.flatMap((p, i) => [p, pts[(i + 1) % pts.length]]);
-
-// ---------------------------------------------------------------- rose window and its light on the foundation
+const at = (pts, z) => pts.map(p => new THREE.Vector3(p.x, p.y, z));
 const targets = []; // everything that can be hovered
-const rose = new THREE.Group();
-rose.position.y = CONFIG.rose.centerY;
-const light = new THREE.Group(); // same windows, laid on the foundation: a point at height y falls to z = y * light
-light.matrixAutoUpdate = false;
-light.matrix.set(1, 0, 0, 0, 0, 0, 0, 0.01, 0, CONFIG.light, 0, CONFIG.rose.centerY * CONFIG.light, 0, 0, 0, 1);
-scene.add(rose, light);
-
-for (const cell of cells) {
-  const geometry = new THREE.ShapeGeometry(new THREE.Shape(cell.outline));
-  const material = () => new THREE.MeshBasicMaterial({ color: cell.color, transparent: true, side: THREE.DoubleSide, depthWrite: false });
-  cell.glass = new THREE.Mesh(geometry, material());
-  cell.glass.userData.id = cell.id;
-  cell.glow = new THREE.Mesh(geometry, material());
-  rose.add(cell.glass);
-  if (cell.kind !== 'core') light.add(cell.glow);
-  targets.push(cell.glass);
+function pane(id, outline, z, color, opacity, parent = scene) {
+  const mesh = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(outline)), new THREE.MeshBasicMaterial({ color, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false }));
+  mesh.position.z = z;
+  mesh.userData.id = id;
+  parent.add(mesh);
+  targets.push(mesh);
+  return mesh;
 }
-drawLines(cells.flatMap(c => loop(c.outline)), CONFIG.ink, CONFIG.line.thin, rose);
-drawLines(CONFIG.rose.rim.flatMap(r => loop(circle(r))), CONFIG.ink, CONFIG.line.main, rose);
+
+// ---------------------------------------------------------------- skeleton and foundation
+drawLines(buildNave(rows), { opacity: CONFIG.opacity.skeleton });
+const halfX = CONFIG.nave.half + CONFIG.supports.distance + CONFIG.foundation.margin;
+const halfZ = front + CONFIG.foundation.margin;
+{
+  const slab = new THREE.EdgesGeometry(new THREE.BoxGeometry(halfX * 2, CONFIG.foundation.height, halfZ * 2)).translate(0, -CONFIG.foundation.height / 2, 0).attributes.position;
+  drawLines(Array.from({ length: slab.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(slab, i)), { width: CONFIG.line.main, opacity: CONFIG.opacity.supports });
+}
+
+// ---------------------------------------------------------------- rose window, in the front of the building
+const rose = new THREE.Group();
+rose.position.set(0, CONFIG.rose.centerY, front);
+scene.add(rose);
+for (const cell of cells) cell.glass = pane(cell.id, cell.outline, 0, cell.color, 1, rose);
+drawLines(CONFIG.rose.rim.flatMap(r => loop(circle(r))), { width: CONFIG.line.main, parent: rose });
+
+// ---------------------------------------------------------------- inputs, filters, output
+for (const i of inputs) {
+  i.glass = pane(i.id, i.outline, front, CONFIG.ink, 0.1);
+  i.lines = drawLines(loop(at(i.outline, front)), { width: CONFIG.line.main });
+}
+steps.forEach(s => {
+  const color = new THREE.Color(CONFIG.ink).lerp(new THREE.Color(flowColor), s.number / steps.length); // the light takes on more colour with every filter
+  const outline = filterOutline();
+  s.glass = pane(s.id, outline, s.z, color, CONFIG.filter.opacity);
+  s.lines = drawLines(loop(at(outline, s.z)), { color, width: CONFIG.line.main });
+  if (s.data.by === 'person') drawLines(figure(CONFIG.filter.half - 0.55, s.z + 0.5), { opacity: 0.85 });
+});
+output.glass = pane(output.id, filterOutline(), back, flowColor, 0);
+output.lines = drawLines(loop(at(filterOutline(), back)), { color: flowColor, width: CONFIG.line.thin, opacity: 0.5 });
+const stepIndex = id => steps.findIndex(s => s.id === id);
+const flow = new LightFlow({ inputs, planes: steps.map(s => s.z), loopFrom: stepIndex(pipeline.loop.from), loopTo: stepIndex(pipeline.loop.to), end: back - 1, color: flowColor });
+scene.add(flow.object);
 
 // ---------------------------------------------------------------- supports
 const hidden = new THREE.MeshBasicMaterial({ visible: false });
 for (const s of supports) {
-  s.lines = drawLines(s.segments, CONFIG.ink, CONFIG.line.thin);
-  const pier = new THREE.Mesh(new THREE.BoxGeometry(0.9, s.height + CONFIG.supports.pinnacle, 0.9), hidden);
-  pier.position.set(s.foot.x, (s.height + CONFIG.supports.pinnacle) / 2, s.foot.z);
-  const from = new THREE.Vector3(s.foot.x, s.height - 0.4, s.foot.z);
+  const S = CONFIG.supports;
+  s.lines = drawLines(s.segments, { opacity: CONFIG.opacity.supports });
+  const pier = new THREE.Mesh(new THREE.BoxGeometry(0.9, S.height + S.pinnacle, 0.9), hidden);
+  pier.position.set(s.foot.x, (S.height + S.pinnacle) / 2, s.foot.z);
+  const from = new THREE.Vector3(s.foot.x, S.height - 0.4, s.foot.z);
   const flyer = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.9, from.distanceTo(s.at)), hidden);
   flyer.position.copy(from).lerp(s.at, 0.5);
   flyer.lookAt(s.at);
   for (const m of [pier, flyer]) { m.userData.id = s.id; scene.add(m); targets.push(m); }
 }
 
-// ---------------------------------------------------------------- foundation
-const f = CONFIG.foundation;
-const halfWidth = Math.max(...supports.map(s => Math.abs(s.foot.x))) + f.margin;
-const slab = new THREE.EdgesGeometry(new THREE.BoxGeometry(halfWidth * 2, f.height, f.front - f.back));
-slab.translate(0, -f.height / 2, (f.front + f.back) / 2);
-const p3 = slab.attributes.position;
-drawLines(Array.from({ length: p3.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(p3, i)), CONFIG.ink, CONFIG.line.main);
-
 // ---------------------------------------------------------------- relations: what lights up together
 const calls = data.components.flatMap(c => c.calls.map(to => [c.id, to]));
 function related(id) {
   const item = items[id];
   if (item.kind === 'core') return null; // the centre shows the whole project
+  if (flowIds.includes(id)) return { ids: new Set([...flowIds, owner.id, owner.part]), pairs: [], flow: true };
   const own = item.kind === 'part' ? data.components.filter(c => c.part === id).map(c => c.id) : [id];
   const pairs = calls.filter(([a, b]) => own.includes(a) || own.includes(b));
-  return { ids: new Set([id, ...own, ...pairs.flat()]), pairs };
+  const isFlow = own.includes(owner.id);
+  return { ids: new Set([id, ...own, ...pairs.flat(), ...(isFlow ? flowIds : [])]), pairs, flow: isFlow };
 }
 
 const links = new THREE.Group();
@@ -102,7 +128,7 @@ function showLinks(pairs) {
     const p = new THREE.Vector3(...items[a].center, 0.03), q = new THREE.Vector3(...items[b].center, 0.03);
     const mid = p.clone().lerp(q, 0.5).setZ(0.8 + p.distanceTo(q) * 0.35);
     const pts = new THREE.QuadraticBezierCurve3(p, mid, q).getPoints(28);
-    drawLines(pts.slice(1).flatMap((x, i) => [pts[i], x]), CONFIG.ink, CONFIG.line.link, links);
+    drawLines(pts.slice(1).flatMap((x, i) => [pts[i], x]), { width: CONFIG.line.link, opacity: 1, parent: links });
   }
   resizeLines();
 }
@@ -112,20 +138,20 @@ function update() {
   const id = hovered ?? selected;
   if (id === shown) return;
   shown = id;
-  const rel = id ? related(id) : null;
-  for (const c of cells) {
-    const o = c.kind === 'core' ? 0.9 : !rel ? CONFIG.glass.normal : rel.ids.has(c.id) ? CONFIG.glass.active : CONFIG.glass.dimmed;
-    c.glass.material.opacity = o;
-    c.glow.material.opacity = o * CONFIG.floorLight;
+  const rel = id ? related(id) : null, O = CONFIG.opacity;
+  const on = x => !rel || rel.ids.has(x);
+  for (const c of cells) c.glass.material.opacity = c.kind === 'core' ? 0.9 : !rel ? CONFIG.glass.normal : on(c.id) ? CONFIG.glass.active : CONFIG.glass.dimmed;
+  for (const s of supports) s.lines.material.opacity = !rel ? O.supports : on(s.id) ? 1 : O.dimmed;
+  for (const x of [...inputs, ...steps]) {
+    x.lines.material.opacity = on(x.id) ? O.main : O.dimmed;
+    const base = x.kind === 'input' ? 0.1 : CONFIG.filter.opacity;
+    x.glass.material.opacity = x.id === id ? CONFIG.filter.active : on(x.id) ? base : base * 0.3;
   }
-  for (const s of supports) {
-    const on = !rel || rel.ids.has(s.id);
-    s.lines.material.color.set(on ? CONFIG.ink : CONFIG.faint);
-    s.lines.material.linewidth = rel && on ? CONFIG.line.main : CONFIG.line.thin;
-  }
+  output.lines.material.opacity = id === output.id ? 1 : on(output.id) ? 0.5 : O.dimmed;
+  flow.material.opacity = !rel || rel.flow ? 1 : 0.2;
   for (const l of labels) {
-    l.el.classList.toggle('dim', !!rel && !rel.ids.has(l.id));
-    l.el.classList.toggle('on', !!rel && rel.ids.has(l.id));
+    l.el.classList.toggle('dim', !on(l.id));
+    l.el.classList.toggle('on', !!rel && on(l.id));
   }
   showLinks(rel ? rel.pairs : []);
   showInfo(id);
@@ -133,19 +159,23 @@ function update() {
 
 // ---------------------------------------------------------------- labels and info panel
 const labels = [];
-function label(id, text, point, color, side = 0) { // side: -1 = text ends at the point, 0 = centred, 1 = text starts there
+// side: -1 = text ends at the point, 0 = centred, 1 = text starts there. view: 'front' or 'side' = hide when seen from the other one
+function label(id, text, point, { color, side = 0, view } = {}) {
   const el = document.createElement('div');
   el.className = 'label';
   el.textContent = text;
   if (color) el.style.setProperty('--dot', color); else el.classList.add('plain');
   document.body.append(el);
-  labels.push({ id, el, point, shift: (side - 1) * 50 });
+  labels.push({ id, el, point, view, shift: (side - 1) * 50 });
 }
 for (const c of cells) if (c.kind === 'part') {
   const r = CONFIG.rose.rim[1] + 0.35, side = Math.sign(Math.round(Math.cos(c.angle) * 10));
-  label(c.id, c.data.name, new THREE.Vector3(Math.cos(c.angle) * r, CONFIG.rose.centerY + Math.sin(c.angle) * r, 0), c.color, side);
+  label(c.id, c.data.name, new THREE.Vector3(Math.cos(c.angle) * r, CONFIG.rose.centerY + Math.sin(c.angle) * r, front), { color: c.color, side, view: 'front' });
 }
-for (const s of supports) label(s.id, s.data.name, new THREE.Vector3(s.foot.x, s.height + CONFIG.supports.pinnacle + 0.3, s.foot.z));
+for (const s of supports) label(s.id, s.data.name, new THREE.Vector3(s.foot.x, CONFIG.supports.height + CONFIG.supports.pinnacle + 0.35, s.foot.z), { color: s.color });
+for (const i of inputs) label(i.id, i.data.name, new THREE.Vector3(i.x, 0.3, front + 0.1), { view: 'front' });
+for (const s of steps) label(s.id, `${s.number} ${s.data.name}`, new THREE.Vector3(0, CONFIG.filter.top + 0.3, s.z), { view: 'side' });
+label(output.id, output.data.name, new THREE.Vector3(0, CONFIG.light.y, back - 1.4));
 
 const info = document.getElementById('info');
 function showInfo(id) {
@@ -156,6 +186,9 @@ function showInfo(id) {
     part: () => 'Part of the product',
     component: () => partName(item.part),
     service: () => `Third-party service, supports ${partName(item.part)}`,
+    input: () => 'Data input',
+    step: () => `Step ${item.number} of ${steps.length}, ${pipeline.name}` + (d.person ? `. ${data.people.find(p => p.id === d.person).name}` : ''),
+    output: () => `Result of ${pipeline.name}`,
   }[item.kind]();
   const row = (tag, text) => { const el = document.createElement(tag); el.textContent = text; return el; };
   info.replaceChildren(row('h2', d.name), row('p', kind), row('p', d.description));
@@ -169,7 +202,6 @@ function pick(e) {
   ray.setFromCamera(mouse, camera);
   return ray.intersectObjects(targets)[0]?.object.userData.id ?? null;
 }
-const canvas = renderer.domElement;
 let down = null;
 canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; hovered = null; });
 canvas.addEventListener('pointermove', e => {
@@ -187,18 +219,39 @@ canvas.addEventListener('pointerup', e => {
   update();
 });
 
-// ---------------------------------------------------------------- view
+// ---------------------------------------------------------------- view: turn around the vertical axis
+// Dragging moves an invisible "rig" on a sphere around the axis. The real camera follows on an ellipse that is
+// taller than wide, and its view point slides up and down the axis with it (same principle as in Platonic Solids).
+const C = CONFIG.camera;
+const rig = new THREE.PerspectiveCamera();
+const controls = new OrbitControls(rig, canvas);
+controls.target.set(0, C.targetY, 0);
+controls.enablePan = false; // the axis always stays in the centre
+controls.enableDamping = true;
+controls.minPolarAngle = 0.08;
+controls.maxPolarAngle = Math.PI - 0.08;
+controls.minDistance = C.min;
+const offset = new THREE.Vector3(), sphere = new THREE.Spherical(), aim = new THREE.Vector3();
+const height = CONFIG.nave.spring + CONFIG.nave.half * Math.sqrt(3);
+function placeCamera() {
+  sphere.setFromVector3(offset.copy(rig.position).sub(controls.target));
+  const h = Math.sin(sphere.phi) * sphere.radius, v = Math.cos(sphere.phi) * sphere.radius * C.tall;
+  camera.position.set(Math.sin(sphere.theta) * h, C.targetY + v, Math.cos(sphere.theta) * h);
+  aim.copy(controls.target);
+  aim.y += Math.cos(sphere.phi) * C.aimShift * height;
+  camera.lookAt(aim);
+}
 function resizeLines() { for (const m of lineMaterials) m.resolution.set(innerWidth, innerHeight); }
 function resize() {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
   resizeLines();
+  for (const l of labels) { l.w = l.el.offsetWidth; l.h = l.el.offsetHeight; }
 }
-function fit() { // start far enough away to see the whole structure on any screen
-  const tan = Math.tan(CONFIG.camera.fov * Math.PI / 360);
-  const distance = Math.max(7 / tan, (halfWidth + 1) / tan / camera.aspect) * CONFIG.camera.fit;
-  camera.position.set(...CONFIG.camera.direction).normalize().multiplyScalar(distance).add(controls.target);
+function fit() { // start far enough away to see the whole building on any screen
+  const tan = Math.tan(C.fov * Math.PI / 360), distance = Math.max((height + 3) / 2 / tan, 11.5 / tan / camera.aspect) + 8;
+  rig.position.set(...C.direction).normalize().multiplyScalar(distance).add(controls.target);
   controls.maxDistance = distance * 2;
 }
 addEventListener('resize', resize);
@@ -207,12 +260,29 @@ fit();
 update();
 showInfo(null);
 
-const p = new THREE.Vector3();
+const ORDER = { step: 1, output: 1, part: 2, input: 3, service: 4 };
+const rank = l => ORDER[items[l.id].kind] + (l.el.classList.contains('on') ? 0 : 10);
+
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clock = new THREE.Clock(), p = new THREE.Vector3();
+let time = 0;
 renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (!still || time === 0) flow.update(time += dt);
   controls.update();
+  placeCamera();
   renderer.render(scene, camera);
-  for (const { el, point, shift } of labels) {
-    p.copy(point).project(camera);
-    el.style.transform = `translate(${shift}%, -50%) translate(${(p.x + 1) / 2 * innerWidth}px, ${(1 - p.y) / 2 * innerHeight}px)`;
+  const facing = Math.abs(Math.cos(sphere.theta) * Math.sin(sphere.phi)); // 1 = straight at the front, 0 = from the side
+  // Labels never cover each other: what is lit up comes first, then steps and parts, then the rest
+  const taken = [];
+  for (const l of [...labels].sort((a, b) => rank(a) - rank(b))) {
+    p.copy(l.point).project(camera);
+    const x = (p.x + 1) / 2 * innerWidth + l.shift / 100 * l.w, y = (1 - p.y) / 2 * innerHeight - l.h / 2;
+    const hide = p.z > 1 || (l.view === 'front' && facing < 0.45) || (l.view === 'side' && facing > 0.93)
+      || taken.some(t => x < t.x + t.w && t.x < x + l.w && y < t.y + t.h && t.y < y + l.h);
+    if (!hide) taken.push({ x, y, w: l.w, h: l.h });
+    l.el.style.visibility = hide ? 'hidden' : '';
+    l.el.style.transform = `translate(${x}px, ${y}px)`;
   }
 });
+window.__cathedral = { rig, controls, camera, items };

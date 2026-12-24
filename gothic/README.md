@@ -8,7 +8,9 @@ A separate visual direction for New Gen UI, inspired by Gothic cathedrals. It is
 - `src/config.js`: every tweakable value
 - `src/rose.js`: the rose window, calculated from the data
 - `src/supports.js`: the flying buttresses (third-party services)
-- `src/main.js`: scene, relations, hover and click
+- `src/nave.js`: the skeleton: columns, arches, vault ribs
+- `src/pipeline.js`: data as light: input windows, filters, the check loop
+- `src/main.js`: scene, relations, hover and click, camera around the vertical axis
 - `data/tracery.json`: the shared test project
 - `AGENTS.md`: rules and decisions for this direction
 - Concept in Notion: https://app.notion.com/p/44057411d37581ffbb09df8230d8e6ec

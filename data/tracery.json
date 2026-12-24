@@ -90,5 +90,13 @@
   {"time": "2026-12-24T12:15:00Z", "action": "Review", "event": "Single sign-on ready for review", "people": ["mina"], "agent": null, "task": "t-sso", "component": "sign-in"},
   {"time": "2026-12-24T14:00:00Z", "action": "Feedback", "event": "Upload is easier to find now", "people": ["hana"], "agent": null, "task": "t-try-upload", "component": "web-app"},
   {"time": "2026-12-24T15:40:00Z", "action": "Comment", "event": "Asked for clearer admin roles", "people": ["leila"], "agent": null, "task": "t-audit", "component": "access-control"}
+],
+"inputs": [
+  {"id": "in-files", "name": "Uploaded files", "description": "Spreadsheets and documents that teams upload in the web app."},
+  {"id": "in-api", "name": "API import", "description": "Data that other systems send through the API."},
+  {"id": "in-sync", "name": "Scheduled sync", "description": "Data copied every night from connected tools."}
+],
+"pipelines": [
+  {"id": "cleaning", "name": "AI data cleaning", "component": "data-cleaning", "inputs": ["in-files", "in-api", "in-sync"], "steps": [{"id": "step-find", "name": "Find problems", "by": "ai", "description": "Looks for errors, gaps and duplicates."}, {"id": "step-fix", "name": "Fix problems", "by": "ai", "description": "Corrects what it can and removes duplicates."}, {"id": "step-check", "name": "AI check", "by": "ai", "description": "Compares the result with the original data."}, {"id": "step-human", "name": "Human check", "by": "person", "person": "omar", "description": "A person approves the result or sends it back."}], "loop": {"from": "step-human", "to": "step-find"}, "output": {"id": "out-clean", "name": "Clean data", "description": "Ready for questions, reports and summaries."}}
 ]
 }
