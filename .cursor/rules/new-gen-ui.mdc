@@ -3,6 +3,7 @@ description: New Gen UI project rules
 alwaysApply: true
 ---
 
+- In `gothic/`, follow `gothic/AGENTS.md` instead of the geometry, figure and style rules below.
 - Read `AGENTS.md` and `docs/geometric-grammar.md` before any change.
 - The user (Artem) is an architect, not a coder: keep answers short, plain language, lead with the result, one question at a time.
 - Geometry is the language: relations are shown by contact (face, edge, point) and lines, never by hardcoded positions. Placement must come from growth rules in `src/growth.js`.

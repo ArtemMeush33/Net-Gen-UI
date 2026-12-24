@@ -33,6 +33,10 @@ Artem's new main idea: the project is a living organism with a core (heart or br
 - `prototypes/assessment/`: seven metrics that score every form against eight project types
 - The line pattern on a sphere shows its role (`PATTERN` in `kit.js`): business = horizontal rings, user = vertical rings, AI = filled, organ = crossed circles, core = net. A process runs from the responsible person to the organ it develops.
 
+## Separate direction: Gothic structure (2026-12-24)
+
+`gothic/` is an independent visual direction with its own code and rules (`gothic/AGENTS.md`). The rules below do not apply there. Never share code between it and the rest of the repo.
+
 ## Core idea: geometry is the language
 
 The relation between elements is shown by geometry alone, with no labels needed. See `docs/geometric-grammar.md` for the full rules. In short:

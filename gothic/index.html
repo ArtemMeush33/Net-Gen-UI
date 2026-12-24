@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gothic structure</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #f4f3ef; color: #22242a; font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+  #stage { position: fixed; inset: 0; }
+  #stage canvas { display: block; cursor: grab; touch-action: none; }
+  #head { position: fixed; left: 16px; top: calc(16px + env(safe-area-inset-top, 0px)); pointer-events: none; }
+  #head h1 { margin: 0; font-size: 20px; font-weight: 500; }
+  #head p { margin: 4px 0 0; color: #62656e; }
+  .label { position: fixed; left: 0; top: 0; pointer-events: none; white-space: nowrap; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="stage"></div>
+<header id="head"><h1>Gothic structure</h1><p>Starting scene. Drag to rotate.</p></header>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
