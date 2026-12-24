@@ -8,8 +8,14 @@ Inside `gothic/`, this file replaces the root `AGENTS.md` for geometry, figures 
 - Do not use the Platonic solid figure library here.
 - Work on the branch `gothic`, then bring the change to `main`, because only `main` is shown live. Change only files in `gothic/`.
 
+## Test project
+
+- `data/dishly.json` is an exact copy of `../data/dishly.json`, so both prototypes show the same project and can be compared.
+- If the test project changes, update both copies together. This is the one exception to changing only files in `gothic/`.
+
 ## Decided by Artem (2026-12-24)
 
+- Focus on one IT project for now, not on every type of business, so results are easy to validate and compare.
 - This is a separate visual direction. It does not replace the main one.
 - The whole rose window is the project core and the main navigation.
 - The foundation is at the bottom and holds the base structure and all project settings.

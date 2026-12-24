@@ -1,5 +1,5 @@
 // Gothic structure: starting scene with placeholders only.
-// Self-contained: never import from the main interface or from prototypes.
+// Self-contained: never import from Platonic Solids or from prototypes.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CONFIG } from './config.js';
