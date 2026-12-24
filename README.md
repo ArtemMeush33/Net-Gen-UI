@@ -1,4 +1,11 @@
-# New Gen UI: 3D structure experiment
+# New Gen UI
+
+Two separate prototypes show the same IT project, so they can be compared:
+
+- **Platonic Solids** (this folder): https://artemmeush33.github.io/Net-Gen-UI/
+- **Gothic structure** (`gothic/`): https://artemmeush33.github.io/Net-Gen-UI/gothic/
+
+## Platonic Solids
 
 A 3D view of a project in which people, AI agents, tasks and services grow into one structure from the data. The geometry shows the relations.
 

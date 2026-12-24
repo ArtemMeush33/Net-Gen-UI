@@ -33,6 +33,12 @@ Artem's new main idea: the project is a living organism with a core (heart or br
 - `prototypes/assessment/`: seven metrics that score every form against eight project types
 - The line pattern on a sphere shows its role (`PATTERN` in `kit.js`): business = horizontal rings, user = vertical rings, AI = filled, organ = crossed circles, core = net. A process runs from the responsible person to the organ it develops.
 
+## Prototype names and scope (2026-12-24)
+
+- The original prototype (root `index.html` + `src/`) is called **Platonic Solids**. "Main interface" in older notes means this prototype. Its address has not changed.
+- For now the project covers IT projects only, not every type of business. Artem knows them well and can validate the result himself.
+- Both prototypes show the same project, Dishly, so solutions can be compared.
+
 ## Separate direction: Gothic structure (2026-12-24)
 
 `gothic/` is an independent visual direction with its own code and rules (`gothic/AGENTS.md`). The rules below do not apply there. Never share code between it and the rest of the repo.

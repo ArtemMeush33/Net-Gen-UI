@@ -1,4 +1,4 @@
-// New Gen UI: 3D structure experiment.
+// Platonic Solids: the first New Gen UI prototype (3D structure).
 // Reads the project data, grows each organism on its lattice, stacks them into
 // horizontal layers and wires up links, threads, interaction and the activity replay.
 
