@@ -3,15 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Gothic structure</title>
+<title>Cathedral</title>
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #f4f3ef; color: #22242a; font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; }
   #stage { position: fixed; inset: 0; }
   #stage canvas { display: block; cursor: grab; touch-action: none; }
-  #head { position: fixed; left: 16px; top: calc(16px + env(safe-area-inset-top, 0px)); pointer-events: none; }
-  #head h1 { margin: 0; font-size: 20px; font-weight: 500; }
-  #head p { margin: 4px 0 0; color: #62656e; }
-  .label { position: fixed; left: 0; top: 0; pointer-events: none; white-space: nowrap; }
+  #info { position: fixed; left: 16px; top: calc(16px + env(safe-area-inset-top, 0px)); width: 270px; pointer-events: none; }
+  #info h2 { margin: 0; font-size: 20px; font-weight: 500; line-height: 1.25; }
+  #info p { margin: 4px 0 0; }
+  #info h2 + p { color: #62656e; }
+  #info strong { display: block; margin-top: 4px; font-weight: 500; color: #a3281f; }
+  .label { position: fixed; left: 0; top: 0; pointer-events: none; white-space: nowrap; font-size: 13px; line-height: 1; padding: 3px 6px; background: rgba(244, 243, 239, .85); transition: opacity .2s; }
+  .label:not(.plain)::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; background: var(--dot); }
+  .label.plain { color: #62656e; }
+  .label.dim { opacity: .25; }
+  @media (max-width: 700px) {
+    #info { width: auto; right: 16px; }
+    .label { font-size: 10px; padding: 2px 3px; }
+    .label.plain:not(.on) { display: none; } /* small screens: name a service only when it is relevant */
+    .label:not(.plain)::before { width: 6px; height: 6px; margin-right: 3px; }
+  }
 </style>
 <script type="importmap">
 { "imports": {
@@ -22,7 +33,7 @@
 </head>
 <body>
 <div id="stage"></div>
-<header id="head"><h1>Gothic structure</h1><p>Starting scene. Drag to rotate.</p></header>
+<section id="info" aria-live="polite"></section>
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>

@@ -37,9 +37,10 @@ Artem's new main idea: the project is a living organism with a core (heart or br
 
 - The original prototype (root `index.html` + `src/`) is called **Platonic Solids**. "Main interface" in older notes means this prototype. Its address has not changed.
 - For now the project covers IT projects only, not every type of business. Artem knows them well and can validate the result himself.
-- Both prototypes show the same project, Dishly, so solutions can be compared.
+- There are three directions: **Platonic Solids** (root), **Cathedral** (`gothic/`) and the **nine experiments** with simplified structures (`prototypes/`).
+- All three show the same project, Tracery (`data/tracery.json`), so solutions can be compared. `gothic/data/` holds an exact copy: always update both.
 
-## Separate direction: Gothic structure (2026-12-24)
+## Separate direction: Cathedral (2026-12-24)
 
 `gothic/` is an independent visual direction with its own code and rules (`gothic/AGENTS.md`). The rules below do not apply there. Never share code between it and the rest of the repo.
 
@@ -109,13 +110,15 @@ From bottom to top: the service body (with third-party organisms on a ring aroun
 | `src/space.js` | Bounding volume, layer planes, lattice dots, projections |
 | `src/interaction.js` | Hover, select, spread, dim, tag (`hoverAt` / `clickAt` are reused by gestures) |
 | `src/gestures.js` | Hand gesture recognition (MediaPipe, camera). Tuning values in its `CONFIG` |
-| `data/dishly.json` | Test project data (exported from Notion) |
+| `data/tracery.json` | Shared test project data |
 
 ## Test data
 
-`data/dishly.json` holds Dishly, a fictional food delivery service: 31 components (including 10 third-party endpoints), 16 people in 3 groups, 6 AI agents, 18 tasks with dependencies, and 8 activity events. Relations point forward by id. Agent `skills` are demo values.
+`data/tracery.json` holds Tracery (since 2026-12-24), a fictional cloud service with a web interface: teams upload data and an AI helper cleans it, answers questions and writes summaries. It has 8 parts, 26 components, 6 third-party services, 12 people in 4 groups, 4 AI agents, 14 tasks and 8 activity events. Relations point forward by id. This file is the source of truth. The experiments take the first task of each part as its process.
 
-The source of truth was Notion (New Gen UI > Test case: Dishly food delivery). The relation-to-geometry mapping is in `docs/geometric-grammar.md`.
+The earlier test project is kept but no longer shown: `data/dishly.json` holds Dishly, a fictional food delivery service: 31 components (including 10 third-party endpoints), 16 people in 3 groups, 6 AI agents, 18 tasks with dependencies, and 8 activity events. Relations point forward by id. Agent `skills` are demo values.
+
+Its source of truth was Notion (New Gen UI > Test case: Dishly food delivery). The relation-to-geometry mapping is in `docs/geometric-grammar.md`.
 
 ## Interface decisions (2026-12-13)
 

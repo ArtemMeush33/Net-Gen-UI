@@ -22,21 +22,18 @@ export const ROLES = {
   core: 'Core', organ: 'Organs', addon: 'Addons', business: 'Business', user: 'User', ai: 'AI', process: 'Processes',
 };
 
-// Test content, the same in all nine versions (from the Dishly test case)
-export const ORGANS = ['Orders', 'Payments', 'Delivery', 'Notifications', 'Menu', 'Sign-in'];
-export const ADDONS = [ // third-party services; `organ` = the organ they plug into
-  { name: 'Stripe', organ: 1, note: 'holds the payment connection settings' },
-  { name: 'Google Maps', organ: 2, note: 'holds the map connection settings' },
-  { name: 'Twilio', organ: 3, note: 'holds the messaging connection settings' },
-];
-export const PROCESSES = [ // who is responsible -> what is done -> which organ it develops
-  { name: 'Approve launch readiness', by: 'business', organ: 0 },
-  { name: 'Test checkout end to end', by: 'user', organ: 1 },
-  { name: 'Build live courier location', by: 'ai', organ: 2 },
-  { name: 'Fix delayed notifications', by: 'ai', organ: 3 },
-  { name: 'Add menu photo upload', by: 'business', organ: 4 },
-  { name: 'Try the new sign-in', by: 'user', organ: 5 },
-];
+// Test content: the shared project (data/tracery.json), the same in all nine versions
+const data = await fetch(new URL('../data/tracery.json', import.meta.url)).then(r => r.json());
+const partIndex = id => data.parts.findIndex(p => p.id === id);
+const partOf = component => partIndex(data.components.find(c => c.id === component).part);
+export const ORGANS = data.parts.map(p => p.name);
+const ORGAN_NOTES = data.parts.map(p => p.description);
+export const ADDONS = data.components.filter(c => c.type === 'Third-party') // third-party services; `organ` = the organ they plug into
+  .map(c => ({ name: c.name, organ: partIndex(c.supports), note: c.description }));
+// Who is responsible -> what is done -> which organ it develops: the first task of each part
+const roleOf = task => task.agent ? 'ai' : data.people.find(p => p.id === task.assignees[0]).group === 'Clients and users' ? 'user' : 'business';
+export const PROCESSES = data.parts.map((_, i) => data.tasks.find(t => partOf(t.components[0]) === i))
+  .map((t, i) => ({ name: t.name, by: roleOf(t), organ: i }));
 
 export const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const TAU = Math.PI * 2;
@@ -144,14 +141,14 @@ export class Structure {
 
   core(r, pos) { return this.sphere('core', 'Core', r, pos, { note: 'keeps the whole organism alive', width: 1, opacity: 0.6 }); }
 
-  organ(i, r, pos) { this.organs[i] = pos.clone(); return this.sphere('organ', ORGANS[i], r, pos, { note: 'component of the project' }); }
+  organ(i, r, pos) { this.organs[i] = pos.clone(); return this.sphere('organ', ORGANS[i], r, pos, { note: ORGAN_NOTES[i] }); }
 
   // Third-party service: a small sphere with an orbit, and a ring (the connection settings) on the line to its organ
   addon(i, pos) {
     const a = ADDONS[i], target = this.organs[a.organ].clone().sub(pos), ring = 0.34, half = target.clone().multiplyScalar(0.5);
     const tilt = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.5, 0, 0.35)), along = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), target.clone().normalize());
     const seg = [...PATTERN.addon(0.18), ...moved(circle(ring, 40), V(0, 0, 0), 1, tilt), ...path([V(0, 0, 0), target]), ...moved(circle(0.1, 20), half, 1, along)];
-    const el = this.sphere('addon', a.name, 0.18, pos, { seg, note: `third-party service, ${a.note}`, hit: new THREE.SphereGeometry(ring, 10, 8) });
+    const el = this.sphere('addon', a.name, 0.18, pos, { seg, note: a.note, hit: new THREE.SphereGeometry(ring, 10, 8) });
     el.organOf = ORGANS[a.organ];
     return el;
   }

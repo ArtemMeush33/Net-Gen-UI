@@ -1,12 +1,14 @@
-# Gothic structure
+# Cathedral
 
-A separate visual direction for New Gen UI, inspired by Gothic cathedrals. It is independent of the Platonic Solids prototype.
+A separate visual direction for New Gen UI, inspired by Gothic cathedrals. It is independent of the Platonic Solids prototype. The folder, branch and address keep the first name, `gothic`.
 
 **Live:** https://artemmeush33.github.io/Net-Gen-UI/gothic/
 
 - `index.html`: the page
 - `src/config.js`: every tweakable value
-- `src/main.js`: the scene (placeholders only so far)
-- `data/dishly.json`: the test project, the same as in Platonic Solids (not shown in the scene yet)
+- `src/rose.js`: the rose window, calculated from the data
+- `src/supports.js`: the flying buttresses (third-party services)
+- `src/main.js`: scene, relations, hover and click
+- `data/tracery.json`: the shared test project
 - `AGENTS.md`: rules and decisions for this direction
 - Concept in Notion: https://app.notion.com/p/44057411d37581ffbb09df8230d8e6ec

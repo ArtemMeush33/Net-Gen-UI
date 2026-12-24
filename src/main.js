@@ -27,7 +27,7 @@ if (THEME === 'green') applyOverrides(GREEN); // green theme: light lines on the
 const TECH_SCALE = 0.55;   // truncated octahedra are larger than octahedra; scale them to sit well beside people
 const LAYER_MARGIN = 1.7;  // empty space between layers
 
-const data = await fetch('data/dishly.json').then(r => r.json());
+const data = await fetch('data/tracery.json').then(r => r.json());
 const people = data.people, comps = data.components;
 const compById = Object.fromEntries(comps.map(c => [c.id, c]));
 
@@ -79,7 +79,7 @@ controls.addEventListener('start', () => { controls.autoRotate = false; });
 const organisms = [];
 
 // People: one organism per group (decided: same group = same organism, figures can touch)
-const GROUPS = ['Stakeholders', 'Development team', 'Clients and users'];
+const GROUPS = ['Stakeholders', 'Development team', 'Contractors', 'Clients and users'];
 const peopleOrgs = GROUPS.map(name => {
   const members = people.filter(p => p.group === name);
   const team = growTeam(members, people);
@@ -90,7 +90,7 @@ const peopleOrgs = GROUPS.map(name => {
 
 // Technical organism + third-party organisms
 const tech = growTech(comps);
-const techOrg = { name: 'Dishly service body', layer: 'tech', figs: tech.figures.map(f => ({ ...f, solid: transformSolid(f.solid, TECH_SCALE, [0, 0, 0]) })), lattice: 'to' };
+const techOrg = { name: `${data.meta.name} service body`, layer: 'tech', figs: tech.figures.map(f => ({ ...f, solid: transformSolid(f.solid, TECH_SCALE, [0, 0, 0]) })), lattice: 'to' };
 const thirdOrgs = comps.filter(c => c.type === 'Third-party').map(c => {
   const eps = comps.filter(e => e.partOf === c.id);
   const g = growThirdParty(c, eps);
