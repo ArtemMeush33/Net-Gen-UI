@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cathedral: nine compositions</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0f1216; color: #eceef1; font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+  #stage { position: fixed; inset: 0; }
+  #stage canvas { display: block; cursor: grab; touch-action: none; }
+  #info { position: fixed; left: 16px; top: calc(16px + env(safe-area-inset-top, 0px)); width: 280px; pointer-events: none; }
+  h1 { margin: 0; font-size: 20px; font-weight: 500; line-height: 1.25; }
+  p { margin: 4px 0 0; color: #a7adb6; }
+  nav { display: flex; gap: 6px; margin-top: 12px; pointer-events: auto; }
+  nav button, #back { font: inherit; color: inherit; background: rgba(15, 18, 22, .7); border: 1px solid rgba(236, 238, 241, .25); padding: 4px 10px; min-height: 34px; cursor: pointer; text-decoration: none; box-sizing: border-box; }
+  nav button:hover, #back:hover { background: rgba(255, 255, 255, .12); }
+  :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  body:not(.focused) #all { display: none; }
+  #back { position: fixed; right: 16px; top: calc(16px + env(safe-area-inset-top, 0px)); }
+  #mark { position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: 280px; pointer-events: none; }
+  #part { font-size: 20px; line-height: 1.25; }
+  @media (max-width: 700px) { #info { width: auto; right: 16px; } h1 { min-height: 40px; padding-right: 110px; } #mark { width: auto; right: 16px; } }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="stage"></div>
+<section id="info" aria-live="polite">
+  <h1 id="title"></h1><p id="idea"></p>
+  <nav><button id="prev" aria-label="Previous composition">←</button><button id="next" aria-label="Next composition">→</button><button id="all">Show all nine</button></nav>
+</section>
+<a id="back" href="../">Cathedral</a>
+<section id="mark" aria-live="polite"><div id="part"></div><p id="what"></p></section>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

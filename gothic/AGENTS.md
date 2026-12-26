@@ -35,8 +35,19 @@ Inside `gothic/`, this file replaces the root `AGENTS.md` for geometry, figures 
 
 - People as simplified sculptures: an idea, form not chosen.
 - First version, not confirmed yet: the rose above the input windows in the front; two rings in the rose; one colour per part; filters as pointed panes between the columns; the person at the check as a small figure; light that becomes more ordered and coloured after each filter; the way back under the beams; third-party services along both sides.
-- How the columns work as navigation. For now they are only drawn.
+- How the columns work as navigation in the main scene. There they are only drawn; see the study below.
 - What the output looks like. For now the light leaves at the back.
 - Only the first pipeline in the data is drawn.
 - Where people, AI agents and tasks live. The data is ready, but they are not drawn.
 - More open questions and unconfirmed suggestions are on the Notion page linked in `README.md`.
+
+## Study: nine compositions (2026-12-26)
+
+`compositions/` holds nine arrangements of the same elements on a 3x3 grid. Artem chooses the construction first; details come later.
+
+- Decided by Artem: elements stay very simple, one-line outlines, no details yet. One column = one project part. Clicking a column moves the camera to it and dims the rest.
+- Every composition has 8 columns, 3 windows and 1 rose. Filters, light, supports and people are left out on purpose.
+- Numbers only on the grid. In the code: 1 nave, 2 crown, 3 plan, 4 apse, 5 cross, 6 spire, 7 spiral, 8 fan, 9 tower.
+- Not confirmed: a selected part gets its Cathedral colour, and a thread joins the column to its window in the rose.
+- `kit.js`: `CONFIG` and the elements. `compositions.js`: one function per arrangement. `main.js`: grid, camera, hover and click.
+- Waiting for Artem to choose.
