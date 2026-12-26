@@ -10,8 +10,9 @@ export const CONFIG = {
   ink: '#ffffff',
   // Highlight colours, one per part, the same as in the Cathedral
   partColors: ['#f2b632', '#ee7f45', '#ea5166', '#b268d6', '#5f86f2', '#3fb0e0', '#38b98f', '#a3c644'],
-  width: { column: 2.2, window: 1.7, rose: 1.7, frame: 1 },       // line widths in pixels
-  opacity: { column: 0.95, window: 0.9, rose: 0.9, frame: 0.42 }, // frame = arches, ribs, foundation
+  width: { column: 2.2, window: 1.7, rose: 1.7, module: 1.5, flow: 1.4, frame: 1 },       // line widths in pixels
+  opacity: { column: 0.95, window: 0.9, rose: 0.9, module: 0.8, flow: 0.6, frame: 0.42 }, // frame = arches, ribs, foundation
+  moduleFill: 0.07,             // faint glass of a processing module
   dim: 0.13,                    // everything that is not selected
   foot: 0.11,                   // half of the square foot of a column
   roseCore: 0.24,               // centre circle, share of the rose radius
@@ -20,6 +21,7 @@ export const CONFIG = {
 const data = await fetch(new URL('../data/tracery.json', import.meta.url)).then(r => r.json());
 export const PARTS = data.parts;
 export const INPUTS = data.inputs;
+export const STEPS = data.pipelines[0].steps; // processing modules, in order
 export const SIZE = PARTS.map(p => data.components.filter(c => c.part === p.id).length); // components in each part
 export const N = PARTS.length;
 
@@ -77,11 +79,25 @@ export class Composition {
   }
 
   // Window k is one data input. It faces the direction `a` (angle around the vertical axis; -90 degrees = front)
-  window(k, center, w, h, a = -Math.PI / 2) {
+  window(k, center, w, h, a) { const o = this.outline(center, w, h, a); return this.add('window', [o], { data: INPUTS[k], hit: fan(o) }); }
+
+  // Processing module k: a pane across the way of the data. With a depth it is a volume, so modules can overlap
+  module(k, center, w, h, { a = -Math.PI / 2, depth = 0 } = {}) {
+    const back = around(depth / 2, a), panes = (depth ? [1, -1] : [0]).map(s => this.outline(center.clone().addScaledVector(back, s), w, h, a));
+    const n = panes[0].length, joints = depth ? [0, 1, Math.floor((n - 1) / 2), n - 3, n - 2].map(i => [panes[0][i], panes[1][i]]) : [];
+    const el = this.add('module', [...panes, ...joints], { data: STEPS[k], hit: fan(panes[0]) });
+    el.fill = new THREE.MeshBasicMaterial({ color: CONFIG.ink, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
+    panes.forEach(o => this.group.add(new THREE.Mesh(fan(o), el.fill)));
+    return el;
+  }
+
+  // The way of the data
+  flow(...lines) { return this.add('flow', lines); }
+
+  outline(center, w, h, a = -Math.PI / 2) {
     const side = around(w / 2, a + Math.PI / 2), left = center.clone().sub(side), right = center.clone().add(side), rise = w * 0.866;
     const spring = left.y + h - rise, up = p => p.clone().setY(spring);
-    const outline = [left, ...arch(up(left), up(right), rise), right, left];
-    return this.add('window', [outline], { data: INPUTS[k], hit: fan(outline) });
+    return [left, ...arch(up(left), up(right), rise), right, left];
   }
 
   // The rose. u and v are the directions "right" and "up" on its own plane

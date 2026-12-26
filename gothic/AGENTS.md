@@ -50,4 +50,16 @@ Inside `gothic/`, this file replaces the root `AGENTS.md` for geometry, figures 
 - Numbers only on the grid. In the code: 1 nave, 2 crown, 3 plan, 4 apse, 5 cross, 6 spire, 7 spiral, 8 fan, 9 tower.
 - Not confirmed: a selected part gets its Cathedral colour, and a thread joins the column to its window in the rose.
 - `kit.js`: `CONFIG` and the elements. `compositions.js`: one function per arrangement. `main.js`: grid, camera, hover and click.
+- Result (Artem, 2026-12-26): continue with 1. The inputs are in one surface, so the processing can be laid out in one line.
+- 4 may work: the rose is upright and looks like a real window. Problem: inputs placed radially make linear processes overlap.
+- 5 may work, but the number of windows is limited and the processes overlap too. 2, 3, 6, 7, 8 and 9 do not work for him.
+
+## Study: nine linear variants of composition 1 (2026-12-26)
+
+`compositions/nave/` uses the same kit and page code (`data-study` on `<body>` chooses the study).
+
+- Decided by Artem: all inputs in one front surface. Processing modules stand one after another in one line. Modules can merge or overlap, but the process stays linear.
+- Learned from study 1: keep the rose upright. No radial inputs.
+- Variants: 1.1 base, 1.2 parallel lanes that merge, 1.3 funnel, 1.4 overlapping modules, 1.5 open side, 1.6 wide front with free places, 1.7 rose at the end, 1.8 round end (from 4), 1.9 side arms (from 5).
+- Not confirmed: modules as faint glass panes, 1.9 sending data back through a side arm, free windows in 1.6.
 - Waiting for Artem to choose.

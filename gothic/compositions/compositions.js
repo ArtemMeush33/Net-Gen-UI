@@ -138,4 +138,6 @@ function tower() {
   return C.threads();
 }
 
+export const TEXT = { all: 'Nine compositions', one: i => `Composition ${i + 1}`, number: i => String(i + 1), intro: 'The same 8 columns, 3 windows and rose, arranged in nine ways. Click a square to look closer.' };
+export const VIEW = { overview: [0.06, 1.35, 1], closeUp: [0.55, 0.36, 1] }; // camera directions
 export const BUILDERS = [nave, crown, plan, apse, cross, spire, spiral, fanVault, tower];

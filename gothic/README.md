@@ -12,6 +12,7 @@ A separate visual direction for New Gen UI, inspired by Gothic cathedrals. It is
 - `src/pipeline.js`: data as light: input windows, filters, the check loop
 - `src/main.js`: scene, relations, hover and click, camera around the vertical axis
 - `compositions/`: study of nine compositions on a 3x3 grid ([live](https://artemmeush33.github.io/Net-Gen-UI/gothic/compositions/))
+- `compositions/nave/`: second study, nine linear variants of composition 1 ([live](https://artemmeush33.github.io/Net-Gen-UI/gothic/compositions/nave/))
 - `data/tracery.json`: the shared test project
 - `AGENTS.md`: rules and decisions for this direction
 - Concept in Notion: https://app.notion.com/p/44057411d37581ffbb09df8230d8e6ec

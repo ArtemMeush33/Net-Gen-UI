@@ -1,8 +1,8 @@
-// Nine compositions on one 3x3 grid. Click a square to look closer, then a column to see what belongs to it.
+// Nine compositions on one 3x3 grid. The page says which study to show (data-study on <body>). Click a square to look closer, then a column to see what belongs to it.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CONFIG, V, ring, setLines } from './kit.js';
-import { BUILDERS } from './compositions.js';
+const { BUILDERS, TEXT, VIEW } = await import(new URL(document.body.dataset.study, document.baseURI));
 
 const $ = id => document.getElementById(id);
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -13,7 +13,7 @@ const controls = new OrbitControls(camera, canvas);
 Object.assign(controls, { enableDamping: true, dampingFactor: 0.08, enablePan: false, maxPolarAngle: Math.PI * 0.52, minDistance: 3, maxDistance: 200 });
 
 // ------------------------------------------------------------ grid
-const S = CONFIG.spacing, H = S * 1.5, floor = new THREE.Group();
+const S = VIEW.spacing || CONFIG.spacing, H = S * 1.5, floor = new THREE.Group();
 scene.add(floor);
 const squares = [];
 const compositions = BUILDERS.map((build, i) => {
@@ -26,12 +26,12 @@ const compositions = BUILDERS.map((build, i) => {
   scene.add(sq); squares.push(sq);
   // The number, written on the floor in the front left corner
   const cv = document.createElement('canvas'), g = cv.getContext('2d');
-  cv.width = cv.height = 256;
+  cv.width = 512; cv.height = 256;
   Object.assign(g, { font: '500 190px ui-monospace, Menlo, Consolas, monospace', fillStyle: '#fff', textAlign: 'left', textBaseline: 'alphabetic' });
-  g.fillText(String(i + 1), 20, 220);
+  g.fillText(TEXT.number(i), 20, 220);
   const map = new THREE.CanvasTexture(cv); map.anisotropy = 8;
-  const n = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.7).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map, transparent: true, opacity: 0.75, depthWrite: false }));
-  n.position.copy(c.group.position).add(V(-S / 2 + 0.95, 0, S / 2 - 0.95));
+  const n = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.7).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map, transparent: true, opacity: 0.75, depthWrite: false }));
+  n.position.copy(c.group.position).add(V(-S / 2 + 1.8, 0, S / 2 - 0.95));
   floor.add(n);
   return c;
 });
@@ -59,8 +59,8 @@ function apply() {
   $('what').textContent = mark ? mark.data.description : '';
 }
 const wide = () => Math.max(1, 1.02 / camera.aspect);
-function overview() { const t = V(0, 1.6, 0), k = Math.max(1, 1.12 / camera.aspect); return { t, p: t.clone().add(V(0.06, 1.35, 1).setLength(53 * k)) }; }
-function closeUp(i) { const t = compositions[i].group.position.clone().setY(2.55); return { t, p: t.clone().add(V(0.55, 0.36, 1).setLength(15.5 * wide())) }; }
+function overview() { const t = V(0, 1.6, 0), k = Math.max(1, 1.12 / camera.aspect); return { t, p: t.clone().add(V(...VIEW.overview).setLength(53 * k * S / CONFIG.spacing)) }; }
+function closeUp(i) { const t = compositions[i].group.position.clone().setY(2.55); return { t, p: t.clone().add(V(...VIEW.closeUp).setLength((VIEW.distance || 15.5) * wide())) }; }
 function columnView(e) { // the camera turns around the axis until the column is in front, a little to the side
   const c = e.composition.group.position, foot = e.line.geometry.attributes.instanceStart, x = foot.getX(0) + CONFIG.foot, z = foot.getZ(0) + CONFIG.foot;
   const a = Math.atan2(x, z) + 0.45, t = c.clone().add(V(x * 0.25, 2.4, z * 0.25));
@@ -69,8 +69,8 @@ function columnView(e) { // the camera turns around the axis until the column is
 function focus(i) {
   focused = i; hover = picked = null;
   document.body.classList.toggle('focused', i >= 0);
-  $('title').textContent = i < 0 ? 'Nine compositions' : `Composition ${i + 1}`;
-  $('idea').textContent = i < 0 ? 'The same 8 columns, 3 windows and rose, arranged in nine ways. Click a square to look closer.' : compositions[i].idea;
+  $('title').textContent = i < 0 ? TEXT.all : TEXT.one(i);
+  $('idea').textContent = i < 0 ? TEXT.intro : compositions[i].idea;
   goal = i < 0 ? overview() : closeUp(i);
   apply();
 }
@@ -138,6 +138,7 @@ renderer.setAnimationLoop(() => {
     e.material.opacity += (e.goal - e.material.opacity) * f;
     e.material.color.lerp(e.tint, f);
     e.line.visible = e.material.opacity > 0.004;
+    if (e.fill) { e.fill.opacity = e.material.opacity / e.base * CONFIG.moduleFill; e.fill.visible = e.line.visible; }
   }
   floor.visible = focused < 0;
   renderer.render(scene, camera);
