@@ -41,9 +41,8 @@ function softDot() { // round, soft point of light
 }
 
 export class LightFlow {
-  constructor({ inputs, planes, loopFrom, loopTo, end, color }) {
+  constructor({ inputs, planes, loopFrom, loopTo, end }) {
     Object.assign(this, { planes, loopFrom, loopTo, end });
-    this.raw = new THREE.Color(CONFIG.ink); this.clean = new THREE.Color(color);
     const random = i => { const s = Math.sin(i * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); }; // same light every time
     this.bits = inputs.flatMap((input, k) => Array.from({ length: L.particles }, (_, i) => {
       const n = k * 1000 + i, angle = random(n) * Math.PI * 2, r = Math.sqrt(random(n + 0.3));
@@ -62,7 +61,7 @@ export class LightFlow {
   }
 
   update(time) {
-    const c = new THREE.Color(), { planes, end } = this;
+    const { planes, end } = this;
     this.bits.forEach((b, i) => {
       const straight = b.start - end, loop = b.again ? 2 * (planes[this.loopTo] - planes[this.loopFrom]) : 0;
       // Every bit moves at the same speed, so bits that run again need more time
@@ -80,8 +79,7 @@ export class LightFlow {
         y = THREE.MathUtils.lerp(L.y, L.loopY, Math.min(1, Math.min(t, 1 - t) * 6));
       }
       this.position.set([b.x + b.dx * (back ? 0.12 : spread), y + b.dy * (back ? 0.12 : spread), z], i * 3);
-      c.copy(this.raw).lerp(this.clean, back ? 0.5 : passed).multiplyScalar(gone ? 0 : 1);
-      this.tint.set([c.r, c.g, c.b], i * 3);
+      this.tint.fill(gone ? 0 : 1, i * 3, i * 3 + 3); // white light only; removed data is dark
     });
     this.object.geometry.attributes.position.needsUpdate = true;
     this.object.geometry.attributes.color.needsUpdate = true;

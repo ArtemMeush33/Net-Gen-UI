@@ -31,10 +31,16 @@ Inside `gothic/`, this file replaces the root `AGENTS.md` for geometry, figures 
 - The user looks at the structure from outside and can rotate it.
 - People are placed by group (business, users and clients, third parties), not by importance.
 
+## Decided by Artem (2026-12-27)
+
+- No colours in the main scene: only white lines, white glass and white light on the dark background.
+- Simple rose window. First version: one ring, one window per part. Components are not drawn; the info panel lists them.
+- Supports stand on one side of the building only. Elements of one group stay together and are not spread across the construction.
+
 ## Not decided yet
 
 - People as simplified sculptures: an idea, form not chosen.
-- First version, not confirmed yet: the rose above the input windows in the front; two rings in the rose; one colour per part; filters as pointed panes between the columns; the person at the check as a small figure; light that becomes more ordered and coloured after each filter; the way back under the beams; third-party services along both sides.
+- First version, not confirmed yet: the rose above the input windows in the front; filters as pointed panes between the columns; the person at the check as a small figure; light that becomes more ordered after each filter; the way back under the beams.
 - How the columns work as navigation in the main scene. There they are only drawn; see the study below.
 - What the output looks like. For now the light leaves at the back.
 - Only the first pipeline in the data is drawn.

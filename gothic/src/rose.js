@@ -1,5 +1,5 @@
 // Rose window: the project core. Everything here is calculated from the data:
-// the inner ring has one window per part, the outer ring one window per component.
+// one ring, one window per part. The components of a part are listed in the info panel.
 import * as THREE from 'three';
 import { CONFIG } from './config.js';
 
@@ -33,18 +33,11 @@ export function circle(r, n = 128) {
 
 export function layoutRose(data) {
   const step = Math.PI * 2 / data.parts.length;
-  const cells = [{ id: 'core', kind: 'core', data: data.meta, color: '#ffffff', outline: circle(R.core, 64), center: new THREE.Vector2() }];
+  const cells = [{ id: 'core', kind: 'core', data: data.meta, outline: circle(R.core, 64), center: new THREE.Vector2() }];
   data.parts.forEach((part, i) => {
     const angle = Math.PI / 2 - i * step; // clockwise from the top
-    const color = CONFIG.partColors[i % CONFIG.partColors.length];
-    cells.push({ id: part.id, kind: 'part', data: part, color, angle,
-      outline: lancet(angle - step / 2, angle + step / 2, ...R.inner), center: polar((R.inner[0] + R.inner[1]) / 2 + 0.1, angle) });
-    const own = data.components.filter(c => c.part === part.id);
-    own.forEach((c, k) => {
-      const from = angle + step / 2 - step * k / own.length, to = from - step / own.length;
-      cells.push({ id: c.id, kind: 'component', part: part.id, data: c, color,
-        outline: lancet(to, from, ...R.outer), center: polar((R.outer[0] + R.outer[1]) / 2, (from + to) / 2) });
-    });
+    cells.push({ id: part.id, kind: 'part', data: part, angle,
+      outline: lancet(angle - step / 2, angle + step / 2, ...R.ring), center: polar((R.ring[0] + R.ring[1]) / 2, angle) });
   });
   return cells;
 }

@@ -6,9 +6,7 @@ export const CONFIG = {
   ink: '#ffffff',
   opacity: { skeleton: 0.34, supports: 0.6, main: 0.9, dimmed: 0.14 }, // lines
   line: { main: 1.8, thin: 1.1, link: 2 },             // line widths in pixels
-  glass: { normal: 0.8, dimmed: 0.14, active: 1 },     // windows of the rose
-  // Glass colours, one per part, in the order of "parts" in the data
-  partColors: ['#f2b632', '#ee7f45', '#ea5166', '#b268d6', '#5f86f2', '#3fb0e0', '#38b98f', '#a3c644'],
+  glass: { normal: 0.07, dimmed: 0.02, active: 0.45 }, // windows of the rose: faint white, brighter when active
   nave: {
     half: 4.2,             // half of the width between the columns
     bay: 3,                // distance between two rows of columns
@@ -20,14 +18,13 @@ export const CONFIG = {
   rose: {
     centerY: 8.7,
     core: 0.62,            // radius of the centre circle
-    inner: [0.8, 2.0],     // ring of parts: from radius, to radius
-    outer: [2.12, 3.3],    // ring of components
-    rim: [3.42, 3.56],     // two circles that close the window
-    gap: 0.045,            // half of the bar between two windows
+    ring: [0.95, 3.3],     // one ring of windows, one per part: from radius, to radius
+    rim: 3.5,              // circle that closes the window
+    gap: 0.06,            // half of the bar between two windows
     archStart: 0.55,       // where the pointed arch starts (0 = bottom of the window, 1 = tip)
   },
   inputs: { width: 1.5, bottom: 0.7, top: 4.5, spread: 2.5 }, // windows for the data sources, below the rose
-  filter: { half: 3.75, bottom: 0.3, spring: 3.4, top: 5.6, opacity: 0.13, active: 0.34 }, // planes across the building
+  filter: { half: 3.75, bottom: 0.3, spring: 3.4, top: 5.6, opacity: 0.08, active: 0.34 }, // planes across the building
   light: {
     y: 2.6,                // height of the beams
     particles: 320,        // per data source
@@ -37,6 +34,7 @@ export const CONFIG = {
     loopY: 0.55,           // height of the way back to the first filter
   },
   supports: {              // flying buttresses = third-party services
+    side: 1,               // all on one side of the building: 1 = right, -1 = left (seen from the front)
     distance: 3.8,         // from the columns to the piers
     joint: 7.6, height: 6.2, // where the arch meets the column; height of the pier
     width: 0.5, pinnacle: 1.2,

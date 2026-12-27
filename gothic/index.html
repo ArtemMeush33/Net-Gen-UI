@@ -14,16 +14,13 @@
   #info h2 { margin: 0; font-size: 20px; font-weight: 500; line-height: 1.25; }
   #info p { margin: 4px 0 0; }
   #info h2 + p { color: #a7adb6; }
-  #info strong { display: block; margin-top: 4px; font-weight: 500; color: #ff9a8a; }
+  #info strong { display: block; margin-top: 4px; font-weight: 500; color: #eceef1; }
   .label { position: fixed; left: 0; top: 0; pointer-events: none; white-space: nowrap; font-size: 13px; line-height: 1; padding: 3px 6px; background: rgba(15, 18, 22, .7); transition: opacity .2s; }
-  .label:not(.plain)::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; background: var(--dot); }
-  .label.plain { color: #a7adb6; }
   .label.dim { opacity: .25; }
   @media (max-width: 700px) {
     #info { width: auto; right: 16px; }
     .label { font-size: 10px; padding: 2px 3px; }
-    .label:not(.plain)::before { width: 6px; height: 6px; margin-right: 3px; }
-  }
+    }
 </style>
 <script type="importmap">
 { "imports": {

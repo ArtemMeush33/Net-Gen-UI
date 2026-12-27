@@ -22,7 +22,6 @@ const cells = layoutRose(data);
 const supports = layoutSupports(services, cells, rows);
 const inputs = layoutInputs(pipeline.inputs.map(id => data.inputs.find(i => i.id === id)), front);
 const owner = data.components.find(c => c.id === pipeline.component); // the component that runs the process
-const flowColor = cells.find(c => c.id === owner.part).color;
 const steps = pipeline.steps.map((s, i) => ({ id: s.id, kind: 'step', data: s, z: rows[i + 1], number: i + 1 }));
 const output = { id: pipeline.output.id, kind: 'output', data: pipeline.output, z: back };
 const flowIds = [...inputs, ...steps, output].map(i => i.id);
@@ -60,10 +59,11 @@ function pane(id, outline, z, color, opacity, parent = scene) {
 
 // ---------------------------------------------------------------- skeleton and foundation
 drawLines(buildNave(rows), { opacity: CONFIG.opacity.skeleton });
-const halfX = CONFIG.nave.half + CONFIG.supports.distance + CONFIG.foundation.margin;
+const plain = CONFIG.nave.half + CONFIG.foundation.margin; // the foundation is wider only where the supports stand
+const wide = plain + CONFIG.supports.distance;
 const halfZ = front + CONFIG.foundation.margin;
 {
-  const slab = new THREE.EdgesGeometry(new THREE.BoxGeometry(halfX * 2, CONFIG.foundation.height, halfZ * 2)).translate(0, -CONFIG.foundation.height / 2, 0).attributes.position;
+  const slab = new THREE.EdgesGeometry(new THREE.BoxGeometry(plain + wide, CONFIG.foundation.height, halfZ * 2)).translate(CONFIG.supports.side * (wide - plain) / 2, -CONFIG.foundation.height / 2, 0).attributes.position;
   drawLines(Array.from({ length: slab.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(slab, i)), { width: CONFIG.line.main, opacity: CONFIG.opacity.supports });
 }
 
@@ -71,8 +71,11 @@ const halfZ = front + CONFIG.foundation.margin;
 const rose = new THREE.Group();
 rose.position.set(0, CONFIG.rose.centerY, front);
 scene.add(rose);
-for (const cell of cells) cell.glass = pane(cell.id, cell.outline, 0, cell.color, 1, rose);
-drawLines(CONFIG.rose.rim.flatMap(r => loop(circle(r))), { width: CONFIG.line.main, parent: rose });
+for (const cell of cells) {
+  cell.glass = pane(cell.id, cell.outline, 0, CONFIG.ink, CONFIG.glass.normal, rose);
+  cell.lines = drawLines(loop(cell.outline), { width: CONFIG.line.main, parent: rose });
+}
+drawLines(loop(circle(CONFIG.rose.rim)), { width: CONFIG.line.main, parent: rose });
 
 // ---------------------------------------------------------------- inputs, filters, output
 for (const i of inputs) {
@@ -80,16 +83,15 @@ for (const i of inputs) {
   i.lines = drawLines(loop(at(i.outline, front)), { width: CONFIG.line.main });
 }
 steps.forEach(s => {
-  const color = new THREE.Color(CONFIG.ink).lerp(new THREE.Color(flowColor), s.number / steps.length); // the light takes on more colour with every filter
   const outline = filterOutline();
-  s.glass = pane(s.id, outline, s.z, color, CONFIG.filter.opacity);
-  s.lines = drawLines(loop(at(outline, s.z)), { color, width: CONFIG.line.main });
+  s.glass = pane(s.id, outline, s.z, CONFIG.ink, CONFIG.filter.opacity);
+  s.lines = drawLines(loop(at(outline, s.z)), { width: CONFIG.line.main });
   if (s.data.by === 'person') drawLines(figure(CONFIG.filter.half - 0.55, s.z + 0.5), { opacity: 0.85 });
 });
-output.glass = pane(output.id, filterOutline(), back, flowColor, 0);
-output.lines = drawLines(loop(at(filterOutline(), back)), { color: flowColor, width: CONFIG.line.thin, opacity: 0.5 });
+output.glass = pane(output.id, filterOutline(), back, CONFIG.ink, 0);
+output.lines = drawLines(loop(at(filterOutline(), back)), { width: CONFIG.line.thin, opacity: 0.5 });
 const stepIndex = id => steps.findIndex(s => s.id === id);
-const flow = new LightFlow({ inputs, planes: steps.map(s => s.z), loopFrom: stepIndex(pipeline.loop.from), loopTo: stepIndex(pipeline.loop.to), end: back - 1, color: flowColor });
+const flow = new LightFlow({ inputs, planes: steps.map(s => s.z), loopFrom: stepIndex(pipeline.loop.from), loopTo: stepIndex(pipeline.loop.to), end: back - 1 });
 scene.add(flow.object);
 
 // ---------------------------------------------------------------- supports
@@ -107,15 +109,18 @@ for (const s of supports) {
 }
 
 // ---------------------------------------------------------------- relations: what lights up together
-const calls = data.components.flatMap(c => c.calls.map(to => [c.id, to]));
+// The rose shows parts only, so calls between components count as relations between their parts
+const partOf = Object.fromEntries(data.components.filter(c => c.type !== 'Third-party').map(c => [c.id, c.part]));
+const calls = [...new Map(data.components.flatMap(c => c.calls.map(to => [partOf[c.id] ?? c.id, partOf[to] ?? to]))
+  .filter(([a, b]) => a !== b).map(pair => [[...pair].sort().join('|'), pair])).values()];
 function related(id) {
   const item = items[id];
   if (item.kind === 'core') return null; // the centre shows the whole project
-  if (flowIds.includes(id)) return { ids: new Set([...flowIds, owner.id, owner.part]), pairs: [], flow: true };
-  const own = item.kind === 'part' ? data.components.filter(c => c.part === id).map(c => c.id) : [id];
-  const pairs = calls.filter(([a, b]) => own.includes(a) || own.includes(b));
-  const isFlow = own.includes(owner.id);
-  return { ids: new Set([id, ...own, ...pairs.flat(), ...(isFlow ? flowIds : [])]), pairs, flow: isFlow };
+  if (flowIds.includes(id)) return { ids: new Set([...flowIds, owner.part]), pairs: [], flow: true };
+  const pairs = calls.filter(pair => pair.includes(id));
+  const isFlow = id === owner.part;
+  const base = item.kind === 'service' ? [id, item.part] : [id];
+  return { ids: new Set([...base, ...pairs.flat(), ...(isFlow ? flowIds : [])]), pairs, flow: isFlow };
 }
 
 const links = new THREE.Group();
@@ -124,7 +129,7 @@ function showLinks(pairs) {
   for (const l of links.children) { l.geometry.dispose(); l.material.dispose(); lineMaterials.splice(lineMaterials.indexOf(l.material), 1); }
   links.clear();
   for (const [a, b] of pairs) {
-    if (items[b].kind === 'service') continue; // the buttress itself shows this relation
+    if (items[a].kind === 'service' || items[b].kind === 'service') continue; // the buttress itself shows this relation
     const p = new THREE.Vector3(...items[a].center, 0.03), q = new THREE.Vector3(...items[b].center, 0.03);
     const mid = p.clone().lerp(q, 0.5).setZ(0.8 + p.distanceTo(q) * 0.35);
     const pts = new THREE.QuadraticBezierCurve3(p, mid, q).getPoints(28);
@@ -140,7 +145,11 @@ function update() {
   shown = id;
   const rel = id ? related(id) : null, O = CONFIG.opacity;
   const on = x => !rel || rel.ids.has(x);
-  for (const c of cells) c.glass.material.opacity = c.kind === 'core' ? 0.9 : !rel ? CONFIG.glass.normal : on(c.id) ? CONFIG.glass.active : CONFIG.glass.dimmed;
+  for (const c of cells) {
+    const lit = c.kind === 'core' || on(c.id);
+    c.glass.material.opacity = !rel || c.kind === 'core' ? CONFIG.glass.normal : c.id === id ? CONFIG.glass.active : lit ? CONFIG.glass.active / 2 : CONFIG.glass.dimmed;
+    c.lines.material.opacity = lit ? O.main : O.dimmed;
+  }
   for (const s of supports) s.lines.material.opacity = !rel ? O.supports : on(s.id) ? 1 : O.dimmed;
   for (const x of [...inputs, ...steps]) {
     x.lines.material.opacity = on(x.id) ? O.main : O.dimmed;
@@ -160,19 +169,18 @@ function update() {
 // ---------------------------------------------------------------- labels and info panel
 const labels = [];
 // side: -1 = text ends at the point, 0 = centred, 1 = text starts there. view: 'front' or 'side' = hide when seen from the other one
-function label(id, text, point, { color, side = 0, view } = {}) {
+function label(id, text, point, { side = 0, view } = {}) {
   const el = document.createElement('div');
   el.className = 'label';
   el.textContent = text;
-  if (color) el.style.setProperty('--dot', color); else el.classList.add('plain');
   document.body.append(el);
   labels.push({ id, el, point, view, shift: (side - 1) * 50 });
 }
 for (const c of cells) if (c.kind === 'part') {
-  const r = CONFIG.rose.rim[1] + 0.35, side = Math.sign(Math.round(Math.cos(c.angle) * 10));
-  label(c.id, c.data.name, new THREE.Vector3(Math.cos(c.angle) * r, CONFIG.rose.centerY + Math.sin(c.angle) * r, front), { color: c.color, side, view: 'front' });
+  const r = CONFIG.rose.rim + 0.35, side = Math.sign(Math.round(Math.cos(c.angle) * 10));
+  label(c.id, c.data.name, new THREE.Vector3(Math.cos(c.angle) * r, CONFIG.rose.centerY + Math.sin(c.angle) * r, front), { side, view: 'front' });
 }
-for (const s of supports) label(s.id, s.data.name, new THREE.Vector3(s.foot.x, CONFIG.supports.height + CONFIG.supports.pinnacle + 0.35, s.foot.z), { color: s.color });
+for (const s of supports) label(s.id, s.data.name, new THREE.Vector3(s.foot.x, CONFIG.supports.height + CONFIG.supports.pinnacle + 0.35, s.foot.z));
 for (const i of inputs) label(i.id, i.data.name, new THREE.Vector3(i.x, 0.3, front + 0.1), { view: 'front' });
 for (const s of steps) label(s.id, `${s.number} ${s.data.name}`, new THREE.Vector3(0, CONFIG.filter.top + 0.3, s.z), { view: 'side' });
 label(output.id, output.data.name, new THREE.Vector3(0, CONFIG.light.y, back - 1.4));
@@ -184,7 +192,6 @@ function showInfo(id) {
   const kind = {
     core: () => d.kind,
     part: () => 'Part of the product',
-    component: () => partName(item.part),
     service: () => `Third-party service, supports ${partName(item.part)}`,
     input: () => 'Data input',
     step: () => `Step ${item.number} of ${steps.length}, ${pipeline.name}` + (d.person ? `. ${data.people.find(p => p.id === d.person).name}` : ''),
@@ -192,6 +199,7 @@ function showInfo(id) {
   }[item.kind]();
   const row = (tag, text) => { const el = document.createElement(tag); el.textContent = text; return el; };
   info.replaceChildren(row('h2', d.name), row('p', kind), row('p', d.description));
+  if (item.kind === 'part') info.append(row('p', data.components.filter(c => c.part === id).map(c => c.name).join(', ')));
   if (d.health && d.health !== 'Healthy') info.append(row('strong', d.health));
 }
 
@@ -250,7 +258,7 @@ function resize() {
   for (const l of labels) { l.w = l.el.offsetWidth; l.h = l.el.offsetHeight; }
 }
 function fit() { // start far enough away to see the whole building on any screen
-  const tan = Math.tan(C.fov * Math.PI / 360), distance = Math.max((height + 3) / 2 / tan, 11.5 / tan / camera.aspect) + 8;
+  const tan = Math.tan(C.fov * Math.PI / 360), distance = Math.max((height + 3) / 2 / tan, 11.5 / tan / camera.aspect) + 14;
   rig.position.set(...C.direction).normalize().multiplyScalar(distance).add(controls.target);
   controls.maxDistance = distance * 2;
 }

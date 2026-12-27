@@ -1,25 +1,21 @@
 // Flying buttresses: third-party services. They stand outside the building and support it.
-// Side and order follow the part of the rose that depends on the service.
+// One group, so all stand in one row on one side. The order follows the parts of the rose, clockwise.
 import * as THREE from 'three';
 import { CONFIG } from './config.js';
 
 const S = CONFIG.supports;
 
 export function layoutSupports(services, partCells, rows) {
-  const items = services.map(data => {
-    const part = partCells.find(c => c.id === data.supports);
-    return { id: data.id, kind: 'service', data, part: part.id, color: part.color, angle: part.angle, side: Math.cos(part.angle) < 0 ? -1 : 1 };
+  const order = id => partCells.findIndex(c => c.id === id);
+  const items = services.map(data => ({ id: data.id, kind: 'service', data, part: data.supports, side: S.side }))
+    .sort((a, b) => order(a.part) - order(b.part));
+  items.forEach((item, i) => {
+    const z = items.length <= rows.length ? rows[Math.floor((rows.length - items.length) / 2) + i]
+      : THREE.MathUtils.lerp(rows[0], rows.at(-1), i / (items.length - 1));
+    item.at = new THREE.Vector3(S.side * CONFIG.nave.half, S.joint, z);
+    item.foot = new THREE.Vector3(S.side * (CONFIG.nave.half + S.distance), 0, z);
+    item.segments = lines(item);
   });
-  for (const side of [-1, 1]) {
-    const own = items.filter(i => i.side === side).sort((a, b) => Math.sin(b.angle) - Math.sin(a.angle));
-    own.forEach((item, i) => {
-      const z = own.length <= rows.length ? rows[Math.floor((rows.length - own.length) / 2) + i]
-        : THREE.MathUtils.lerp(rows[0], rows.at(-1), i / (own.length - 1));
-      item.at = new THREE.Vector3(side * CONFIG.nave.half, S.joint, z);
-      item.foot = new THREE.Vector3(side * (CONFIG.nave.half + S.distance), 0, z);
-      item.segments = lines(item);
-    });
-  }
   return items;
 }
 
