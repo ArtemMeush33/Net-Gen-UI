@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cathedral prot 1</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0f1216; color: #eceef1; font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+  #stage { position: fixed; inset: 0; }
+  #stage canvas { display: block; cursor: grab; touch-action: none; }
+  #info { position: fixed; left: 16px; top: calc(16px + env(safe-area-inset-top, 0px)); width: 270px; pointer-events: none; }
+  #info h2 { margin: 0; font-size: 20px; font-weight: 500; line-height: 1.25; }
+  #info p { margin: 4px 0 0; }
+  #info h2 + p { color: #a7adb6; }
+  #info strong { display: block; margin-top: 4px; font-weight: 500; color: #eceef1; }
+  .label { position: fixed; left: 0; top: 0; pointer-events: none; white-space: nowrap; font-size: 13px; line-height: 1; padding: 3px 6px; background: rgba(15, 18, 22, .7); transition: opacity .2s; }
+  .label.dim { opacity: .25; }
+  @media (max-width: 700px) {
+    #info { width: auto; right: 16px; }
+    .label { font-size: 10px; padding: 2px 3px; }
+    }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="stage"></div>
+<section id="info" aria-live="polite"></section>
+<script type="module" src="./src/main.js"></script>
+<script type="module" src="../menu.js"></script>
+</body>
+</html>

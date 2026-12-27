@@ -7,6 +7,10 @@ A separate visual direction for New Gen UI, inspired by Gothic cathedrals. It is
 - `index.html`: the page
 - `src/config.js`: every tweakable value
 - `src/rose.js`: the rose window, calculated from the data
+- `src/plan.js`: where every place is; chapels
+- `src/people.js`: people on the gallery
+- `src/walk.js`: stops of the Overview walk
+- `versions/`: frozen earlier versions and the menu that opens them, only to look at
 - `src/supports.js`: the flying buttresses (third-party services)
 - `src/nave.js`: the skeleton: columns, arches, vault ribs
 - `src/pipeline.js`: data as light: input windows, filters, the check loop

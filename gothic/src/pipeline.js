@@ -21,13 +21,13 @@ export function layoutInputs(inputs, z) {
 }
 
 // Abstract standing figure for the person who checks the data
-export function figure(x, z) {
+export function figure(x, z, floor = 0) {
   const out = [], add = pts => pts.forEach((p, i) => { if (i) out.push(pts[i - 1], p); });
-  const ring = (y, r) => add(Array.from({ length: 13 }, (_, i) => V(x + Math.cos(i * Math.PI / 6) * r, y, z + Math.sin(i * Math.PI / 6) * r)));
+  const ring = (y, r) => add(Array.from({ length: 13 }, (_, i) => V(x + Math.cos(i * Math.PI / 6) * r, floor + y, z + Math.sin(i * Math.PI / 6) * r)));
   const body = [[0, 0.3], [1.15, 0.2], [1.45, 0.3], [1.62, 0.08]];
   body.forEach(([y, r]) => ring(y, r));
-  for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; add(body.map(([y, r]) => V(x + Math.cos(a) * r, y, z + Math.sin(a) * r))); }
-  for (const flat of [true, false]) add(Array.from({ length: 17 }, (_, i) => { const a = i * Math.PI / 8; return V(x + (flat ? Math.cos(a) * 0.17 : 0), 1.82 + Math.sin(a) * 0.2, z + (flat ? 0 : Math.cos(a) * 0.17)); }));
+  for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; add(body.map(([y, r]) => V(x + Math.cos(a) * r, floor + y, z + Math.sin(a) * r))); }
+  for (const flat of [true, false]) add(Array.from({ length: 17 }, (_, i) => { const a = i * Math.PI / 8; return V(x + (flat ? Math.cos(a) * 0.17 : 0), floor + 1.82 + Math.sin(a) * 0.2, z + (flat ? 0 : Math.cos(a) * 0.17)); }));
   return out;
 }
 

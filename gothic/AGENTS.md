@@ -35,16 +35,28 @@ Inside `gothic/`, this file replaces the root `AGENTS.md` for geometry, figures 
 
 - No colours in the main scene: only white lines, white glass and white light on the dark background.
 - Simple rose window. First version: one ring, one window per part. Components are not drawn; the info panel lists them.
-- Supports stand on one side of the building only. Elements of one group stay together and are not spread across the construction.
+- Elements of one group stay together and are not spread across the construction.
+
+### Construction (replaces the older placement rules above)
+
+- Round end (choir, apse, ambulatory, chapels) = the project itself. One chapel = one part. The core stands in the middle.
+- Supports = third-party services. They start at the sides of the ambulatory, only around the round end. Each leans on the chapel of the part it supports. This replaces "one side only".
+- Rose window at the opposite end, where the entrance is. The entrance = Overview: a guided walk that shows new users the structure and the essentials.
+- Processing stays on the floor of the nave. People stand one level above it, on the gallery (triforium): business and customers along the nave, the dev team around the ambulatory.
+- Columns no longer mean project parts; chapels do.
+
+### Versions
+
+- The page has a menu with all versions. The latest is always selected first. Earlier ones are only to look at: never add a way to roll back.
+- After a change that Artem should be able to compare: `sh gothic/versions/save.sh <number> <commit>` for the version that was live before, then add a line for the new one in `versions/menu.js`. Never edit the frozen copies.
 
 ## Not decided yet
 
 - People as simplified sculptures: an idea, form not chosen.
-- First version, not confirmed yet: the rose above the input windows in the front; filters as pointed panes between the columns; the person at the check as a small figure; light that becomes more ordered after each filter; the way back under the beams.
-- How the columns work as navigation in the main scene. There they are only drawn; see the study below.
-- What the output looks like. For now the light leaves at the back.
+- First version, not confirmed yet: the rose above the input windows in the front; filters as pointed panes between the columns; the person at the check as a small figure; business on the N side and customers on the S side; contractors counted in the dev team; each team member in front of a part they work on; the order of the chapels; the ring as the form of the core; the door below the windows; light that becomes more ordered after each filter; the way back under the beams.
+- What the output looks like. For now the light ends at the core.
 - Only the first pipeline in the data is drawn.
-- Where people, AI agents and tasks live. The data is ready, but they are not drawn.
+- Where AI agents and tasks live. The data is ready, but they are not drawn.
 - More open questions and unconfirmed suggestions are on the Notion page linked in `README.md`.
 
 ## Study: nine compositions (2026-12-26)
