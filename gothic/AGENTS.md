@@ -99,3 +99,7 @@ Small parts that act as one thing are one element, in all detail levels (`MERGED
 
 - 5 Gable = title or logo of the project (idea).
 - 27 Flying buttress with its buttress = third-party services (confirmed again).
+
+### Sides of the building (2026-12-27)
+
+Artem refers to sides by compass direction. The altar traditionally points east: **W** = main front (+z), **E** = apse and altar (-z), **S** = +x, **N** = -x. When you walk in through the front, north is on the left and south on the right.

@@ -4,7 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { PARTS, GROUPS, LEVELS, MERGED } from './parts.js';
+import { PARTS, GROUPS, LEVELS, MERGED, SIDES } from './parts.js';
 import { buildModel } from './model.js';
 import { buildBasic, buildMedium } from './simple.js';
 
@@ -20,7 +20,7 @@ const CONFIG = {
   line: { group: 0.8, dimmed: 0.1 }, areaActive: 0.38, guide: 0.13,
   fov: 28, axis: -0.6,
   views: { // direction of the camera, half width and half height that must fit
-    '3D': [[0.95, 0.5, 1], 15, 13.5], Front: [[0, 0.02, 1], 10.5, 12], Side: [[1, 0.02, 0], 16, 12], Plan: [[0, 1, 0.0001], 10.5, 16.5],
+    '3D': [[0.95, 0.5, 1], 17, 14], 'Front (W)': [[0, 0.02, 1], 14, 12], 'Side (S)': [[1, 0.02, 0], 20.5, 12], Plan: [[0, 1, 0.0001], 14, 21],
   },
 };
 const $ = id => document.getElementById(id), stage = $('stage');
@@ -65,9 +65,26 @@ const guides = Object.fromEntries(Object.entries(models).filter(([, m]) => m.gui
   const g = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(toSegments(m.guide.lines), 3)), new THREE.LineBasicMaterial({ color: CONFIG.ink, transparent: true, opacity: CONFIG.guide, depthWrite: false }));
   scene.add(g); return [k, g];
 }));
+// Compass: a letter on the ground at each side, with a short line to the building
+const sides = SIDES.map(s => {
+  const e = document.createElement('div'); e.className = 'side'; $('labels').before(e);
+  return { ...s, e, at: new THREE.Vector3(s.to[0], -0.6, s.to[1]) };
+});
+scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(SIDES.flatMap(s => [s.from, s.from.map((v, i) => v + (s.to[i] - v) * 0.68)].map(([x, z]) => new THREE.Vector3(x, -0.6, z)))), new THREE.LineBasicMaterial({ color: CONFIG.ink, transparent: true, opacity: 0.45 })));
+function compass() {
+  v.copy(camera.position).sub(controls.target).normalize();
+  const { x, z } = v;
+  for (const s of sides) {
+    const toward = (x * (Math.abs(s.to[0]) > 1 ? Math.sign(s.to[0]) : 0) + z * (Math.abs(s.to[1]) > 1 ? Math.sign(s.to[1]) : 0)); // -1 = exactly behind the building
+    v.copy(s.at).project(camera);
+    s.e.style.opacity = toward < -0.97 ? 0 : 1; // the far letter would cover the near one
+    s.e.style.transform = `translate(${((v.x + 1) / 2 * innerWidth).toFixed(1)}px, ${((1 - v.y) / 2 * innerHeight).toFixed(1)}px) translate(-50%, -50%)`;
+  }
+}
 const STATE = { decided: 'In our interface', idea: 'In our interface', free: 'In our interface' };
 function write() {
   items.forEach(it => { it.label.innerHTML = `<b>${it.n}</b><span>${it[lang]}${detail === 'basic' && it.id in LEVELS ? `<em>${lang === 'en' ? 'level' : 'рівень'} ${LEVELS[it.id]}</em>` : ''}</span>`; it.label.setAttribute('aria-label', `${it.n}. ${it[lang]}`); it.w = 0; });
+  sides.forEach(s => { s.e.textContent = s[lang]; });
   $('lang').textContent = lang === 'en' ? 'Українською' : 'English';
   apply();
 }
@@ -211,6 +228,6 @@ renderer.setAnimationLoop(() => {
     it.fill.opacity += (it.goalFill - it.fill.opacity) * f; it.fill.color.lerp(it.tint, f);
   }
   renderer.render(scene, camera);
-  layout(first); first = false;
+  layout(first); compass(); first = false;
 });
 window.__anatomy = { items, setDetail, select, setView, setGroup };

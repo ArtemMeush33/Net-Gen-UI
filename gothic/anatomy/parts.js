@@ -4,6 +4,14 @@
 const p = (id, group, en, uk, what, state = 'free', ours = 'Free. Nothing is placed here yet.') => ({ id, group, en, uk, what, state, ours });
 
 export const GROUPS = { front: 'Front', space: 'Spaces', wall: 'Wall', support: 'Supports' };
+// Sides of the building. The altar traditionally points east, so the main front (+z) is west.
+// from = edge of the building, to = place of the letter on the ground [x, z]
+export const SIDES = [
+  { en: 'W', uk: 'Зх', from: [0, 15.2], to: [0, 18.4] },
+  { en: 'E', uk: 'Сх', from: [0, -17.6], to: [0, -20.2] },
+  { en: 'S', uk: 'Пд', from: [10.2, -0.5], to: [13, -0.5] },
+  { en: 'N', uk: 'Пн', from: [-10.2, -0.5], to: [-13, -0.5] },
+];
 // Levels of the building from bottom to top, shown in the Basic view. Everything else stands on the floor, level 1
 export const LEVELS = { crypt: -1, foundation: 0, triforium: 2, clerestory: 3, vault: 4 };
 // Parts that act as one thing are one element (Artem, 2026-12-27): small part -> the element it belongs to.
