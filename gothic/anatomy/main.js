@@ -13,7 +13,7 @@ const CONFIG = {
   // Detail switch. line, area = opacity; center = height the camera looks at; fit = share of the full height
   detail: {
     basic: { name: 'Basic', build: buildBasic, line: 0.6, area: 0.07, width: 1.3, center: 3.4, fit: 0.78 },
-    medium: { name: 'Medium', build: buildMedium, line: 0.5, area: 0.05, width: 1.3, center: 4.2, fit: 0.8 },
+    medium: { name: 'Medium', build: buildMedium, line: 0.5, area: 0.05, width: 1.3, center: 5, fit: 0.86 },
     advanced: { name: 'Advanced', build: buildModel, line: 0.34, area: 0.05, width: 1.1, center: 5.6, fit: 1 },
   },
   firstDetail: 'medium',

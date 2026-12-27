@@ -78,7 +78,7 @@ A switch in the model shows three levels. A part has the same number in all of t
 
 - **Basic** (`simple.js`): only horizontal surfaces, one above another. Level -1 crypt, 0 foundation, 1 floor with its spaces, 2 triforium gallery, 3 clerestory, 4 vault.
 - **Medium** (`simple.js`): parts we are likely to use: rows of columns, windows, main hall (nave), side rooms, main front, rose, gallery, supports, foundation. No roof, towers or small details. Artem named the columns, windows, main hall and side rooms; Claude added the rest because they are decided or an idea already.
-- **Advanced** (`model.js`): the full building, 21 elements.
+- **Advanced** (`model.js`): the full building, 22 elements.
 - When a part is decided, make sure it is in Medium.
 
 ### Merged elements (Artem, 2026-12-27)
@@ -86,5 +86,10 @@ A switch in the model shows three levels. A part has the same number in all of t
 Small parts that act as one thing are one element, in all detail levels (`MERGED` in `parts.js`). Numbers did not change, so there are gaps. If Artem uses an old number, he means the element it belongs to.
 
 - 27 Flying buttress = 27 + 28 buttress + 29 pinnacle. Asked for by Artem.
-- Chosen by Claude after his "groups of elements", not confirmed: 1 Main front (+ 2 portal, 4 tower), 6 Roof (+ 5 gable, 7 spire), 12 Choir (+ 16 altar), 21 Clerestory (+ 23 tracery), 25 Vault (+ 24 rib, 26 keystone).
-- Kept apart, because they already have their own meaning: 3 rose, 18 column, 22 window.
+- Chosen by Claude after his "groups of elements", not confirmed: 1 Main front (+ 2 portal, 4 tower), 6 Roof (+ 7 spire), 12 Choir (+ 16 altar), 21 Clerestory (+ 23 tracery), 25 Vault (+ 24 rib, 26 keystone).
+- Kept apart, because they already have their own meaning: 3 rose, 5 gable, 18 column, 22 window.
+
+### What goes where (Artem's ideas, 2026-12-27)
+
+- 5 Gable = title or logo of the project (idea).
+- 27 Flying buttress with its buttress = third-party services (confirmed again).

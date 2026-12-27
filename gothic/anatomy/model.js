@@ -111,7 +111,7 @@ export function buildModel() {
   const gable = (p, u) => { const l = p.clone().addScaledVector(u, -n), r = p.clone().addScaledVector(u, n); add('gable', [l, p.clone().setY(M.ridge + 0.3), r, l], ring(p.clone().setY(M.eaves + 1), 0.45, u, Y, 24)); };
   gable(V(0, M.eaves, F), X);
   both(s => gable(V(s * arm, M.eaves, -0.5), Z));
-  at('gable', arm, 11.6, -0.5);
+  at('gable', 0.9, 12, F);
 
   // Roof and spire; side walls of the transept
   both(s => {

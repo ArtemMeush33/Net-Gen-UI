@@ -79,6 +79,7 @@ export function buildMedium() {
   // Main front: outline, rose and input windows
   add('facade', [V(-a, 0, F), V(-a, 4.7, F), V(-n, M.spring, F), ...arch(top(-n, F), top(n, F), rise, 12), V(n, M.spring, F), V(a, 4.7, F), V(a, 0, F), V(-a, 0, F)]);
   at('facade', a, 3.6, F);
+  add('gable', [V(-n, M.spring, F), V(0, 13, F), V(n, M.spring, F)], [V(-1.25, 9.95, F), V(1.25, 9.95, F)]); at('gable', 0.6, 11.5, F);
   const c = V(0, 6.6, F), Y = V(0, 1, 0);
   add('rose', ring(c, 1.75, X, Y, 64), ring(c, 0.4, X, Y, 24));
   for (let i = 0; i < 8; i++) { const t = Math.PI / 8 + i * Math.PI / 4, d = V(Math.cos(t), Math.sin(t), 0); add('rose', [c.clone().addScaledVector(d, 0.4), c.clone().addScaledVector(d, 1.75)]); }
