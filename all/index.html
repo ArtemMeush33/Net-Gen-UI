@@ -8,47 +8,59 @@
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #0f1216; color: #eceef1; font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; }
   body { display: flex; flex-direction: column; }
-  nav { flex: none; display: flex; overflow-x: auto; scrollbar-width: none; background: #181c22; padding: env(safe-area-inset-top, 0px) 8px 0; border-bottom: 1px solid #39404a; }
-  nav::-webkit-scrollbar { display: none; }
-  nav a { flex: none; padding: 12px 12px 10px; color: #b4bac3; text-decoration: none; border-bottom: 2px solid transparent; }
-  nav a:hover { color: #fff; }
-  nav a[aria-current] { color: #fff; border-color: #f2b632; }
-  nav a:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
-  nav i { flex: none; width: 1px; margin: 10px 6px; background: #39404a; }
+  header { flex: none; display: flex; align-items: center; background: #181c22; padding-top: env(safe-area-inset-top, 0px); border-bottom: 1px solid #39404a; }
+  #menu { font: inherit; font-size: 14px; color: inherit; background: none; border: 0; cursor: pointer; display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 16px; }
+  #menu:hover, #menu[aria-expanded="true"] { background: #2a2f37; }
+  #menu svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.6; }
+  #shade { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); z-index: 1; }
+  nav { position: fixed; z-index: 2; left: 0; top: calc(45px + env(safe-area-inset-top, 0px)); width: min(300px, 100vw); max-height: calc(100% - 45px); overflow-y: auto; box-sizing: border-box; background: #181c22; border: solid #39404a; border-width: 0 1px 1px 0; padding: 4px 0 12px; font-size: 14px; }
+  nav h2 { margin: 14px 16px 4px; font-size: 12px; font-weight: 400; color: #a7adb6; }
+  nav a { display: block; padding: 10px 16px 10px 13px; color: #eceef1; text-decoration: none; border-left: 3px solid transparent; }
+  nav a:hover { background: #2a2f37; }
+  nav a[aria-current] { border-color: #f2b632; background: #23282f; }
+  :focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+  [hidden] { display: none !important; }
   iframe { flex: 1; min-height: 0; width: 100%; border: 0; display: block; }
 </style>
 </head>
 <body>
-<nav aria-label="Prototypes"></nav>
+<header><button id="menu" aria-expanded="false" aria-controls="list"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 4h16M1 9h16M1 14h16"/></svg><span></span></button></header>
+<div id="shade" hidden></div>
+<nav id="list" aria-label="Prototypes" hidden></nav>
 <iframe title="Prototype" allow="camera; fullscreen"></iframe>
 <script>
 // One page for all prototypes. Every prototype keeps its own folder and code; this page shows it in a frame.
-// To add a prototype: add a line here, and the redirect line in the <head> of its page (see AGENTS.md, "One page with tabs").
-// null = a divider between directions.
+// To add a prototype: add a line here, and the redirect line in the <head> of its page (see AGENTS.md, "One page with a menu").
+// A line with one word is a heading in the menu.
 const TABS = [
   ['platonic', 'Platonic Solids', '../'],
-  null,
-  ['cathedral', 'Cathedral', '../gothic/'],
+  ['Cathedral'],
+  ['cathedral', 'Cathedral model', '../gothic/'],
   ['parts', 'Cathedral parts', '../gothic/anatomy/'],
   ['compositions', '9 compositions', '../gothic/compositions/'],
   ['linear', '9 linear variants', '../gothic/compositions/nave/'],
-  null,
+  ['Experiments'],
   ['experiments', '9 experiments', '../prototypes/'],
   ['scores', 'Scores', '../prototypes/assessment/'],
   ['study-1', 'First study', '../prototypes/study-1/'],
 ];
-const tabs = TABS.filter(Boolean), nav = document.querySelector('nav'), frame = document.querySelector('iframe');
+const tabs = TABS.filter(t => t.length > 1), nav = document.querySelector('nav'), menu = document.querySelector('#menu'), shade = document.querySelector('#shade'), frame = document.querySelector('iframe');
 const folder = url => new URL(url, location.href).pathname.replace(/[^/]*$/, ''); // path without the file name
 for (const t of TABS) {
-  if (!t) { nav.append(document.createElement('i')); continue; }
+  if (t.length === 1) { const h = document.createElement('h2'); h.textContent = t[0]; nav.append(h); continue; }
   const a = document.createElement('a');
-  a.href = '#' + t[0]; a.textContent = t[1]; a.dataset.id = t[0]; nav.append(a);
+  a.href = '#' + t[0]; a.textContent = t[1]; a.dataset.id = t[0]; a.onclick = () => toggle(false); nav.append(a);
 }
+function toggle(on) { nav.hidden = shade.hidden = !on; menu.setAttribute('aria-expanded', String(on)); if (on) (nav.querySelector('[aria-current]') || nav.querySelector('a')).focus(); }
+menu.onclick = () => toggle(nav.hidden);
+shade.onclick = () => toggle(false);
+addEventListener('keydown', e => { if (e.key === 'Escape' && !nav.hidden) { toggle(false); menu.focus(); } });
 function mark(id) {
   for (const a of nav.querySelectorAll('a')) {
-    if (a.dataset.id === id) { a.setAttribute('aria-current', 'page'); a.scrollIntoView({ inline: 'center', block: 'nearest' }); } else a.removeAttribute('aria-current');
+    if (a.dataset.id === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
-  document.title = tabs.find(t => t[0] === id)[1] + ' · New Gen UI';
+  const name = tabs.find(t => t[0] === id)[1];
+  menu.querySelector('span').textContent = name; document.title = name + ' · New Gen UI';
 }
 function open() { // the address is #tab or #tab?settings
   const [id, query] = location.hash.slice(1).split('?'), tab = tabs.find(t => t[0] === id) || tabs[0];
@@ -59,7 +71,7 @@ frame.addEventListener('load', () => { // a link inside a prototype can open ano
   try {
     const here = folder(frame.contentWindow.location.href), tab = tabs.find(t => folder(t[2]) === here);
     if (tab && location.hash.slice(1).split('?')[0] !== tab[0]) { history.replaceState(null, '', '#' + tab[0]); mark(tab[0]); }
-    frame.contentWindow.focus();
+    if (nav.hidden) frame.contentWindow.focus();
   } catch {}
 });
 addEventListener('hashchange', open);

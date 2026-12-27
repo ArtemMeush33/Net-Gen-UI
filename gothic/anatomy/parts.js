@@ -3,7 +3,9 @@
 // ours = what New Gen UI places there. state: decided | idea | free
 const p = (id, group, en, uk, what, state = 'free', ours = 'Free. Nothing is placed here yet.') => ({ id, group, en, uk, what, state, ours });
 
-export const GROUPS = { front: 'Front and top', space: 'Spaces', wall: 'Inside: wall and vault', support: 'Supports and base' };
+export const GROUPS = { front: 'Front', space: 'Spaces', wall: 'Wall', support: 'Supports' };
+// Levels of the building from bottom to top, shown in the Basic view. Everything else stands on the floor, level 1
+export const LEVELS = { crypt: -1, foundation: 0, triforium: 2, clerestory: 3, vault: 4 };
 export const PARTS = [
   p('facade', 'front', 'Main front', 'Головний фасад', 'The main face of the building, where people arrive.', 'decided', 'The one surface that holds all data inputs.'),
   p('portal', 'front', 'Portal', 'Портал', 'The large entrance door, inside a deep pointed arch.'),

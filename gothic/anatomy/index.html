@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>if (self === top && !/solo/.test(location.search)) location.replace("../../all/#parts" + location.search) // open inside the page with tabs</script>
+<script>if (self === top && !/solo/.test(location.search)) location.replace("../../all/#parts" + location.search) // open inside the page with the menu</script>
 <meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cathedral: names of the parts</title>
@@ -22,12 +22,15 @@
   :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   .label { position: fixed; left: 0; top: 0; min-height: 0; padding: 2px 6px; border: 0; font-size: 13px; line-height: 20px; }
   .label b { display: inline-block; min-width: 20px; margin-right: 6px; font-weight: 500; color: #a7adb6; text-align: right; }
+  .label em { font-style: normal; color: #a7adb6; margin-left: 8px; }
+  .label.on em { color: inherit; }
   .label.on { background: #f2b632; color: #0f1216; z-index: 2; }
   .label.on b { color: inherit; }
   .label.dim { opacity: .5; }
   header { position: fixed; z-index: 3; left: 16px; right: 16px; top: calc(16px + env(safe-area-inset-top, 0px)); display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; pointer-events: none; }
   header > * { pointer-events: auto; }
-  h1 { margin: 0; font-size: 20px; font-weight: 500; line-height: 1.25; }
+  h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  [hidden] { display: none; }
   .row { display: flex; }
   .row button + button { border-left: 0; }
   #links { margin-left: auto; display: flex; gap: 6px; }
@@ -40,18 +43,12 @@
   #ours b[data-state="idea"] { border-color: #f2b632; color: #f2b632; }
   #ours:empty { display: none; }
   #step { float: right; display: flex; gap: 6px; margin-left: 10px; }
-  @media (max-width: 1000px) and (min-width: 760px) { #card { width: calc(100vw - 420px); } }
-  @media (max-width: 759px) {
-    #card { left: 16px; right: 16px; width: auto; transform: none; }
-    #links { margin-left: 0; }
-    h1 { display: none; }
-    header { gap: 8px; }
-    #groups { overflow-x: auto; width: 100%; }
-    .label { padding: 0 3px; font-size: 11px; line-height: 17px; border: 1px solid rgba(236, 238, 241, .4); }
-    .label b { min-width: 0; margin: 0; color: inherit; }
-    .label:not(.on) span { display: none; }
-    .label.on b { margin-right: 5px; }
-  }
+  @media (max-width: 999px) { #card { left: 16px; right: 16px; width: auto; transform: none; } header { gap: 8px; } }
+  .phone #groups { overflow-x: auto; max-width: 100%; }
+  .phone .label { padding: 0 3px; font-size: 11px; line-height: 17px; border: 1px solid rgba(236, 238, 241, .4); }
+  .phone .label b { min-width: 0; margin: 0; color: inherit; }
+  .phone .label:not(.on) span { display: none; }
+  .phone .label.on b { margin-right: 5px; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -65,6 +62,7 @@
 <svg id="leaders" aria-hidden="true"></svg>
 <header>
   <h1>Parts of a cathedral</h1>
+  <div id="detail" class="row" role="group" aria-label="Level of detail"></div>
   <div id="views" class="row" role="group" aria-label="View"></div>
   <div id="groups" class="row" role="group" aria-label="Show parts"></div>
   <div id="links"><button id="lang"></button></div>

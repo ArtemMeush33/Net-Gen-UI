@@ -1,37 +1,40 @@
 // Geometry of one typical cathedral. The front looks towards +z, y is up, the floor is y = 0. Lines only.
-// Returns { id: { lines: [points...], areas: [[x, z]...], at: point for the label } }
+// Returns { id: { lines: [points...], areas: [{ pts: [[x, z]...], y }], at: point for the label } }
 import * as THREE from 'three';
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const M = { // main sizes
+export const V = (x, y, z) => new THREE.Vector3(x, y, z);
+export const M = { // main sizes
   nave: 2.5, aisle: 4.9, arm: 9, front: 14, tower: 11,
   rows: [11, 8, 5, 2], choir: [-3, -6, -9], apse: -9,
   arcade: [2.5, 4.4], triforium: [4.9, 6.1], clerestory: [6.4, 9.5], spring: 6.9, vault: 9.9, eaves: 10, ridge: 12.8,
   pier: 7.4, pierTop: 6.6, towerTop: 14.2, ground: -0.6,
 };
 
-function arch(a, b, rise = a.distanceTo(b) * 0.866, n = 9) {
+export function arch(a, b, rise = a.distanceTo(b) * 0.866, n = 9) {
   return Array.from({ length: n * 2 + 1 }, (_, i) => {
     const t = Math.PI / 3 * (i <= n ? i / n : 2 - i / n), x = 1 - Math.cos(t);
     return a.clone().lerp(b, i <= n ? x : 1 - x).setY(a.y + rise * Math.sin(t) / Math.sin(Math.PI / 3));
   });
 }
 // Pointed opening. u = direction of its width (unit vector)
-function opening(base, u, w, h) {
+export function opening(base, u, w, h) {
   const l = base.clone().addScaledVector(u, -w / 2), r = base.clone().addScaledVector(u, w / 2), y = base.y + h - w * 0.866;
   return [l, ...arch(l.clone().setY(y), r.clone().setY(y)), r, l];
 }
-const X = V(1, 0, 0), Z = V(0, 0, 1);
+export const X = V(1, 0, 0), Z = V(0, 0, 1);
 const box = (x0, x1, z0, z1, y0, y1) => { const c = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]; return [y0, y1].map(y => [...c, c[0]].map(([x, z]) => V(x, y, z))).concat(c.map(([x, z]) => [V(x, y0, z), V(x, y1, z)])); };
 const pyramid = (x, z, r, y0, y1) => { const c = [[-r, -r], [r, -r], [r, r], [-r, r]].map(([a, b]) => V(x + a, y0, z + b)); return [[...c, c[0]], ...c.map(p => [p, V(x, y1, z)])]; };
-const ring = (c, r, u, v, n = 48) => Array.from({ length: n + 1 }, (_, i) => c.clone().addScaledVector(u, Math.cos(i / n * Math.PI * 2) * r).addScaledVector(v, Math.sin(i / n * Math.PI * 2) * r));
-const round = (r, deg, y = 0) => V(Math.cos(deg * Math.PI / 180) * r, y, M.apse - Math.sin(deg * Math.PI / 180) * r); // around the apse
+export const ring = (c, r, u, v, n = 48) => Array.from({ length: n + 1 }, (_, i) => c.clone().addScaledVector(u, Math.cos(i / n * Math.PI * 2) * r).addScaledVector(v, Math.sin(i / n * Math.PI * 2) * r));
+export const round = (r, deg, y = 0) => V(Math.cos(deg * Math.PI / 180) * r, y, M.apse - Math.sin(deg * Math.PI / 180) * r); // around the apse
 
+export const half = (r, k = 24) => Array.from({ length: k + 1 }, (_, i) => { const p = round(r, i / k * 180); return [p.x, p.z]; }); // half circle around the apse
+
+// ADVANCED: every part
 export function buildModel() {
   const E = {};
   const el = id => (E[id] ||= { lines: [], areas: [], at: null });
   const add = (id, ...lines) => el(id).lines.push(...lines);
-  const area = (id, ...pts) => { el(id).areas.push(pts); add(id, [...pts, pts[0]].map(([x, z]) => V(x, 0, z))); };
+  const area = (id, ...pts) => { el(id).areas.push({ pts, y: 0 }); add(id, [...pts, pts[0]].map(([x, z]) => V(x, 0, z))); };
   const at = (id, x, y, z) => { el(id).at = V(x, y, z); };
   const both = f => [-1, 1].forEach(f);
   const { nave: n, aisle: a, arm, front: F } = M, spans = [[11, 8], [8, 5], [5, 2], [-3, -6], [-6, -9]];
@@ -42,7 +45,6 @@ export function buildModel() {
   both(s => area('transept', [s * n, 2], [s * arm, 2], [s * arm, -3], [s * n, -3])); at('transept', 7.2, 0, -0.5);
   area('crossing', [-n, 2], [n, 2], [n, -3], [-n, -3]); at('crossing', 0, 0, -0.5);
   area('choir', [-n, -3], [n, -3], [n, -9], [-n, -9]); at('choir', 1.2, 0, -5);
-  const half = (r, k = 24) => Array.from({ length: k + 1 }, (_, i) => { const p = round(r, i / k * 180); return [p.x, p.z]; });
   area('apse', ...half(n)); at('apse', 0, 0, -10.8);
   area('ambulatory', [a, -3], ...half(a), [-a, -3], [-n, -3], ...half(n).reverse(), [n, -3]); at('ambulatory', -3.7, 0, -7.5);
   for (const d of [36, 90, 144]) {
@@ -85,7 +87,7 @@ export function buildModel() {
   at('rib', 1.25, 9.2, 10.2); at('vault', -1.2, 9.4, 3.5); at('keystone', 0, M.vault, 6.5);
 
   // One bay as an example
-  add('bay', ...box(-n, n, 5, 8, 0, M.spring)); el('bay').areas.push([[-n, 8], [n, 8], [n, 5], [-n, 5]]); at('bay', -n, 3.2, 5);
+  add('bay', ...box(-n, n, 5, 8, 0, M.spring)); el('bay').areas.push({ pts: [[-n, 8], [n, 8], [n, 5], [-n, 5]], y: 0 }); at('bay', -n, 3.2, 5);
 
   // Main front: towers, portals, rose, gable
   both(s => {

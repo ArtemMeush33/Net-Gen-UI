@@ -71,3 +71,12 @@ Inside `gothic/`, this file replaces the root `AGENTS.md` for geometry, figures 
 - `anatomy/parts.js` is the vocabulary. The number is the position in the list: never reorder, add new parts at the end.
 - Each part has `state` (decided, idea, free) and `ours` (what New Gen UI places there). When Artem decides something, update it here.
 - `anatomy/model.js`: geometry. `anatomy/main.js`: labels, views, selection.
+
+### Detail levels (Artem, 2026-12-27)
+
+A switch in the model shows three levels. A part has the same number in all of them.
+
+- **Basic** (`simple.js`): only horizontal surfaces, one above another. Level -1 crypt, 0 foundation, 1 floor with its spaces, 2 triforium gallery, 3 clerestory, 4 vault.
+- **Medium** (`simple.js`): parts we are likely to use: rows of columns, windows, main hall (nave), side rooms, main front, rose, gallery, supports, foundation. No roof, towers or small details. Artem named the columns, windows, main hall and side rooms; Claude added the rest because they are decided or an idea already.
+- **Advanced** (`model.js`): all 31 parts.
+- When a part is decided, make sure it is in Medium.
