@@ -4,7 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { PARTS, GROUPS, LEVELS } from './parts.js';
+import { PARTS, GROUPS, LEVELS, MERGED } from './parts.js';
 import { buildModel } from './model.js';
 import { buildBasic, buildMedium } from './simple.js';
 
@@ -37,13 +37,14 @@ const models = Object.fromEntries(Object.entries(CONFIG.detail).map(([k, d]) => 
 const svg = $('leaders');
 let lang = 'en', group = null, hover = null, picked = null, view = '3D', detail = CONFIG.firstDetail, goal = null;
 const toSegments = lines => lines.flatMap(p => p.slice(1).flatMap((q, k) => [...p[k].toArray(), ...q.toArray()]));
-const items = PARTS.map((part, i) => {
+const items = PARTS.map((part, i) => ({ ...part, n: i + 1, includes: PARTS.filter(p => MERGED[p.id] === part.id) })).filter(p => !MERGED[p.id]).map(part => {
   const material = new LineMaterial({ color: CONFIG.ink, linewidth: 1.1, transparent: true, opacity: 0, depthWrite: false });
   const fill = new THREE.MeshBasicMaterial({ color: CONFIG.ink, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
   const sets = {}; // the drawing of this part in each detail level; a part can be missing in a simple one
   for (const k in models) {
-    const m = models[k][part.id];
-    if (!m) continue;
+    const own = [part, ...part.includes].map(p => models[k][p.id]).filter(Boolean); // the element with its small parts
+    if (!models[k][part.id]) continue;
+    const m = { lines: own.flatMap(o => o.lines), areas: own.flatMap(o => o.areas), at: models[k][part.id].at };
     const line = new LineSegments2(new LineSegmentsGeometry().setPositions(toSegments(m.lines)), material);
     const floors = m.areas.map(({ pts, y }) => new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z)))).rotateX(-Math.PI / 2).translate(0, y, 0), fill));
     scene.add(line, ...floors);
@@ -56,7 +57,7 @@ const items = PARTS.map((part, i) => {
   $('labels').appendChild(label);
   const leader = document.createElementNS('http://www.w3.org/2000/svg', 'path'), dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
   dot.setAttribute('r', 2.5); svg.append(leader, dot);
-  const it = { ...part, n: i + 1, sets, material, fill, label, leader, dot, side: 0, x: null, y: null };
+  const it = { ...part, sets, material, fill, label, leader, dot, side: 0, x: null, y: null };
   Object.values(sets).forEach(s => [s.line, ...s.floors].forEach(o => { o.userData.it = it; }));
   return it;
 });
@@ -87,6 +88,7 @@ function apply() {
   $('name').textContent = mark ? `${mark.n}. ${mark.en}` : 'Choose a part';
   $('uk').textContent = mark ? mark.uk + (detail === 'basic' ? ` · level ${LEVELS[mark.id] ?? 1}` : '') : '';
   $('what').textContent = mark ? mark.what : 'Click a name or a line in the model. Use the numbers when you talk to Claude: "in 9 we place…"';
+  $('has').textContent = mark && mark.includes.length ? `Includes: ${mark.includes.map(p => `${p.en.toLowerCase()} (${p.uk.toLowerCase()})`).join(', ')}` : '';
   $('ours').innerHTML = mark ? `<b data-state="${mark.state}">${STATE[mark.state]}</b> ${mark.ours}` : '';
 }
 const setHover = it => { if (it !== hover) { hover = it; apply(); } };
@@ -129,7 +131,7 @@ ray.params.Line2 = { threshold: 6 };
 function pick(e) { // lines first, then the floor of a space
   mouse.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2);
   ray.setFromCamera(mouse, camera);
-  const list = items.filter(shown), hit = ray.intersectObjects(list.map(i => i.sets[detail].line), false).filter(h => detail !== 'advanced' || !['facade', 'bay'].includes(h.object.userData.it.id))[0]
+  const list = items.filter(shown), hit = ray.intersectObjects(list.map(i => i.sets[detail].line), false).filter(h => detail !== 'advanced' || h.object.userData.it.id !== 'bay')[0]
     || ray.intersectObjects(list.filter(i => i.group === 'space').flatMap(i => i.sets[detail].floors), false)[0];
   return hit ? hit.object.userData.it : null;
 }

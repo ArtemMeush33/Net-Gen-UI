@@ -41,7 +41,8 @@
   #ours b { font-weight: 500; padding: 1px 5px; margin-right: 4px; border: 1px solid #a7adb6; color: #a7adb6; }
   #ours b[data-state="decided"] { background: #f2b632; border-color: #f2b632; color: #0f1216; }
   #ours b[data-state="idea"] { border-color: #f2b632; color: #f2b632; }
-  #ours:empty { display: none; }
+  #has { color: #a7adb6; }
+  #has:empty, #ours:empty { display: none; }
   #step { float: right; display: flex; gap: 6px; margin-left: 10px; }
   @media (max-width: 999px) { #card { left: 16px; right: 16px; width: auto; transform: none; } header { gap: 8px; } }
   .phone #groups { overflow-x: auto; max-width: 100%; }
@@ -70,7 +71,7 @@
 <div id="labels"></div>
 <section id="card" aria-live="polite">
   <div id="step"><button id="prev" aria-label="Previous part">←</button><button id="next" aria-label="Next part">→</button></div>
-  <h2 id="name"></h2><span id="uk" lang="uk"></span><p id="what"></p><p id="ours"></p>
+  <h2 id="name"></h2><span id="uk" lang="uk"></span><p id="what"></p><p id="has"></p><p id="ours"></p>
 </section>
 <script type="module" src="./main.js"></script>
 </body>
