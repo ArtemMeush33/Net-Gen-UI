@@ -31,17 +31,17 @@
 <script>
 // One page for all prototypes. Every prototype keeps its own folder and code; this page shows it in a frame.
 // To add a prototype: add a line here, and the redirect line in the <head> of its page (see AGENTS.md, "One page with a menu").
-// A line with one word is a heading in the menu.
+// A line with one text is a heading in the menu.
 const TABS = [
   ['platonic', 'Platonic Solids', '../'],
   ['Cathedral'],
-  ['cathedral', 'Cathedral model', '../gothic/'],
-  ['parts', 'Cathedral parts', '../gothic/anatomy/'],
+  ['cathedral', 'Cathedral prot 1', '../gothic/'],
+  ['parts', 'Cath construction', '../gothic/anatomy/'],
+  ['3x3 compositions'],
   ['compositions', '9 compositions', '../gothic/compositions/'],
   ['linear', '9 linear variants', '../gothic/compositions/nave/'],
-  ['Experiments'],
   ['experiments', '9 experiments', '../prototypes/'],
-  ['scores', 'Scores', '../prototypes/assessment/'],
+  ['scores', 'Scores of the 9 experiments', '../prototypes/assessment/'],
   ['study-1', 'First study', '../prototypes/study-1/'],
 ];
 const tabs = TABS.filter(t => t.length > 1), nav = document.querySelector('nav'), menu = document.querySelector('#menu'), shade = document.querySelector('#shade'), frame = document.querySelector('iframe');

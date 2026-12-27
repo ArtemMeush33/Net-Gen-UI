@@ -46,6 +46,7 @@ Artem got lost between many links, so all prototypes open in one page: `all/inde
 
 - Each prototype keeps its own folder and code. This page shows it in a frame, so directions stay independent.
 - Every prototype page has one redirect line in its `<head>`: opened directly, it goes to this page with the right prototype. Add `?solo` to an address to skip this (for tests).
+- Names chosen by Artem (2026-12-27): `gothic/` is "Cathedral prot 1", `gothic/anatomy/` is "Cath construction". All 3x3 grids are in one menu group, "3x3 compositions"; put new grids there.
 - New prototype: add it to `TABS` in `all/index.html` and copy the redirect line. Do not add links between prototypes; the menu does that.
 - Give Artem one link: https://artemmeush33.github.io/Net-Gen-UI/all/
 
