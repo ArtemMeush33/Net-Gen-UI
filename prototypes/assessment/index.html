@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>if (self === top && !/solo/.test(location.search)) location.replace("../../all/#scores" + location.search) // open inside the page with tabs</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Experiment scores</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -55,7 +56,6 @@
 <main>
   <header>
     <div><h1>Which experiment suits which project?</h1><p class="muted">Scores 0 to 100. Click a score to see that project inside that experiment.</p></div>
-    <a class="btn" href="../">Nine experiments</a>
   </header>
   <div class="cols">
     <div class="scroll"><table id="scores"></table></div>

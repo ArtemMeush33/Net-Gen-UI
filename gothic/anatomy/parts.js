@@ -1,0 +1,39 @@
+// The parts of a typical Gothic cathedral. The number is the position in this list: Artem and Claude use it to point at a part,
+// so never reorder; add new parts at the end.
+// ours = what New Gen UI places there. state: decided | idea | free
+const p = (id, group, en, uk, what, state = 'free', ours = 'Free. Nothing is placed here yet.') => ({ id, group, en, uk, what, state, ours });
+
+export const GROUPS = { front: 'Front and top', space: 'Spaces', wall: 'Inside: wall and vault', support: 'Supports and base' };
+export const PARTS = [
+  p('facade', 'front', 'Main front', 'Головний фасад', 'The main face of the building, where people arrive.', 'decided', 'The one surface that holds all data inputs.'),
+  p('portal', 'front', 'Portal', 'Портал', 'The large entrance door, inside a deep pointed arch.'),
+  p('rose', 'front', 'Rose window', 'Вікно-роза', 'The large round window with a pattern that grows from the centre.', 'decided', 'Quick overview: what the project consists of. One window = one project part.'),
+  p('tower', 'front', 'Tower', 'Вежа', 'Two tall towers frame the front. They hold the bells.'),
+  p('gable', 'front', 'Gable', 'Щипець', 'The triangle that closes the end of the roof.'),
+  p('roof', 'front', 'Roof', 'Дах', 'The steep outer roof. It protects the stone vault below.'),
+  p('spire', 'front', 'Spire', 'Шпиль', 'The thin point above the crossing, the highest part.'),
+  p('nave', 'space', 'Nave', 'Центральна нава', 'The long, high main space from the front to the crossing.', 'decided', 'The line of processing: modules stand one after another.'),
+  p('aisle', 'space', 'Side aisle', 'Бічна нава', 'Lower spaces along both sides of the nave.'),
+  p('transept', 'space', 'Transept', 'Трансепт', 'The cross arm. It gives the plan the shape of a cross.', 'idea', 'Idea, not confirmed: data that needs a person steps aside here (variant 1.9).'),
+  p('crossing', 'space', 'Crossing', 'Середохрестя', 'The square where the nave and the transept meet.'),
+  p('choir', 'space', 'Choir', 'Хор', 'The space between the crossing and the apse, for priests and singers.'),
+  p('apse', 'space', 'Apse', 'Апсида', 'The half-round end of the main space.', 'idea', 'Idea, not confirmed: the result is collected here (variant 1.8).'),
+  p('ambulatory', 'space', 'Ambulatory', 'Деамбулаторій', 'The path that goes around the choir and the apse.'),
+  p('chapel', 'space', 'Chapel', 'Капела', 'Small separate rooms around the ambulatory.'),
+  p('altar', 'space', 'Altar', 'Вівтар', 'The most important point inside. The whole building leads to it.'),
+  p('bay', 'wall', 'Bay', 'Травея', 'One repeated unit: the space between two pairs of columns. A nave is a row of bays.'),
+  p('column', 'wall', 'Column (pier)', 'Колона (стовп)', 'Carries the arches and the vault.', 'decided', 'Navigation: one column = one project part. A click moves the camera to it.'),
+  p('arcade', 'wall', 'Arcade', 'Аркада', 'Level 1 of the wall: the row of large arches between the nave and the side aisle.'),
+  p('triforium', 'wall', 'Triforium', 'Трифорій', 'Level 2 of the wall: a narrow gallery with small arches.', 'idea', 'Idea: people as simple sculptures stand on the levels of the wall.'),
+  p('clerestory', 'wall', 'Clerestory', 'Клересторій', 'Level 3 of the wall: the row of high windows that lets the light in.'),
+  p('window', 'wall', 'Lancet window', 'Стрілчасте вікно', 'A tall, narrow window with a pointed top.', 'decided', 'Data input: one window = one data source. In our model they stand in the main front.'),
+  p('tracery', 'wall', 'Tracery', 'Масверк', 'The thin stone pattern that divides a window and holds the glass.'),
+  p('rib', 'wall', 'Rib', 'Нервюра', 'Stone arches that carry the vault, like bones.'),
+  p('vault', 'wall', 'Vault', 'Склепіння', 'The curved stone ceiling between the ribs.'),
+  p('keystone', 'wall', 'Keystone', 'Замковий камінь', 'The last stone at the top, where the ribs meet. It locks them together.'),
+  p('flyer', 'support', 'Flying buttress', 'Аркбутан', 'A half arch outside. It takes the push of the vault and leads it away from the wall.', 'decided', 'Third-party services: they stand outside and support the project.'),
+  p('buttress', 'support', 'Buttress', 'Контрфорс', 'The heavy pier outside that the flying buttress leans on.', 'decided', 'Belongs to the third-party service, together with the flying buttress.'),
+  p('pinnacle', 'support', 'Pinnacle', 'Пінакль', 'The small pointed top on a buttress. Its weight makes the buttress stable.'),
+  p('foundation', 'support', 'Foundation', 'Фундамент', 'Carries everything. Mostly hidden under the ground.', 'decided', 'The base structure and all project settings.'),
+  p('crypt', 'support', 'Crypt', 'Крипта', 'A room under the choir.'),
+];

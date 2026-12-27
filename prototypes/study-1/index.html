@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>if (self === top && !/solo/.test(location.search)) location.replace("../../all/#study-1" + location.search) // open inside the page with tabs</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Study 1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,10 +26,6 @@
   .focused #nav { display: flex; }
   #nav button { border: 1px solid var(--edge); border-radius: 2px; padding: 4px 10px; min-height: 32px; }
   #nav button:hover, #roles button:hover { background: rgba(255,255,255,.12); }
-  #main { right: 16px; top: 16px; display: flex; }
-  #main a { padding: 7px 12px; color: inherit; text-decoration: none; }
-  #main a + a { border-left: 1px solid var(--edge); }
-  #main a:hover { background: rgba(255,255,255,.12); }
   #roles { left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; max-width: calc(100vw - 32px); overflow-x: auto; }
   #roles button { padding: 7px 12px; white-space: nowrap; border-right: 1px solid var(--edge); }
   #roles button:last-child { border-right: 0; }
@@ -42,7 +39,6 @@
   #tag span { color: var(--muted); }
   @media (max-width: 700px) {
     #head { width: auto; right: 16px; top: calc(12px + env(safe-area-inset-top,0px)); padding: 10px 12px; }
-    #main { top: auto; bottom: calc(62px + env(safe-area-inset-bottom,0px)); }
     #roles { bottom: calc(12px + env(safe-area-inset-bottom,0px)); }
     .name { font-size: var(--p3); padding: 2px; } .name i { margin-right: 3px; }
   }
@@ -61,7 +57,6 @@
   <h1 id="title"></h1><p id="idea"></p>
   <div id="nav"><button id="prev" aria-label="Previous structure">←</button><button id="next" aria-label="Next structure">→</button><button id="all">Show all nine</button></div>
 </section>
-<nav id="main" class="panel"><a href="../">Current version</a><a href="../../?theme=green">Platonic Solids</a></nav>
 <div id="roles" class="panel" role="group" aria-label="Highlight one type of element"></div>
 <div id="tag" class="panel"></div>
 <script type="module" src="./main.js"></script>

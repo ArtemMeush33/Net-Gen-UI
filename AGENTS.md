@@ -40,6 +40,15 @@ Artem's new main idea: the project is a living organism with a core (heart or br
 - There are three directions: **Platonic Solids** (root), **Cathedral** (`gothic/`) and the **nine experiments** with simplified structures (`prototypes/`).
 - All three show the same project, Tracery (`data/tracery.json`), so solutions can be compared. `gothic/data/` holds an exact copy: always update both.
 
+## One page with tabs (2026-12-27)
+
+Artem got lost between many links, so all prototypes open in one page with tabs: `all/index.html`.
+
+- Each prototype keeps its own folder and code. The tab page shows it in a frame, so directions stay independent.
+- Every prototype page has one redirect line in its `<head>`: opened directly, it goes to the tab page on the right tab. Add `?solo` to an address to skip this (for tests).
+- New prototype: add it to `TABS` in `all/index.html` and copy the redirect line. Do not add links between prototypes; the tabs do that.
+- Give Artem one link: https://artemmeush33.github.io/Net-Gen-UI/all/
+
 ## Separate direction: Cathedral (2026-12-24)
 
 `gothic/` is an independent visual direction with its own code and rules (`gothic/AGENTS.md`). The rules below do not apply there. Never share code between it and the rest of the repo.

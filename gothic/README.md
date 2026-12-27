@@ -11,6 +11,7 @@ A separate visual direction for New Gen UI, inspired by Gothic cathedrals. It is
 - `src/nave.js`: the skeleton: columns, arches, vault ribs
 - `src/pipeline.js`: data as light: input windows, filters, the check loop
 - `src/main.js`: scene, relations, hover and click, camera around the vertical axis
+- `anatomy/`: labelled model of a typical cathedral, with numbered parts
 - `compositions/`: study of nine compositions on a 3x3 grid ([live](https://artemmeush33.github.io/Net-Gen-UI/gothic/compositions/))
 - `compositions/nave/`: second study, nine linear variants of composition 1 ([live](https://artemmeush33.github.io/Net-Gen-UI/gothic/compositions/nave/))
 - `data/tracery.json`: the shared test project

@@ -2,6 +2,8 @@
 
 Three directions show the same IT project, so they can be compared:
 
+**All prototypes in one page with tabs:** https://artemmeush33.github.io/Net-Gen-UI/all/ (every link below opens it too)
+
 - **Platonic Solids** (this folder): https://artemmeush33.github.io/Net-Gen-UI/
 - **Cathedral** (`gothic/`): https://artemmeush33.github.io/Net-Gen-UI/gothic/
 - **Nine experiments** (`prototypes/`): https://artemmeush33.github.io/Net-Gen-UI/prototypes/

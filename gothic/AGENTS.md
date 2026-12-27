@@ -63,3 +63,11 @@ Inside `gothic/`, this file replaces the root `AGENTS.md` for geometry, figures 
 - Variants: 1.1 base, 1.2 parallel lanes that merge, 1.3 funnel, 1.4 overlapping modules, 1.5 open side, 1.6 wide front with free places, 1.7 rose at the end, 1.8 round end (from 4), 1.9 side arms (from 5).
 - Not confirmed: modules as faint glass panes, 1.9 sending data back through a side arm, free windows in 1.6.
 - Waiting for Artem to choose.
+
+## Shared names of the parts (2026-12-27)
+
+`anatomy/` is a typical Gothic cathedral with 31 numbered parts, in English and Ukrainian. Artem uses the names and numbers to say what goes where.
+
+- `anatomy/parts.js` is the vocabulary. The number is the position in the list: never reorder, add new parts at the end.
+- Each part has `state` (decided, idea, free) and `ours` (what New Gen UI places there). When Artem decides something, update it here.
+- `anatomy/model.js`: geometry. `anatomy/main.js`: labels, views, selection.
