@@ -12,7 +12,7 @@ A separate visual direction for New Gen UI, inspired by Gothic cathedrals. It is
 - `src/walk.js`: stops of the Overview walk
 - `versions/`: frozen earlier versions and the menu that opens them, only to look at
 - `src/supports.js`: the flying buttresses (third-party services)
-- `src/nave.js`: the skeleton: columns, arches, vault ribs
+- `src/nave.js`: the skeleton: endless columns and side arches
 - `src/pipeline.js`: data as light: input windows, filters, the check loop
 - `src/main.js`: scene, relations, hover and click, camera around the vertical axis
 - `anatomy/`: labelled model of a typical cathedral, with numbered parts

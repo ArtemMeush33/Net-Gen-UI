@@ -46,10 +46,12 @@ const camera = new THREE.PerspectiveCamera(CONFIG.camera.fov, 1, 0.1, 500);
 
 // ---------------------------------------------------------------- helpers
 const lineMaterials = [];
-function drawLines(points, { color = CONFIG.ink, width = CONFIG.line.thin, opacity = CONFIG.opacity.main, parent = scene } = {}) {
-  const material = new LineMaterial({ color, linewidth: width, transparent: true, opacity, depthWrite: false });
+function drawLines(points, { color = CONFIG.ink, width = CONFIG.line.thin, opacity = CONFIG.opacity.main, parent = scene, tint } = {}) {
+  const material = new LineMaterial({ color, linewidth: width, transparent: true, opacity, depthWrite: false, vertexColors: !!tint });
   lineMaterials.push(material);
-  const object = new LineSegments2(new LineSegmentsGeometry().setPositions(points.flatMap(p => [p.x, p.y, p.z ?? 0])), material);
+  const geometry = new LineSegmentsGeometry().setPositions(points.flatMap(p => [p.x, p.y, p.z ?? 0]));
+  if (tint) geometry.setColors(points.flatMap(p => tint(p).toArray())); // a colour for every point of the line
+  const object = new LineSegments2(geometry, material);
   parent.add(object);
   return object;
 }
@@ -66,7 +68,12 @@ function pane(id, outline, z, color, opacity, parent = scene) {
 }
 
 // ---------------------------------------------------------------- skeleton and foundation
-drawLines(buildNave(plan), { opacity: CONFIG.opacity.skeleton });
+{
+  const { skeleton, rising } = buildNave(plan), N = CONFIG.nave;
+  const ink = new THREE.Color(CONFIG.ink), dark = new THREE.Color(CONFIG.background);
+  drawLines(skeleton, { opacity: CONFIG.opacity.skeleton });
+  drawLines(rising, { opacity: CONFIG.opacity.skeleton, tint: p => dark.clone().lerp(ink, Math.max(0, 1 - (p.y - N.open) / (N.top - N.open)) ** N.fade) });
+}
 { // the foundation follows the plan: narrow under the nave, wide and round under the project
   const plain = CONFIG.nave.half + CONFIG.gallery.width + CONFIG.foundation.margin, edge = front + CONFIG.foundation.margin;
   const wide = aroundEnd(plan, plan.reach, 0, plan.naveEnd + CONFIG.foundation.margin);
@@ -308,7 +315,7 @@ controls.minPolarAngle = 0.08;
 controls.maxPolarAngle = Math.PI - 0.08;
 controls.minDistance = C.min;
 const offset = new THREE.Vector3(), sphere = new THREE.Spherical(), aim = new THREE.Vector3();
-const height = CONFIG.nave.spring + CONFIG.nave.half * Math.sqrt(3);
+const height = C.size; // height of the part that must fit on the screen; the columns go on above it
 function placeCamera() {
   sphere.setFromVector3(offset.copy(rig.position).sub(controls.target));
   const h = Math.sin(sphere.phi) * sphere.radius, v = Math.cos(sphere.phi) * sphere.radius * C.tall;

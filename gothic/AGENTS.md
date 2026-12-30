@@ -50,6 +50,11 @@ Inside `gothic/`, this file replaces the root `AGENTS.md` for geometry, figures 
 - The page has a menu with all versions. The latest is always selected first. Earlier ones are only to look at: never add a way to roll back.
 - After a change that Artem should be able to compare: `sh gothic/versions/save.sh <number> <commit>` for the version that was live before, then add a line for the new one in `versions/menu.js`. Never edit the frozen copies.
 
+## Decided by Artem (2026-12-30)
+
+- Next step: interpret the cathedral and make it more abstract.
+- No roof, no vault, nothing that closes the top. The columns go up and fade out, so the building feels taller and infinite.
+
 ## Not decided yet
 
 - People as simplified sculptures: an idea, form not chosen.

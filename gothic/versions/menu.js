@@ -5,6 +5,7 @@ const VERSIONS = [
   [2, '24 Dec', 'Transparent skeleton'],
   [3, '27 Dec', 'White, simple rose'],
   [4, '27 Dec', 'New construction'],
+  [5, '30 Dec', 'Open top'],
 ];
 const latest = VERSIONS.at(-1)[0];
 const shown = Number(location.pathname.match(/versions\/(\d+)\//)?.[1] ?? latest);

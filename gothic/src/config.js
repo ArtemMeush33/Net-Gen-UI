@@ -11,7 +11,9 @@ export const CONFIG = {
     half: 4.2,             // half of the width between the columns
     bay: 3,                // distance between two rows of columns
     column: 0.16,          // column radius
-    spring: 8.4,           // height where the vault starts
+    open: 8.4,             // from here up the columns stand free: no arches, no vault, no roof
+    top: 90,               // the columns go up to here and fade out on the way, so they seem to have no end
+    fade: 1.6,             // 1 = fades evenly, more = disappears sooner
     arcade: [3.4, 5.5],    // side arches: where they start, their tip
   },
   gallery: { y: 6, width: 1.3 }, // triforium: the level where people stand, above the processes
@@ -47,5 +49,5 @@ export const CONFIG = {
     width: 0.5, pinnacle: 1,
   },
   foundation: { height: 0.6, margin: 1.1 },
-  camera: { direction: [1.35, 0.55, 0.8], targetY: 4.6, fov: 34, tall: 1.5, aimShift: 0.3, min: 9, back: 17, walkSeconds: 1.8 },
+  camera: { direction: [1.35, 0.55, 0.8], targetY: 4.6, fov: 34, tall: 1.5, aimShift: 0.3, size: 15.7, min: 9, back: 17, walkSeconds: 1.8 },
 };
